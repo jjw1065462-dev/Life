@@ -62,7 +62,7 @@ Object.assign(Teen, {
   },
   // ---- 달마다 할 일. 저장해 둔 상태만 보고 빠진 차례를 채운다. 한 일이 있으면 1
   async uniMonth(last) {
-    const P = G.P, A = P.adm; if (this.acadOut) { this.acadOut = 0; say('집에 돈이 모자라 학원을 그만두었습니다', 3.4); } let did = 0; const go1 = async f => { did = 1; await f; return G.scene === this; }; if (!A) return 0;
+    const P = G.P, A = P.adm; if (this.out) { say(this.out, 3.4); this.out = ''; } if (this.acadOut) { this.acadOut = 0; say('집에 돈이 모자라 학원을 그만두었습니다', 3.4); } let did = 0; const go1 = async f => { did = 1; await f; return G.scene === this; }; if (!A) return 0;
     if (P.tm >= 32 && P.tm < 36 && !P.hs) { if (!await go1(this.pickHigh())) return 1; } if (P.tm < 60) return did;
     if (!A.talk && P.tm < 66) { A.talk = 1; if (!await go1(this.counsel())) return 1; }
     if (!A.su && P.tm >= 66 && P.tm < 68) { const v = await this.uniBox('su', last); did = 1; if (G.scene !== this) return 1; if (v || last) { A.su = v || []; if (v) say(`수시 원서 ${v.length}장을 냈습니다. 다음 달에 시험과 면접이 있습니다`, 3.6); save(); } else { say('9월이 지나기 전에 핸드폰의 입시에서 원서를 써야 합니다', 3.6); return 1; } }

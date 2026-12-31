@@ -136,7 +136,7 @@ const Womb = {
     return { S: r * k * (G.P.birth.comp === 'macro' ? lerp(1, 1.17, clamp((D - 140) / 90, 0, 1)) : 1), x: lerp(a.c[0], b.c[0], u) + Math.sin(this.t * .5 + this.bob) * sway, y: lerp(a.c[1], b.c[1], u) + Math.sin(this.t * .8) * sway * .8 };
   },
   layout() {
-    const narrow = V.w < 330, hb = narrow ? hudEnd() : 8, base = V.h - 398, want = this.care ? hb : Math.min(hb, V.h - (G.land ? 345 : 302));
+    const narrow = slim(), hb = narrow ? hudEnd() : 8, base = V.h - 398, want = this.care ? hb : Math.min(hb, V.h - (G.land ? 345 : 302));
     this.y0 = this.y0 === undefined || this.vh !== V.h ? Math.max(base, want) : lerp(this.y0, Math.max(base, want), .08); this.vh = V.h; return { x0: narrow ? Math.round((V.w - 178) / 2) - 2 : Math.round(V.w * .54 - 90), y0: Math.round(this.y0), narrow };
   },
   resize() { this.rooms = {}; this.y0 = undefined; },

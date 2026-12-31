@@ -288,7 +288,7 @@ const Birth = {
     r(0, y + 164, w, V.h, '#7f9c98'); r(0, y + 164, w, 2, '#6a8783'); return this.rooms[key] = c;
   },
   layout() {
-    const W = this.where, narrow = V.w < 330, mid = !narrow && V.w < 490, cam = narrow || mid, hb = hudEnd(); if (W === 'home') return { narrow, mid, cam, hb, x: narrow ? Math.round((V.w - 178) / 2) - 16 : Math.round(V.w * .5 - (mid ? 104 : 60)), y: Math.round(Math.max(V.h - 398, Math.min(narrow ? hb + 4 : 8, V.h - (G.land ? 345 : 290)))) };
+    const W = this.where, narrow = slim(), mid = !narrow && V.w < 490, cam = narrow || mid, hb = hudEnd(); if (W === 'home') return { narrow, mid, cam, hb, x: narrow ? Math.round((V.w - 178) / 2) - 16 : Math.round(V.w * .5 - (mid ? 104 : 60)), y: Math.round(Math.max(V.h - 398, Math.min(narrow ? hb + 4 : 8, V.h - (G.land ? 345 : 290)))) };
     const y = Math.round(Math.min(V.h - 172, Math.max(V.h * .74 - 150, narrow ? hb + (W === 'room' ? 116 : 104) : V.w > 420 || G.land ? 119 : hb + 34))), f = this.mode === 'open' ? 0 : sm(clamp(this.p * 1.6, 0, 1)); return { narrow, mid, cam, hb, y, x: mid ? Math.round(lerp(18, V.w - 492, W === 'room' ? f : W === 'ward' ? sm(this.pan) : 0)) : narrow ? (W === 'room' ? Math.round(lerp(-(296 - V.w * .62), -(422 - V.w), f)) : Math.round(lerp(2, V.w * .5 - 318, sm(this.pan)))) : Math.round(Math.max(18, V.w * .5 - 240)) };
   },
   resize() { this.rooms = {}; },

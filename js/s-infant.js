@@ -208,7 +208,7 @@ const Infant = {
   },
   big() { return G.P.birth.comp === 'macro'; },
   layout() {
-    const narrow = V.w < 330, hb = narrow || G.land ? hudEnd() : 8, room = V.h - 30 - hb, top = Math.round(hb + (narrow ? 0 : 12)); return { narrow, hb, X: Math.round(V.w / 2) - (narrow ? 12 : 0), Y: Math.round(hb + Math.max(66, room * .42)), top };
+    const narrow = slim(), hb = narrow || G.land ? hudEnd() : 8, room = V.h - 30 - hb, top = Math.round(hb + (narrow ? 0 : 12)); return { narrow, hb, X: Math.round(V.w / 2) - (narrow ? 12 : 0), Y: Math.round(hb + Math.max(66, room * .42)), top };
   },
   resize() { this.bg = this.room = null; },
   draw() {

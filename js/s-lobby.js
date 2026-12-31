@@ -10,14 +10,9 @@ const Lobby = {
   sex: 'm', t: 0, hop: 9, leaves: [],
   enter() {
     play('lobby'); $('title').hidden = false; $('hud').hidden = true; $('hint').hidden = true; say('');
-    const p = pad('', `<div class="sexes"><button id="sex-m">남자</button><button id="sex-f">여자</button></div><button id="start" class="go">인생 시작</button><div id="more"></div>`);
-    const old = load(), more = (t, fn) => { const b = document.createElement('button'); b.className = 'mini'; b.textContent = t; b.onclick = () => { audioOn(); sfx('good'); fn(); }; $('more').append(b); };
-    if (old && old.stage === 'womb') more(`태아 ${Math.floor(old.clock / 7)}주 이어하기`, () => { this.sex = old.sex; G.P = old; go(Womb); });
-    if (old && old.stage === 'birth') more('이어하기', () => { this.sex = old.sex; G.P = old; go(old.birth.type === 'csec' ? Csec : Birth); });
-    if (old && old.stage === 'infant') more(old.clock < 28 ? '신생아 이어하기' : `영아 ${Math.floor(old.clock / 30.4)}개월 이어하기`, () => { this.sex = old.sex; G.P = old; go(Infant); });
-    if (old && old.stage === 'toddler') more(`유아 만 ${Math.floor((old.clock + 365) / 365)}세 이어하기`, () => { this.sex = old.sex; G.P = old; go(Toddler); });
-    if (old && old.stage === 'child') more(`어린이 ${Math.min(6, Math.floor(old.clock / 365) + 1)}학년 이어하기`, () => { this.sex = old.sex; G.P = old; go(Child); });
-    if (old && old.stage === 'teen') more(old.tm >= YMONTHS && old.adm ? '청소년 졸업 기록 보기' : old.tm > 66 && !old.adm ? '청소년 고3 9월 입시부터 이어하기' : `청소년 ${ygrade(old.tm || 0)} ${ycal(old.tm || 0)}월 이어하기`, () => { this.sex = old.sex; G.P = old; go(Teen); });
+    const p = pad('', `<div class="sexes"><button id="sex-m">남자</button><button id="sex-f">여자</button></div><button id="cont" class="go" hidden></button><button id="start" class="go">인생 시작</button><div id="more"></div>`);
+    const more = (t, fn) => { const b = document.createElement('button'); b.className = 'mini'; b.textContent = t; b.onclick = () => { audioOn(); sfx('good'); fn(); }; $('more').append(b); };
+    more('저장 불러오기', () => loadBox()); $('more').lastChild.id = 'b-load'; $('cont').onclick = () => { audioOn(); sfx('good'); openLife('auto'); }; this.saves();
     more('태아부터', () => { G.P = newLife(this.sex); go(Womb); });
     for (const [n, kind] of [['자연분만부터', 'natural'], ['제왕절개부터', 'csec']]) more(n, () => { const P = G.P = newLife(this.sex), r = Math.random(); P.hp = rand(68, 92); P.stress = rand(12, 26); P.immune = rand(22, 34); P.birth.type = kind; P.birth.comp = r < .2 ? 'macro' : r < .4 ? 'breech' : 'none'; P.kg0 = Math.round((P.birth.comp === 'macro' ? rand(4.1, 4.5) : rand(2.9, 3.6)) * 100) / 100; P.cm0 = Math.round((49.5 + (P.kg0 - 3.3) * 2.6) * 10) / 10; go(kind === 'csec' ? Csec : Birth); });
     more('영아부터', () => { G.P = bornLife(this.sex); go(Infant); }); more('유아부터', () => { G.P = bornToddler(this.sex); go(Toddler); }); more('어린이부터', () => { G.P = bornChild(this.sex); go(Child); }); more('청소년부터', () => { G.P = bornTeen(this.sex); go(Teen); });
@@ -27,6 +22,9 @@ const Lobby = {
     this.choose(this.sex, 1);
   },
   exit() { $('title').hidden = true; pad(); },
+  saves() {                                              // 이어할 게임이 있으면 맨 위에 크게
+    const c = $('cont'), p = Saves.get('auto'); if (!c) return; c.hidden = !p; $('start').className = p ? '' : 'go'; $('start').textContent = p ? '새 인생 시작' : '인생 시작'; $('b-load').hidden = !Saves.any(); if (p) { const s = document.createElement('small'); s.textContent = `${lifeText(p)}, ${whenText(p.at || 1)}`; c.replaceChildren('이어하기', s); }
+  },
   choose(s, quiet) { this.sex = s; for (const k of ['m', 'f']) $('sex-' + k).setAttribute('aria-pressed', k === s); if (!quiet) this.hop = 0; },
   tap() { this.choose(this.sex === 'm' ? 'f' : 'm'); sfx('click'); },
   update(dt) { this.t += dt; this.hop += dt; },

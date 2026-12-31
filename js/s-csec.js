@@ -143,7 +143,7 @@ const Csec = {
     const m = X + 124, n = Y - 176; R(m + 4, n + 5, 74, 62, 'rgba(20,48,48,.3)', k); R(m, n, 74, 62, '#2c3d4a', k); R(m + 1, n + 1, 72, 60, '#e3e9e2', k); R(m + 5, n + 5, 64, 38, '#2c3d4a', k); R(m + 6, n + 6, 62, 36, '#10261f', k); for (let i = 0; i < 5; i++) R(m + 8 + i * 12, n + 48, 8, 6, ['#e0475a', '#ffcf4a', '#6fd6a0', '#7ec4ee', '#aabac3'][i], k); this.ecg = 1;
   },
   layout() {                                             // 절개선이 놓일 자리. 좁으면 단계에 따라 화면이 따라간다
-    const hb = V.w > 420 && !G.land ? 6 : hudEnd(), room = V.h - hb, up = hb + 212, low = V.h - (this.past('pull') && !this.cut ? 134 : 112), meet = this.cut && !this.is('sew') || this.is('sew') && this.rest > 0, want = room > 346 ? Math.round(up + (room - 346) * .4) : meet ? up : this.i ? Math.min(up, low) : Math.min(up, V.h - 96); return { X: Math.round(V.w / 2), Y: want };
+    const hb = V.w > 420 && !slim() && !G.land ? 6 : hudEnd(), room = V.h - hb, up = hb + 212, low = V.h - (this.past('pull') && !this.cut ? 134 : 112), meet = this.cut && !this.is('sew') || this.is('sew') && this.rest > 0, want = room > 346 ? Math.round(up + (room - 346) * .4) : meet ? up : this.i ? Math.min(up, low) : Math.min(up, V.h - 96); return { X: Math.round(V.w / 2), Y: want };
   },
   bar() {                                                // 수술창 바로 아래. 설명 글과 겹칠 만큼 낮은 화면이면 가림막 위로 올린다
     const y = Math.round(this.cy); return { x: Math.round(V.w / 2 - 62), y: y + 78 > V.h - 84 * V.h / $('stage').clientHeight ? y - 82 : y + 61 };
@@ -207,7 +207,7 @@ const Csec = {
     this.baby(X, Y, st);
     if (st === 'sew' && this.rest <= 0 && !this.done) { const i = Math.min(5, this.sewn), u = an ? Math.sin(clamp(an.t, 0, 1) * Math.PI) : 0, x = -28 + i * 11.2 + (an ? an.t * 6 : 0), y = -4 + u * 7; for (let q = 0; q < 24; q++) { R(X + x - q * .8 - 1, Y + y + q * .7, 3, 3, '#2c3d4a'); R(X + x - q * .8, Y + y + q * .7 + 1, 1, 1, '#ffffff'); } for (let q = 0; q < 9; q++) { const r = q / 8 * Math.PI; R(X + x + 4 - Math.cos(r) * 5, Y + y - Math.sin(r) * 5 + 1, 1, 1, '#eef5f5'); } this.hand('knife', X + x - 8, Y + y + 22); }
     if (this.pad > 0) { cx.globalAlpha = Math.round(this.pad * 4) / 4; const y = Y - 11 - Math.round((1 - this.pad) * 10); R(X - 45, y - 1, 90, 22, '#8fa9b0'); R(X - 44, y, 88, 20, '#eef5f5'); R(X - 44, y, 88, 1, '#ffffff'); R(X - 34, y + 4, 68, 12, '#ffffff'); R(X - 34, y + 16, 68, 1, '#c3d5d8'); for (let i = -40; i < 44; i += 4) { R(X + i, y + 2, 1, 1, '#c3d5d8'); R(X + i, y + 18, 1, 1, '#c3d5d8'); } cx.globalAlpha = 1; }
-    if (this.pop > 0 && !this.veil) ptext(`정신력 -${WISH.cost}`, Math.min(X + 98, V.w - 14), Math.max(Y - 172, (V.w > 420 && !G.land ? 6 : hudEnd()) + 32) - (3 - this.pop) * 5, '#ffd0b8', { align: 'right', line: '#2c0f0f' });
+    if (this.pop > 0 && !this.veil) ptext(`정신력 -${WISH.cost}`, Math.min(X + 98, V.w - 14), Math.max(Y - 172, (V.w > 420 && !slim() && !G.land ? 6 : hudEnd()) + 32) - (3 - this.pop) * 5, '#ffd0b8', { align: 'right', line: '#2c0f0f' });
     if (this.light > 0) { cx.globalAlpha = Math.round(this.light * (calm ? 1.5 : 3)) / 5; R(0, 0, V.w, V.h, '#fffbe6'); cx.globalAlpha = 1; }
     if (this.op.cut && !this.veil) this.gauge(); const v = this.veil; if (v) { cx.save(); cx.globalAlpha = Math.round(clamp(Math.min(v.t, v.d - v.t) * 4.5, 0, 1) * 5) / 5; R(0, 0, V.w, V.h, '#160606'); ptext(v.text, V.w / 2, V.h * .56, '#fff4dc', { align: 'center', line: null }); cx.restore(); }
   },

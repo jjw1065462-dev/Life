@@ -10,15 +10,22 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const R = (x, y, w, h, c, k = cx) => { k.fillStyle = c; k.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
 function resize() {
-  const s = $('stage'), d = window.devicePixelRatio || 1, W = s.clientWidth * d, H = s.clientHeight * d;
+  const s = $('stage'), d = (window.devicePixelRatio || 1) * UI, W = s.clientWidth * d, H = s.clientHeight * d;
   if (!W || !H) return;
-  let k = Math.min(W / 200, H / (G.scene && G.scene.minH || 235));
+  let k = Math.min(W / 200, H / ((G.scene && G.scene.minH || 235) * (UI > 1 && !G.land ? 1.2 : 1)));   // 태블릿을 세로로 들면 상태창이 커지므로 그림을 조금 넓게 잡는다
   k = k >= 2 ? Math.floor(k) : Math.max(.75, Math.floor(k * 4) / 4); if (G.scene && G.scene.fine) k = Math.max(1, Math.round(Math.min(W / 390, H / 400)));   // 청소년부터는 도트가 두 배 촘촘하다
   V.w = Math.ceil(W / k); V.h = Math.ceil(H / k);
   if (cv.width !== V.w || cv.height !== V.h) { cv.width = V.w; cv.height = V.h; }
   cv.style.width = V.w * k / d + 'px'; cv.style.height = V.h * k / d + 'px';
   cx.imageSmoothingEnabled = false;
-  G.scene && G.scene.resize && G.scene.resize();
+  G.scene && G.scene.resize && G.scene.resize(); if (G.scene && G.live) G.scene.draw(0);   // 크기를 바꾸면 캔버스가 비므로 그 자리에서 다시 그린다
+}
+// 태블릿: 글자 도트가 뭉개지지 않는 배수로 화면 전체를 키우고, 가로로 들면 단추를 오른쪽에 모은다
+let UI = 1;
+function fit() {
+  const W = innerWidth, H = innerHeight, d = window.devicePixelRatio || 1, land = W > H, touch = navigator.maxTouchPoints > 0; let u = 1;
+  if (touch && Math.min(W, H) >= 600) for (let n = Math.floor(d) + 1; n / d <= 1.7; n++) if (land ? W / (n / d) >= 700 && H / (n / d) >= 490 : W / (n / d) >= 490 && H / (n / d) >= 660) u = n / d;
+  UI = u; const g = $('game'); g.style.setProperty('--ui', u); g.classList.toggle('tab', u > 1); g.classList.toggle('wide', W / u >= 760); G.flat = land && H / u <= (u > 1 ? 720 : 500); side();
 }
 const stageObserver = new ResizeObserver(resize); stageObserver.observe($('stage'));
 
@@ -89,7 +96,7 @@ function buildStats(keys) {
 }
 function flashStat(k) { const e = $('st-' + k); if (e) { e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); } }
 function paintStats() {
-  const P = G.P, tight = statKeys.length > 7 && G.land && innerWidth < 620; if (!P) return;   // 좁은 가로 화면에서는 Lv를 뺀다
+  const P = G.P, tight = statKeys.length > 7 && G.land && innerWidth / UI < 620; if (!P) return;   // 좁은 가로 화면에서는 Lv를 뺀다
   for (const k of statKeys) {
     const e = $('st-' + k); if (!e) continue;
     let txt, w;
@@ -114,7 +121,7 @@ function say(text, sec = 3.2) { $('cap').innerHTML = ''; if (text) { const s = d
 
 // ---- 대화창. 고른 버튼의 번호로 끝나는 Promise
 function ask({ title, text, html, art, scale = 3, choices = ['계속'], onOpen }) {
-  G.modal++; G.keys = {}; $('modal').hidden = false; const b = $('box'); b.innerHTML = '';
+  G.modal++; G.keys = {}; $('modal').hidden = false; const b = $('box'); b.innerHTML = ''; b.className = '';
   if (art) { art.style.width = art.width * scale + 'px'; b.append(art); }
   const h = document.createElement('h2'); h.textContent = title; b.append(h);
   for (const t of [].concat(text || [])) { const p = document.createElement('p'); p.textContent = t; b.append(p); }
@@ -185,18 +192,13 @@ function tickAudio() {
   }
 }
 
-// ---- 저장
-const KEY = 'dot-life-save-1';
-function save() { try { localStorage.setItem(KEY, JSON.stringify(G.P)); } catch (e) { } }
-function load() { try { const p = JSON.parse(localStorage.getItem(KEY)); return p && p.v === 1 ? p : null; } catch (e) { return null; } }
-function wipe() { try { localStorage.removeItem(KEY); } catch (e) { } }
-
 // ---- 조작판
 function pad(cls, html) { const p = $('pad'); p.className = cls || ''; p.innerHTML = html || ''; side(); return p; }
 // 휴대폰 가로: 단추가 있는 장면은 상태창과 단추를 오른쪽 판으로 모은다
-const flatQ = matchMedia('(orientation:landscape) and (max-height:500px)');
-function side() { const g = $('game').classList; G.land = flatQ.matches && !!$('pad').firstChild; g.toggle('flat', flatQ.matches); g.toggle('land', G.land); }
-flatQ.addEventListener('change', side);
+function side() { const g = $('game').classList; G.land = G.flat && !!$('pad').firstChild; g.toggle('flat', !!G.flat); g.toggle('land', G.land); }
+for (const n of ['resize', 'orientationchange']) addEventListener(n, () => { fit(); resize(); });
+new MutationObserver(() => $('game').classList.toggle('shade', !$('modal').hidden)).observe($('modal'), { attributes: true, attributeFilter: ['hidden'] });   // 창 뒤의 어둠은 따로 서서히 바뀌어, 창이 이어 떠도 깜빡이지 않는다
+const slim = () => V.w < 330 || UI > 1 && !G.land;          // 상태창이 화면 위를 다 덮는 배치
 const hudEnd = () => G.land ? 10 : ($('hud').offsetTop + $('hud').offsetHeight + 8) * V.h / $('stage').clientHeight;   // 상태창 아래 끝(도트)
 function hold(el, key) {
   const on = e => { e.preventDefault(); G.keys[key] = true; }, off = () => { G.keys[key] = false; };

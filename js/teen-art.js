@@ -1,7 +1,7 @@
 // 청소년 단계 그림: 위에서 살짝 내려다본 방과 가구, 그리고 받은 그림을 그대로 옮긴 사람들(img/teen-cast). 이 단계는 도트를 두 배 촘촘하게 쓴다: 지도의 1칸이 화면의 2도트
 const YK = '#17101f';
 const YR = (x, y, w, h, c, k) => { k.fillStyle = c; k.fillRect(Math.round(x * 2) / 2, Math.round(y * 2) / 2, Math.max(.5, Math.round(w * 2) / 2), Math.max(.5, Math.round(h * 2) / 2)); };   // 반 칸 단위
-function yfine(w, h) { const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const k = c.getContext('2d', { willReadFrequently: true }); k.scale(2, 2); k.imageSmoothingEnabled = false; return [c, k]; }
+function yfine(w, h, old) { const c = old || document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const k = c.getContext('2d', old ? undefined : { willReadFrequently: true }); k.scale(2, 2); k.imageSmoothingEnabled = false; return [c, k]; }
 // 사람: 발바닥 가운데 (x, y)는 화면 도트. face: d 앞, u 뒤, l 왼쪽, r 오른쪽. ph 걸음(서 있으면 null), cut 다리에서 덜어 낼 줄 수(키), hd 마지막으로 본 좌우
 const YCUT = {}, YLEG = 40;
 function ycell(i, cut) {
@@ -76,6 +76,7 @@ const YOB = {
   gate: [96, 60, 8, k => { for (const x of [0, 80]) { yb(k, x, 6, 16, 54, '#c46a58', '#e08a74'); for (let i = 0; i < 5; i++) YR(x + 1, 15 + i * 9, 14, 1, '#a04c42', k); yb(k, x - (x ? 2 : 0), 0, 18, 8, '#dfe6ea', '#fffdf6'); } }],
   podium: [44, 26, 16, k => { yb(k, 0, 0, 44, 26, '#b9b6c2'); yb(k, 0, 0, 44, 16, '#dfe0e8', '#fffdf6'); }],
   screen: [24, 34, 8, k => { yb(k, 0, 0, 24, 18, '#363046'); YR(2, 2, 20, 13, '#8cc8ea', k); YR(10, 18, 4, 8, YK, k); yb(k, 4, 26, 16, 8, '#8d8a96'); }],
+  hrod: [26, 58, 8, k => { yb(k, 0, 50, 26, 8, '#b9c6d4', '#dfe6ea'); yb(k, 10, 0, 6, 52, '#fffdf6'); for (let i = 0; i < 11; i++) YR(11, 4 + i * 4, i % 5 ? 2 : 4, .5, '#e0475a', k); yb(k, 4, 14, 18, 5, '#5277a0', '#8cc8ea'); }],
   goodsy: [26, 40, 12, k => { yb(k, 0, 0, 26, 40, '#f4b8c4', '#fbd8e0'); for (let i = 0; i < 6; i++) yb(k, 3 + (i % 2) * 10, 5 + (i / 2 | 0) * 11, 10, 10, i % 3 ? '#fffdf6' : '#8cc8ea'); }]
 };
 const ydisc = (k, x, y, w, h, q) => { for (let j = 0; j < h; j += .5) { const u = (j + .25) / h * 2 - 1, z = w / 2 * Math.pow(1 - u * u, .42) + (hash(Math.floor(j / 1.5), w) - .5) * 1.5; YR(x + w / 2 - z, y + j, z * 2, .5, q, k); } };   // 잎 뭉치

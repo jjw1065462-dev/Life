@@ -3,10 +3,13 @@
 @font-face{font-family:G11B;src:url(https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2) format("woff2");font-display:swap}
 :root{--ink:#2b2147;--deep:#1c1533;--cell:#42629e;--cream:#fff4dc;--gold:#ffcf4a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--deep);color:var(--cream);font:15px/1.6 G14,"Noto Sans KR",sans-serif;overflow:hidden;color-scheme:dark;word-break:keep-all;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-#game{height:100%;display:flex;flex-direction:column;position:relative;background:var(--ink)}
+html{height:100%}
+body{margin:0;position:fixed;inset:0;height:100%;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overscroll-behavior:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;background:var(--deep);color:var(--cream);font:15px/1.6 G14,"Noto Sans KR",sans-serif;overflow:hidden;color-scheme:dark;word-break:keep-all;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#game{--ui:1;width:calc(100%/var(--ui));height:calc(100%/var(--ui));transform-origin:0 0;display:flex;flex-direction:column;position:relative;background:var(--ink)}
 canvas{image-rendering:pixelated;display:block}
+#game.tab{transform:scale(var(--ui))}
+#game::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;background:rgba(20,12,36,.55);opacity:0;transition:opacity .22s .1s}
+#game.shade::after{opacity:1;transition:opacity .14s}
 [hidden]{display:none!important}
 #stage{flex:1;position:relative;overflow:hidden;background:var(--deep);touch-action:none}
 #cv{position:absolute;left:0;top:0}
@@ -45,7 +48,7 @@ button.go{background:var(--gold);color:var(--ink);box-shadow:inset 0 -4px #d99a2
 .sexes button[aria-pressed=true]{outline:4px solid var(--gold);outline-offset:-4px}
 .sexes canvas{width:64px;height:64px;flex:none}
 #start{width:100%;margin-top:10px;min-height:58px;font:24px/1 G11B,sans-serif}
-#modal{position:absolute;inset:0;background:rgba(20,12,36,.62);display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
+#modal{position:absolute;inset:0;overscroll-behavior:contain;display:grid;place-items:center;padding:16px;z-index:5;overflow:auto}
 #box{background:var(--cream);color:var(--ink);padding:20px;width:min(440px,100%);box-shadow:0 0 0 4px var(--ink),0 8px 0 4px rgba(20,12,36,.5);max-height:100%;overflow:auto}
 #box h2{font:24px/1.3 G11B,sans-serif;margin:0 0 8px}
 #box p{margin:0 0 10px}
@@ -95,7 +98,12 @@ button.go{background:var(--gold);color:var(--ink);box-shadow:inset 0 -4px #d99a2
 .sum li{display:flex;justify-content:space-between;border-bottom:2px solid #e2cda6}
 .sum span{white-space:nowrap}
 .sum b{font:15px/1.6 G14,sans-serif}
-@media(min-width:760px){#pad.acts{grid-template-columns:repeat(6,1fr);padding-inline:max(14px,calc(50% - 480px))}#hud[data-s=womb]{right:auto;margin:0;width:380px}#hud[data-s=womb] #hudtop{flex-wrap:wrap}#hud[data-s=womb] #hudtop .sp{display:none}#hud[data-s=womb] #age{flex:1 0 60%;text-align:right}#hud[data-s=womb] .mini{flex:1 1 90px;order:2}}
+:where(.wide) #pad.acts{grid-template-columns:repeat(6,1fr);padding-inline:max(14px,calc(50% - 480px))}
+:where(.wide) #hud[data-s=womb]{right:auto;margin:0;width:380px}
+:where(.wide) #hud[data-s=womb] #hudtop{flex-wrap:wrap}
+:where(.wide) #hud[data-s=womb] #hudtop .sp{display:none}
+:where(.wide) #hud[data-s=womb] #age{flex:1 0 60%;text-align:right}
+:where(.wide) #hud[data-s=womb] .mini{flex:1 1 90px;order:2}
 @media(max-width:420px){#hud[data-s=birth] .mini{padding:0 7px;white-space:nowrap}#hud[data-s=birth] #hudtop{gap:6px}#hud[data-s=womb] .mini{padding:0 7px}#hud[data-s=womb] #hudtop{gap:5px}#hud[data-s=womb] #stname{font-size:12px}}
 @media(max-height:620px){#pad.acts{grid-template-columns:repeat(6,1fr);gap:6px}.acts button{min-height:46px;flex-direction:column;gap:0}.acts canvas{display:none}#more{margin:0;grid-column:1/-1}}
 
@@ -128,7 +136,10 @@ body.inside #modal{background:rgba(24,6,6,.62)}
 #pad.one button.go,.two button.go{background:var(--gold);color:var(--ink)}
 #pad.one button:disabled,.two button:disabled,.care button:disabled{background:#4a2320;color:#b98f86;cursor:default}
 @media(max-height:620px){#pad.one,#pad.labor{display:block}#pad.one button{min-height:52px}.two button{min-height:46px}.care button{min-height:44px}}
-@media(min-width:760px){#hud[data-s=birth]{right:auto;margin:0;width:420px}#hud[data-s=birth] #mom{grid-template-columns:repeat(4,1fr);gap:6px 10px}#pad.labor{display:grid;grid-template-columns:1fr 1.1fr;gap:10px;padding-inline:max(14px,calc(50% - 440px))}.care{margin:0}}
+:where(.wide) #hud[data-s=birth]{right:auto;margin:0;width:420px}
+:where(.wide) #hud[data-s=birth] #mom{grid-template-columns:repeat(4,1fr);gap:6px 10px}
+:where(.wide) #pad.labor{display:grid;grid-template-columns:1fr 1.1fr;gap:10px;padding-inline:max(14px,calc(50% - 440px))}
+:where(.wide) .care{margin:0}
 @media(prefers-reduced-motion:reduce){.st.hot s{animation:none}}
 
 /* 휴대폰 가로 */
@@ -148,7 +159,7 @@ body.inside #modal{background:rgba(24,6,6,.62)}
 .land #hud[data-s]{left:calc(100% + 3px);right:auto;top:0;margin:0;width:calc(var(--side) - 3px);max-width:none;background:none;box-shadow:none;padding:7px 10px 0}
 .land #hud[data-s] #hudtop{flex-wrap:wrap;gap:5px 8px}
 .land #hud[data-s] #stname{font-size:24px}
-.land #hud[data-s] .sp{display:none}
+.land #hud[data-s] #hudtop .sp{display:block;flex:0 0 100%;order:1;height:0;margin-top:-5px}
 .land #hud[data-s] #age{flex:1 0 50%;text-align:right}
 .land #hud[data-s] .mini{flex:1 1 60px;order:2;min-height:40px;padding:0 4px}
 .land #hud[data-s] #prog{margin:6px 0}
@@ -341,7 +352,7 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 .flat #box .pmap canvas{width:28px;height:28px}
 @media(max-height:620px){#pad.teen{grid-template-columns:70px 1fr 70px;padding-block:8px 9px}.teen button{min-height:56px}.teen button canvas{width:28px;height:28px}}
 @media(max-width:360px){#hud[data-s=teen] .mini{padding:0 6px;white-space:nowrap}#hud[data-s=teen] #hudtop{gap:5px}#hud[data-s=teen] #stname{font-size:12px}#box .pmap button{min-height:78px;padding:5px 1px 6px}#box .pmap canvas{width:28px;height:28px}}
-@media(min-width:760px){#hud[data-s=teen]{right:auto;margin:0;width:440px}}
+:where(.wide) #hud[data-s=teen]{right:auto;margin:0;width:440px}
 
 /* 청소년 2단계: 감정, 시험, 성적, 가족 */
 #mood{position:absolute;left:12px;bottom:12px;width:58px;min-height:62px;padding:5px 4px 6px;background:var(--ink);box-shadow:0 0 0 3px var(--cream),0 0 0 6px var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px}
@@ -499,3 +510,25 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 .flat #box .ch.four{grid-template-columns:repeat(4,1fr)}
 .flat #box .ch.feet{grid-template-columns:1fr 1fr}
 .flat #box.fit>canvas{float:none;max-width:100%}
+/* 이어하기와 저장 칸 */
+#cont,#start{width:100%}
+#cont{margin-top:10px;min-height:64px;font:24px/1.15 G11B,sans-serif}
+#cont small{display:block;font:12px/1.4 G11,sans-serif}
+#box.slots .ch button{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;text-align:left;min-height:56px}
+#box.slots .ch button canvas{grid-row:span 2;width:32px;height:32px;margin:0;background:#cfe0ee}
+#box.slots .ch button:not(:has(canvas)){display:block;text-align:center}
+.flat #box.slots .ch{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.land #cont{min-height:46px;margin-top:0;font-size:20px}
+/* 태블릿 */
+.tab #cap{bottom:28px}
+.tab.land{--side:290px}
+/* 휴대폰을 가로로 든 첫 화면: 이어하기가 있으면 단추를 낮춰 한 화면에 담는다 */
+.land:not(.tab) #pad:has(#cont:not([hidden])) .sexes button{flex-direction:row;gap:8px;min-height:44px;padding:4px}
+.land:not(.tab) #pad:has(#cont:not([hidden])) .sexes canvas{width:32px;height:32px}
+.land:not(.tab) #pad:has(#cont:not([hidden])) #start{min-height:38px;font-size:18px}
+.land:not(.tab) #pad:has(#cont:not([hidden])) #more{grid-template-columns:repeat(3,1fr);gap:5px}
+.land:not(.tab) #pad:has(#cont:not([hidden])) #more button{grid-column:auto;min-height:36px}
+@media(max-width:800px){.land:not(.tab) #pad:has(#cont:not([hidden])) #more{grid-template-columns:1fr 1fr}.land:not(.tab) #pad:has(#cont:not([hidden])) #more button{min-height:32px}}
+@media(max-height:350px){.land:not(.tab) #pad:has(#cont:not([hidden])){gap:5px;padding-block:5px}.land:not(.tab) #pad:has(#cont:not([hidden])) .sexes button{min-height:40px}}
+@media(max-height:620px){#cont{grid-column:1/-1;margin:0;min-height:48px;order:-1;font-size:20px}}
+@media(max-width:340px){#start:not(.go){font-size:16px;line-height:1.1}}
