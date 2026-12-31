@@ -315,6 +315,7 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 .pbar b{font:12px/1.6 G11B,sans-serif}
 #box.phone h2{color:#fff4dc;margin:0 0 10px}
 #box .papps,#box .pmap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#box .papps{grid-template-columns:repeat(4,1fr);gap:8px}
 #box .papps button,#box .pmap button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:8px 2px 9px;min-height:92px;background:#3a4a78;line-height:1.25;white-space:nowrap}
 #box .papps canvas,#box .pmap canvas{width:42px;height:42px;margin:0}
 #box .pmap button.off{background:#2e3654;color:#9aa3c4}
@@ -442,3 +443,55 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 .land #box.talk .ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:360px){#box .th{grid-template-columns:76px 1fr}#box .th canvas{width:76px;height:73px}#box.talk .ch button{gap:7px;padding-inline:9px}#box .acts button{flex-basis:45%}}
 @media(max-height:620px){#box .nt{min-height:0}#box .nt:empty{display:none}#box .sp{min-height:0}#box.talk .ch button{min-height:44px;padding-block:6px}}
+
+/* 청소년 4단계: 입시, 시험, 졸업 */
+#box .mine{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.mine li{flex:1 1 auto;background:#2e3a62;padding:7px 9px;font:12px/1.3 G11,sans-serif;color:#c9d3f0;white-space:nowrap}
+.mine b{display:block;margin-top:3px;font:15px/1.2 G14,sans-serif;color:#fff4dc}
+#box .tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:10px}
+#box .tabs button{position:relative;min-height:44px;padding:0;background:#2e3a62;color:#c9d3f0;font:14px/1 G14,sans-serif}
+#box .tabs .on{background:#4a5c92;color:#fff4dc;box-shadow:inset 0 -4px 0 #f2b53a}
+.tabs i{position:absolute;right:3px;top:3px;min-width:14px;padding:1px 2px;background:#f2b53a;color:#2b2147;font:12px/1 G11,sans-serif;font-style:normal}
+.uh{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+#box .uh canvas,#box .deps canvas{width:36px;height:39px;margin:0;flex:none}
+.uh b{display:block;font:15px/1.4 G14,sans-serif}
+#box .deps{display:grid;gap:6px;margin-bottom:12px}
+#box .deps button{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 8px 6px 10px;background:#2e3a62;color:#fff4dc;text-align:left}
+#box .deps button>div{flex:1}
+.deps b{display:block;font:15px/1.3 G14,sans-serif}
+#box .deps small{display:block;margin-top:2px;color:#c9d3f0;line-height:1.35}
+#box .deps .on{background:#4a5c92}
+.deps em{min-width:48px;padding:6px 5px;text-align:center;font:12px/1.1 G11,sans-serif;font-style:normal;background:#4a5c92;color:#fff}
+#box .deps .win{background:#3d6a4c}.deps .win em{background:#f2b53a;color:#2b2147}
+#box .deps .lose{background:#2a3354;opacity:.75}.deps .lose em{background:#6b4a5a}
+#box.uni .ex{margin:0 0 8px}
+#box .off{cursor:default}
+#box.uni .ch .off,#box.quiz .ch .off{background:#4a4458;color:#a9a2b4}
+#box.quiz .seq{font:22px/1.4 G11B,sans-serif;white-space:pre-wrap}
+#box .tm{height:12px;background:#3a2f55;margin-bottom:12px}
+.tm s{display:block;height:100%;background:#f2b53a;text-decoration:none}
+#box .four,#box .feet{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#box .four button{min-height:52px;font:22px/1 G11B,sans-serif}
+#box .four .no{background:#a8455a;color:#fff}
+#box .feet button{min-height:72px;font:20px/1 G14,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.land #box.uni{width:min(640px,100%)}
+.land #box.uni>*{grid-column:1/-1}
+.land #box.uni .deps{grid-template-columns:1fr 1fr}
+.land #box.fit{display:grid;grid-template-columns:300px 1fr;gap:6px 16px;align-items:start}
+.land #box.fit canvas{grid-row:1/5;margin:0}
+.land #box.fit h2,.land #box.fit p{margin:0}
+.flat #box.uni{width:min(560px,100%)}
+@media(max-width:360px){#box .tabs{grid-template-columns:repeat(3,1fr)}#box .tabs button{min-height:40px}}
+#box .hop{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:12px;padding:4px;background:#e2cda6}
+#box .hop button{min-height:40px;padding:0;background:transparent;color:#5f4a3a;font:14px/1.2 G14,sans-serif}
+#box .hop .on{background:#3a2f55;color:#fff4dc}
+.land #box .hop{grid-column:1/-1}
+.flat #box .papps{grid-template-columns:repeat(5,1fr)}
+.flat #box .papps button{min-height:78px;padding:5px 2px 6px}
+#box .plan{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#box .plan button{padding-left:4px;padding-right:4px}
+#box .plan .go{grid-column:1/-1}
+.flat #box .plan{grid-template-columns:repeat(3,1fr)}
+.flat #box .ch.four{grid-template-columns:repeat(4,1fr)}
+.flat #box .ch.feet{grid-template-columns:1fr 1fr}
+.flat #box.fit>canvas{float:none;max-width:100%}

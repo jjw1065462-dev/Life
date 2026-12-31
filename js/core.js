@@ -126,7 +126,7 @@ function ask({ title, text, html, art, scale = 3, choices = ['계속'], onOpen }
       o = typeof o === 'string' ? { t: o } : o; const e = document.createElement('button'); e.textContent = o.t; e.id = 'ans-' + i;
       if (o.sub) { const s = document.createElement('small'); s.textContent = o.sub; e.append(s); }
       e.className = o.cls || (i === 0 && choices.length === 1 ? 'go' : '');
-      e.onclick = () => { if (performance.now() - t0 < 350) return; sfx('click'); $('modal').hidden = true; G.modal--; res(i); };
+      e.onclick = () => { if (c.done || performance.now() - t0 < 350) return; c.done = 1; sfx('click'); $('modal').hidden = true; G.modal--; res(i); };
       c.append(e);
     });
     onOpen && onOpen(b);
