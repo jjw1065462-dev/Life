@@ -165,7 +165,6 @@ const SONGS = {
   lobby: { bpm: 200, a: 'E5 . G5 . C6 . B5 G5 A5 . . . G5 . . . F5 . A5 . D5 . . F5 E5 . . . . . . .', b: 'C3 . G3 . C3 . G3 . F3 . C4 . C3 . G3 . F3 . C4 . G3 . D4 . C3 . G3 . C3 . . .' },
   sperm: { bpm: 330, a: 'A4 . C5 . E5 . C5 . A4 . C5 . E5 G5 E5 . G4 . B4 . D5 . B4 . G4 . B4 . D5 E5 D5 .', b: 'A2 . A3 . A2 . A3 . A2 . A3 . A2 . A3 . G2 . G3 . G2 . G3 . G2 . G3 . G2 . G3 .' },
   womb: { bpm: 170, w: 'triangle', a: 'E4 E4 G4 . . . E4 E4 G4 . . . E4 G4 C5 . B4 . A4 . A4 . G4 . D4 E4 F4 . D4 . D4 E4 F4 . . . D4 F4 B4 A4 G4 . B4 . C5 . . .', b: 'C3 . G3 . E3 . C3 . G3 . E3 . C3 . E3 . F3 . F3 . C3 . G2 . D3 . G2 . B2 . D3 . G2 . B2 . G2 . C3 . E3 .' },
-  birth: { bpm: 360, a: 'A4 . . A4 . . A4 . B4 . . B4 . . B4 . C5 . . C5 . . C5 . B4 . . B4 . . G#4 .', b: 'A2 . A2 . A2 . A2 . G2 . G2 . G2 . G2 . F2 . F2 . F2 . F2 . E2 . E2 . E2 . E2 .' },
   infant: { bpm: 210, w: 'triangle', a: 'C5 . C5 . G5 . G5 . A5 . A5 . G5 . . . F5 . F5 . E5 . E5 . D5 . D5 . C5 . . .', b: 'C3 . E3 . G3 . E3 . F3 . A3 . E3 . G3 . D3 . F3 . C3 . E3 . G2 . B2 . C3 . . .' },
   toddler: { bpm: 280, a: 'G4 . C5 D5 E5 . C5 . D5 . G4 . . . G4 . A4 . D5 E5 F5 . D5 . E5 . . . . . . .', b: 'C3 . G3 . E3 . G3 . G2 . D3 . B2 . D3 . F3 . C3 . A2 . C3 . C3 . G3 . C3 . . .' },
   child: { bpm: 310, a: 'C5 E5 G5 . E5 . C5 . D5 F5 A5 . F5 . D5 . B4 D5 G5 . F5 . D5 . E5 . C5 . . . G4 .', b: 'C3 . E3 . G3 . E3 . D3 . F3 . A3 . F3 . G2 . B2 . D3 . B2 . C3 . G3 . C3 . . .' }

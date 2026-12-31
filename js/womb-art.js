@@ -54,7 +54,7 @@ function babyFrame(act, day, T) {                        // 주수와 행동에 
 // bend: 산도를 따라 휘어 그릴 때 [칸마다의 s, d, 화면 점 → 그림 점]
 function drawBaby(c, { S, day, ang = 0, face = 1, act = 'idle', frame, sex, bend, at }) {   // at: 캔버스 안에서 몸 중심이 놓일 자리
   const n = c.width, m = c.height, q = c.getContext('2d'); q.clearRect(0, 0, n, m); if (!BB.ix) { loadBaby(); return {}; }
-  const nm = frame || babyFrame(act, day, G.t), A = BABY_ART.f[nm], [ax, ay, w, h, ox, oy, nx, ny, tx, ty, K] = A, k = K / S, { L, W } = babyLut(sex, day, nm === 'g5' || nm === 'g6'), im = q.createImageData(n, m), D = new Uint32Array(im.data.buffer), f = BABY_ART.f[nm] && 'birth cry1 cry2 wrap'.includes(nm) ? face : -face, ca = Math.cos(ang), sa = Math.sin(ang), [cX, cY] = at || [n / 2, m / 2];
+  const nm = frame || babyFrame(act, day, G.t), A = BABY_ART.f[nm], [ax, ay, w, h, ox, oy, nx, ny, tx, ty, K] = A, k = K / S, { L, W } = babyLut(sex, day, nm === 'g5' || nm === 'g6'), im = q.createImageData(n, m), D = new Uint32Array(im.data.buffer), f = BABY_ART.f[nm] && 'birth cry1 cry2 wrap top neck down'.includes(nm) ? face : -face, ca = Math.cos(ang), sa = Math.sin(ang), [cX, cY] = at || [n / 2, m / 2];
   const to = bend ? null : (x, y) => { const X = (x - ox) / k * f, Y = (y - oy) / k; return [cX + X * ca - Y * sa, cY + X * sa + Y * ca]; };
   let x0 = 1, y0 = 1, x1 = n - 2, y1 = m - 2; if (to) { const P = [to(0, 0), to(w, 0), to(0, h), to(w, h)]; x0 = Math.max(1, Math.floor(Math.min(...P.map(p => p[0]))) - 1); x1 = Math.min(n - 2, Math.ceil(Math.max(...P.map(p => p[0]))) + 1); y0 = Math.max(1, Math.floor(Math.min(...P.map(p => p[1]))) - 1); y1 = Math.min(m - 2, Math.ceil(Math.max(...P.map(p => p[1]))) + 1); }
   const N = k < 1.6 ? 2 : k < 3 ? 3 : 4, I = BB.ix, bw = BB.w, o = { x: 0, y: 0 };
