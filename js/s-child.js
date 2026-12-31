@@ -1,6 +1,6 @@
 // 6단계 어린이: 만 6세부터 한국 나이 13세까지, 초등학교 6년. 넓어진 동네를 걸어 다니며 배우고, 먹고, 뛰어논다
 const CDAYS = 2190, CPACE = 6;
-const CTCM = { m: [115.9, 122.1, 127.9, 133.4, 138.8, 144.7, 151.4], f: [114.7, 120.8, 126.7, 132.6, 139.1, 145.8, 151.7] }, CTKG = { m: [21.3, 24.2, 27.5, 31.3, 35.5, 40.2, 45.4], f: [20.7, 23.4, 26.6, 30.2, 34.4, 39.1, 43.7] };   // 만 6~12세 가운데 값
+const CTCM = { m: [115.9, 121.4, 126.6, 131.6, 136.6, 141.9, 147.5], f: [115.5, 121.6, 128.6, 136.2, 144, 151, 156] }, CTKG = { m: [21.3, 23.9, 26.9, 30.5, 34.4, 38.7, 43.1], f: [21, 23.7, 27.4, 31.9, 36.9, 41.9, 46.2] };   // 만 6~12세 평균. 1학년은 비슷하고 2학년부터 여아가 앞서, 6학년에 여아는 155cm 안팎
 const CGAIT = [['보통 걸음', 84, 0], ['빠른 걸음', 96, 6], ['달리기', 108, 8], ['빠른 달리기', 120, 10], ['반에서 제일 빠름', 134, 12]], cgait = () => { let g = 0; for (let i = 1; i < 5; i++) if (G.P.move >= CGAIT[i][2]) g = i; return g; };
 const yr = (T, y) => { y = clamp(y, 0, T.length - 1); const i = Math.min(T.length - 2, Math.floor(y)); return lerp(T[i], T[i + 1], y - i); };
 // 키에 맞는 표준 몸무게. 비만도는 이 값에서 벗어난 정도(%)
@@ -75,7 +75,7 @@ const Child = Object.assign(Object.create(Toddler), {
   shape() { const P = G.P, u = this.kid01(P.cm), f = P.fat > (KFAT ? 11 : 14) ? 1 : 0, i = Math.round(u * 4), old = Math.round(KU * 4), of = KFAT; KU = u; KFAT = f; if ((i !== old || f !== of) && $('me')) this.meOn(); },
   tall() { return lerp(66, 85, this.kid01(G.P.cm)); },
   rate() {                                               // 한 해에 자라는 키. 남아는 대개 늦게 크고, 여아는 초경 전 두 해에 훌쩍 큰다
-    const P = G.P, y = this.year(), i = Math.min(5, Math.floor(y)), g = CTCM[P.sex][i + 1] - CTCM[P.sex][i], a = y + 6; return g * (P.sex === 'm' ? P.gene.late ? .74 : 1.05 : a > P.gene.men ? .6 : a > P.gene.men - 2 ? 1.42 : 1.06) * (.88 + .2 * (P.hpA ?? 60) / 100);
+    const P = G.P, y = this.year(), i = Math.min(5, Math.floor(y)), g = CTCM[P.sex][i + 1] - CTCM[P.sex][i], a = y + 6; return g * (P.sex === 'm' ? P.gene.late ? .97 : 1.32 : a > P.gene.men ? .72 : a > P.gene.men - 2 ? 1.2 : 1) * (.88 + .2 * (P.hpA ?? 60) / 100);
   },
   lookAim() { const P = G.P, s = 100 - Math.max(0, Math.abs(P.fat + 1) - 5) * 1.7 - P.stress * .3 - Math.max(0, 60 - (P.hpA ?? 60)) * .4 + ((P.clean ?? 50) - 50) * .12; return P.gene.looks * .5 + clamp(s, 0, 100) * .5; },
   limit() { return CP + 382; },
@@ -117,8 +117,8 @@ const Child = Object.assign(Object.create(Toddler), {
     await ask({ title: '초등학교 입학', art: bustArt(me, 'happy', '#a6d2ea'), scale: 3, text: ['만 6세, 초등학생이 되었습니다. 새 책가방을 멨습니다.', `키 ${this.height().toFixed(1)}cm, 몸무게 ${this.weight().toFixed(1)}kg`], html: '<ul class="sum"><li><span>사고력</span><b>추론</b></li><li><span>언어</span><b>사교성</b></li><li><span>이동</span><b>운동신경</b></li><li><span>새로 생김</span><b>힘</b></li><li><span>새로 생김</span><b>비만도</b></li><li><span>새로 생김</span><b>반항도</b></li></ul><p>유아 때 키운 능력이 이름을 바꿔 이어집니다. 먹으면 비만도가 오르고, 뛰어놀면 내려갑니다.</p>' }); if (G.scene !== this) return;
     await ask({ title: '우리 반 친구들', art: this.fourArt(), scale: 2, html: '<ul class="sum pals">' + this.fr.map(f => { const F = FRIENDS[f.id]; return `<li><b>${F.n}</b><span>${F.mood}, ${J(CLIKE[CPAL[f.id][0]], '을', '를')} 좋아함</span></li>`; }).join('') + '</ul><p>자주 놀아 하트 네 개가 차면 단짝이 됩니다.</p>' }); if (G.scene !== this) return; this.busy = 0; say('오른쪽으로 가면 동네, 학교, 공원, 체육관이 차례로 나옵니다', 5); save();
   },
-  fourArt() { const c = document.createElement('canvas'); c.width = 176; c.height = 92; const k = c.getContext('2d'); R(0, 0, 176, 92, '#f7efd8', k); R(0, 60, 176, 32, '#b9d8c0', k); R(0, 86, 176, 6, '#d0a06a', k); this.fr.forEach((f, i) => { drawKid(24 + i * 43, 89, { who: f.id, u: this.peer01(), dir: 1, mood: 'happy' }, k); }); return c; },
-  peer01() { return clamp((yr(CTCM[G.P.sex], this.year()) - 115) / 37, 0, 1); },
+  fourArt() { const c = document.createElement('canvas'); c.width = 176; c.height = 92; const k = c.getContext('2d'); R(0, 0, 176, 92, '#f7efd8', k); R(0, 60, 176, 32, '#b9d8c0', k); R(0, 86, 176, 6, '#d0a06a', k); this.fr.forEach((f, i) => { drawKid(24 + i * 43, 89, { who: f.id, u: this.peer01(f.id), dir: 1, mood: 'happy' }, k); }); return c; },
+  peer01(id) { return clamp((yr(CTCM[id[0] === 'g' ? 'f' : 'm'], this.year()) - 115) / 40, 0, 1); },
   big() {
     const P = G.P, D = this.day, X = P.done, me = P.sex, lv = k => `${labelOf(k)} Lv${Math.floor(P[k])}`; if (this.do || this.down > 0) return false; if (this.newPal) { this.pal(this.newPal); return true; }
     for (let y = 1; y < 6; y++) if (D >= y * 365 && !X['y' + y]) { X['y' + y] = 1; P.looks.push([y + 1, Math.round(P.look)]); if (y === 5) { this.teen(); return true; } say(`${y + 1}학년이 되었습니다. 키 ${P.cm.toFixed(1)}cm, 몸무게 ${this.weight().toFixed(1)}kg`, 3.8); sfx('win'); this.mood = 3; this.hearts(6, this.x); }
@@ -135,7 +135,7 @@ const Child = Object.assign(Object.create(Toddler), {
   async pal(id) {
     const P = G.P, F = FRIENDS[id]; this.newPal = null; this.busy = 1; const i = await ask({ title: `${J(F.n, '과', '와')} 단짝이 될까요?`, art: this.pairArt(id), scale: 3, text: [`${F.n} "우리 중학교 가서도 계속 친구 하자."`], choices: [{ t: '새끼손가락을 건다', cls: 'go' }, '그냥 웃어넘긴다'] }); if (G.scene !== this) return; if (i === 0) { P.pal = { id, n: F.n }; P.friends[id].c = 5; vit('stress', -14); addSk('lang', 8); this.mood = 4; this.hearts(12, this.x); sfx('win'); say(`${J(F.n, '과', '와')} 단짝이 되었습니다`, 3.4); } else { P.friends[id].c = 3; } this.busy = 0; save();
   },
-  pairArt(id) { const c = document.createElement('canvas'); c.width = 116; c.height = 100; const k = c.getContext('2d'); R(0, 0, 116, 100, '#cfe6d4', k); for (let i = 0; i < 30; i++) R(hash(i, 4) * 116, hash(i, 8) * 86, 2, 2, ['#fff4dc', '#ffe59a', '#8fc26a'][i % 3], k); R(0, 93, 116, 7, '#d0a06a', k); [[G.P.sex, 38, 1, KU], [id, 80, -1, this.peer01()]].forEach(([w, x, d, u]) => { drawKid(x, 96, { who: w, u, pose: w.length > 1 ? 'stand' : 'wave', dir: d, mood: 'happy' }, k); }); return c; },
+  pairArt(id) { const c = document.createElement('canvas'); c.width = 116; c.height = 100; const k = c.getContext('2d'); R(0, 0, 116, 100, '#cfe6d4', k); for (let i = 0; i < 30; i++) R(hash(i, 4) * 116, hash(i, 8) * 86, 2, 2, ['#fff4dc', '#ffe59a', '#8fc26a'][i % 3], k); R(0, 93, 116, 7, '#d0a06a', k); [[G.P.sex, 38, 1, KU], [id, 80, -1, this.peer01(id)]].forEach(([w, x, d, u]) => { drawKid(x, 96, { who: w, u, pose: w.length > 1 ? 'stand' : 'wave', dir: d, mood: 'happy' }, k); }); return c; },
   async teen() {                                         // 한국 나이 13세: 반항도가 조금 오른다
     const P = G.P; vit('rebel', 11); flashStat('rebel'); const i = await this.pickOne({ title: '6학년, 한국 나이 13세', art: bustArt(P.sex, 'calm', '#dccae2'), scale: 3, text: ['괜히 짜증이 나고, 엄마의 말이 잔소리로 들리기 시작합니다.', '반항도가 조금 올랐습니다.'] }, [{ t: '"노크 좀 하세요!" 방문을 닫는다', sub: '스트레스가 줄고 창의력이 오르지만 반항도가 더 오름', st: -11, will: -8, sk: { create: 6 }, say: '방문에 "들어오지 마시오"를 붙였습니다' }, { t: '엄마에게 속마음을 말한다', sub: '사교성이 오르고 반항도가 내려감', st: -4, will: 8, sk: { lang: 6 }, say: '"말해 줘서 고마워. 엄마도 노크할게."' }]); if (i === 0) vit('rebel', 6); if (i === 1) vit('rebel', -6); save();
   },
@@ -180,7 +180,7 @@ const Child = Object.assign(Object.create(Toddler), {
   // ---- 프로필: 또래 평균, 외모 점수
   mean(T) { return yr(T[G.P.sex], this.year()); },
   profArt() {
-    const P = G.P, i = Math.round(this.kid01(P.cm) * 4), row = P.fat > 12 ? 2 : P.fat < -9 ? 0 : 1, h = CMAP.prof[P.sex][row][i], cm = this.height(), z = (h - 4) / cm, H = 268, F = H - 12, W = 172, c = document.createElement('canvas'); c.width = W; c.height = H; const k = c.getContext('2d'); R(0, 0, W, H, '#c3d3e6', k); for (let v = 10; v * z < F; v += 10) { const y = Math.round(F - v * z); R(0, y, W, 1, '#aebfd8', k); R(0, y, 7, 1, '#5b6b8c', k); R(0, Math.round(F - (v - 5) * z), 4, 1, '#5b6b8c', k); if (v % 20 === 0) ptext(String(v), 9, y + 4, '#5b6b8c', { k, line: null }); }
+    const P = G.P, i = Math.round(this.kid01(P.cm) * 4), row = P.fat > 12 ? 2 : P.fat < -9 ? 0 : 1, h = CMAP.prof[P.sex][row][i], cm = this.height(), z = (h - 4) / cm, H = 282, F = H - 12, W = 172, c = document.createElement('canvas'); c.width = W; c.height = H; const k = c.getContext('2d'); R(0, 0, W, H, '#c3d3e6', k); for (let v = 10; v * z < F; v += 10) { const y = Math.round(F - v * z); R(0, y, W, 1, '#aebfd8', k); R(0, y, 7, 1, '#5b6b8c', k); R(0, Math.round(F - (v - 5) * z), 4, 1, '#5b6b8c', k); if (v % 20 === 0) ptext(String(v), 9, y + 4, '#5b6b8c', { k, line: null }); }
     R(0, F, W, 12, '#8c9abd', k); R(0, F, W, 1, '#a9b6d4', k); for (let y = -5; y <= 5; y++) { const w = Math.round(52 * Math.sqrt(1 - y * y / 30)); R(100 - w, F + 4 + y, w * 2, 1, '#74829f', k); }
     const a = Math.round(F - this.mean(CTCM) * z); for (let x = 30; x < W; x += 6) R(x, a, 3, 1, '#e0475a', k); k.drawImage(IMG['child-prof-' + P.sex], i * 144, row * 260, 144, 260, 28, F + 4 - 260, 144, 260); ptext('또래 평균', W - 2, a < 16 ? a + 14 : a - 4, '#e0475a', { k, align: 'right', line: '#f3f7fc' }); return c;
   },
@@ -195,7 +195,7 @@ const Child = Object.assign(Object.create(Toddler), {
   },
   // ---- 그리기
   arrowY(k, f) { return f ? this.nameY(f) - 10 : { mom: this.call ? 86 : 111, dad: this.dad.hug > 0 ? 88 : 114, bed: 60, shelf: 94, table: 96, desk: 80, bus1: 98, bus2: 98, shop: 86, snack: 86, lib: 60, sir: 114, board: 72, class: 62, sci: 66, lunch: 62, bar: 106, ball: 70, duck: 48, fort: 76, bug: 40, bench: 48, bike: 56, tkd: 60, scale: 112, swim: 60 }[k] || 52; },
-  nameY(f) { const u = this.peer01(), b = FRIENDS[f.id].body; return lerp(70, 92, u) + (b === '큰 키' ? 4 : b === '작은 키' ? -6 : 0); },
+  nameY(f) { const u = this.peer01(f.id), b = FRIENDS[f.id].body; return lerp(70, 92, u) + (b === '큰 키' ? 4 : b === '작은 키' ? -6 : 0); },
   draw() {
     const T = this.t, P = G.P, narrow = V.w < 330, Y = V.h - (G.land ? 44 : narrow ? 70 : 56), oy = Y - GR, cam = Math.round(this.cam), s = this.season ?? 0, S = SEASON[s], sx = x => Math.round(x - cam), vis = (x, m = 60) => sx(x) > -m && sx(x) < V.w + m, r = (x, y, w, h, c) => R(sx(x), y, w, h, c); R(0, 0, V.w, V.h, S.sky[0]);
     for (const [k, x] of this.zones(s)) { const c = this.bg[k]; if (c && sx(x) < V.w && sx(x) + c.width > 0) cx.drawImage(c, sx(x), oy); }
@@ -204,7 +204,7 @@ const Child = Object.assign(Object.create(Toddler), {
     const d = this.do, k = d && d.k, u = d ? clamp(d.t / d.A.t, 0, 1) : 0; if (vis(995)) dogArt(sx(1014), Y, T, k === 'dog'); if (vis(3018, 90)) for (const [x, q] of [[2990, 1], [3040, -1], [3012, 1]]) duckArt(sx(x + Math.sin(T * .3 * q + x) * 12), Y - 5 - (x % 3), T, Math.cos(T * .3 * q + x) * q > 0 ? 1 : -1); if (k !== 'bike' && vis(3500)) bikeArt(sx(3500), Y, T, -1, 0);
     // 어른과 친구
     const m = this.mom, ma = k === 'mom'; drawKid(sx(m.x), Y, { who: 'mom', pose: m.v ? 'walk' : this.call ? 'wave' : 'stand', ph: m.v ? m.ph : T * .4, dir: m.dir, mood: ma ? 'happy' : 'calm', t: T, blink: T % 4.1 < .13 }); if (vis(1800)) drawKid(sx(1800), Y, { who: 'sir', pose: k === 'class' ? 'point' : Math.abs(this.x - 1800) < 70 && !d ? 'wave' : 'stand', dir: k === 'class' || this.x > 1800 ? 1 : -1, mood: k === 'sir' || k === 'board' ? 'happy' : 'calm', ph: T * 1.2, blink: T % 3.7 < .13 });
-    const pu = this.peer01(); for (const f of this.fr) if (vis(f.x)) drawKid(sx(f.x), Y + 1 - (f.hop > 0 ? Math.abs(Math.sin(T * 7)) * 3 : 0), { who: f.id, u: pu, pose: f.v ? 'walk' : 'stand', ph: f.v ? f.ph : T * .5 + f.x, dir: f.dir, mood: f.hop > 0 ? 'happy' : 'calm', t: T, blink: (T + f.x) % 3.9 < .13 }); this.dadDraw(sx, Y, T);
+    for (const f of this.fr) if (vis(f.x)) drawKid(sx(f.x), Y + 1 - (f.hop > 0 ? Math.abs(Math.sin(T * 7)) * 3 : 0), { who: f.id, u: this.peer01(f.id), pose: f.v ? 'walk' : 'stand', ph: f.v ? f.ph : T * .5 + f.x, dir: f.dir, mood: f.hop > 0 ? 'happy' : 'calm', t: T, blink: (T + f.x) % 3.9 < .13 }); this.dadDraw(sx, Y, T);
     // 주인공
     let X = this.x, Z = 0, pose = 'stand', ph = T * .45, dir = this.dir, lie = 0, cut = 0; const H = this.tall(); if (this.down > 0) { pose = 'fall'; ph = T * 1.6; } else if (d) {
       pose = d.A.pose; ph = T * (pose === 'kick' || pose === 'tkd' ? 1.1 : 1.3); if (d.A.hide) { Z = Math.round(Math.max(0, H - 60) * d.A.hide); cut = Y; if (d.A.pose === 'hold') ph = 0; } if (k === 'bed') { lie = 1; X = 86; Z = -29; dir = 1; } else if (k === 'bar') { Z = CMAP[P.sex]['hang.' + Math.round(KU * 4)][3] - BARH; X += Math.round(Math.sin(T * 2.6)); } else if (k === 'fort') { const a = clamp(u / .2, 0, 1), b = clamp((1 - u) / .14, 0, 1), q = Math.min(a, b); Z = -Math.round(66 * q); X = q < 1 ? 3134 : 3154; pose = q < 1 ? 'walk' : u % .3 < .15 ? 'wave' : 'stand'; ph = u * 12; dir = 1; }
