@@ -1,7 +1,11 @@
 // 어린이 단계 그림: 공부방, 동네, 초등학교, 공원, 체육관. 바닥은 GR, 물건의 자리는 s-child.js의 CACT와 맞춘다
 const CD = 970, CT = 1730, CS = 2850, CP = 3570, CWORLD = 4240;   // 현관문, 학교 앞, 공원 앞, 체육관 앞, 끝
 let KBIG = 0, KU = 1, KFAT = 0;                          // 어린이 그림을 쓰는지, 키 단계(0~1), 통통한지
-Object.assign(KPOSE, { kick: [['reach', 0], ['r1', 1]], hang: [['wave', 0]], ride: [['fall', 0]], cheer: [['sing', 0], ['wave', 2]] });
+const BARH = 98;                                         // 철봉을 잡은 손끝의 높이
+const CPOSE = {                                          // 동작마다 [그림, 들리는 높이]
+  stand: [['st', 0]], walk: [['w1', 0], ['w2', 1], ['w3', 0], ['w2', 1]], run: [['r1', 2], ['w2', 0], ['r2', 2], ['w2', 0]], tired: [['tired', 0]], wave: [['wave', 0], ['wave', 1]], hand: [['hand', 0], ['hand', 1]], cheer: [['wave', 0], ['wave', 2]],
+  sit: [['book', 0]], write: [['block', 0]], draw: [['draw', 0]], squat: [['block', 0]], fall: [['block', 0]], chair: [['eat', 0]], desk: [['chair', 0]], seat: [['seat', 0]], dine: [['dine', 0]], ride: [['seat', 0]], hold: [['reach', 0]], sing: [['reach', 0], ['reach', 1]],
+  kick: [['reach', 0], ['kick', 0], ['kick', 0], ['reach', 0]], tkd: [['reach', 0], ['tkd', 1], ['tkd', 0], ['reach', 0]], hang: [['hang', 0]], swim: [['kick', 0], ['reach', 0]] };
 function sign(r, k, x, y, w, t, c, tc = '#fff8e6', h = 20) { box(r, x, y, w, h, c, '#ffffff55', '#00000033'); ptext(t, x + w / 2, y + h - 5, tc, { align: 'center', k, line: tc === '#fff8e6' ? '#2b2147' : null }); }
 function cloudArt(r, L) { for (const [x, y, q] of L) for (const [a, b, l] of [[0, 0, 46], [8, -6, 28], [-8, 5, 60]]) r(x + a * q, y + b * q, l * q, 6 * q, '#ffffffcc'); }
 function hillArt(r, w, s, off = 0) { for (let x = 0; x < w; x++) { const X = x + off, y = GR - 58 - 18 * Math.sin(X / 81) - 7 * Math.sin(X / 29); r(x, y, 1, GR - y, s === 3 ? '#d4dee8' : ['#a9c48a', '#7fb06a', '#c4a062'][s]); r(x, y, 1, 2, '#ffffff55'); } }
@@ -60,7 +64,7 @@ function townArt(s) {
 }
 
 // 초등학교: 교실, 과학실, 급식실, 운동장
-function schairArt(r, x) { r(x, GR - 34, 3, 34, '#8a5a38'); r(x + 13, GR - 15, 3, 15, '#8a5a38'); r(x, GR - 34, 3, 12, '#c98f5e'); r(x, GR - 17, 16, 3, '#c98f5e'); }
+function schairArt(r, x) { r(x + 13, GR - 36, 3, 36, '#8a5a38'); r(x, GR - 17, 3, 17, '#8a5a38'); r(x + 13, GR - 36, 3, 12, '#c98f5e'); r(x, GR - 19, 16, 3, '#c98f5e'); }
 function sdesk(r, x, w = 40) { box(r, x, GR - 27, w, 5, '#e8b98a', '#ffdcb0'); box(r, x + 3, GR - 21, w - 6, 12, '#8fa3b5', '#b8c8d4'); r(x + 4, GR - 9, 3, 9, '#5b6b8c'); r(x + w - 7, GR - 9, 3, 9, '#5b6b8c'); }
 function schoolArt(s) {
   const w = CS - CT, c = document.createElement('canvas'); c.width = w; c.height = WH; const k = c.getContext('2d'), r = (x, y, a, b, q) => R(x, y, a, b, q, k), S = SEASON[s], snow = s === 3, T = GR - 152, A = 62, E = 720; skyArt(k, w, WH, S); cloudArt(r, [[760, 64, 1], [1000, 96, .8]]); hillArt(r, w, s, 760);
@@ -75,7 +79,7 @@ function schoolArt(s) {
   // 교실
   box(r, A + 14, T + 34, 104, 48, '#8a5a38', '#c98f5e'); r(A + 18, T + 38, 96, 40, '#2f6b52'); r(A + 18, T + 38, 96, 2, '#24543f'); ptext('3 + 5 = 8', A + 66, T + 60, '#f4f7ee', { align: 'center', k, line: null }); for (let i = 0; i < 5; i++) r(A + 26 + i * 16, T + 68, 10, 1, '#a9cdb9'); box(r, A + 20, T + 82, 40, 3, '#c98f5e'); r(A + 24, T + 81, 6, 1, '#ffffff'); r(A + 34, T + 81, 6, 1, '#ffcf4a');
   windowArt(r, 212, T + 34, 46, 44, S, 0); windowArt(r, 296, T + 34, 46, 44, S, 0); r(192, T + 30, 12, 12, ink); r(193, T + 31, 10, 10, '#ffffff'); r(198, T + 33, 1, 4, ink); r(198, T + 36, 3, 1, ink);
-  for (const x of [196, 252, 308]) { schairArt(r, x - 16); sdesk(r, x); box(r, x + 8, GR - 30, 16, 2, '#ffffff'); r(x + 28, GR - 29, 8, 1, '#e0475a'); }
+  for (const x of [196, 252, 308]) { if (x > 196) schairArt(r, x + 39); sdesk(r, x); box(r, x + 8, GR - 30, 16, 2, '#ffffff'); r(x + 28, GR - 29, 8, 1, '#e0475a'); }
   // 과학실
   { box(r, 374, T + 30, 58, 46, '#c98f5e', '#e8b98a'); r(377, T + 33, 52, 18, '#6b4028'); r(377, T + 54, 52, 19, '#6b4028'); for (const [x, y, h, q] of [[380, 40, 11, '#7ec4ee'], [390, 37, 14, '#5fae6a'], [400, 41, 10, '#ff9bb5'], [410, 36, 15, '#b79cf0'], [420, 42, 9, '#ffcf4a'], [382, 61, 12, '#ffb14a'], [394, 58, 15, '#7ec4ee'], [408, 63, 10, '#e0475a'], [418, 59, 14, '#8fe0c4']]) { r(x, T + y, 6, h, '#e8f8fc'); r(x, T + y + 4, 6, h - 4, q); r(x + 1, T + y - 2, 4, 2, '#e8f8fc'); }
     box(r, 448, T + 28, 74, 46, '#28305a', '#46508a'); for (let i = 0; i < 14; i++) r(450 + hash(i, 61) * 70, T + 31 + hash(i, 62) * 40, 1, 1, '#ffffff'); r(454, T + 44, 12, 12, '#ffb14a'); for (const [x, y, z, q] of [[472, 48, 4, '#dca873'], [481, 45, 5, '#5f9fc9'], [491, 50, 4, '#e0725a'], [500, 42, 9, '#f0c04a']]) r(x, T + y, z, z, q); r(498, T + 46, 13, 1, '#fff4dc');
