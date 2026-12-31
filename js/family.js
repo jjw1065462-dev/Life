@@ -19,7 +19,13 @@ const won = n => { const e = Math.floor(n / 10000), r = n % 10000; return e ? `$
 function newFam(k) { if (!k) { let r = Math.random(); for (k in FAM) if ((r -= FAM[k].p) < 0) break; } return { k, money: FAM[k].money, own: Object.fromEntries(Object.keys(BUY).map(q => [q, 1])) }; }
 // 좋은 살림은 좋은 효과를 키운다. 드는 체력은 그대로
 function better(k, A) { if (!BUY[k]) return A; const b = BOOST[grade(k) - 1]; if (b === 1) return A; return { ...A, sk: A.sk && Object.fromEntries(Object.entries(A.sk).map(([q, v]) => [q, v * b])), hp: A.hp > 0 ? A.hp * b : A.hp, st: A.st < 0 ? A.st * b : A.st, im: A.im && A.im * b }; }
-TACT.dad = { n: '아빠와 비행기 놀이', t: 3.2, hp: -2, st: -13, sk: { move: 1.2, create: 1.5 }, pose: 'sing', mood: 'happy', cd: 14, beat: 1 };
+// 아빠와 하는 일: 퇴근하면 안기기, 그다음부터는 비행기 놀이와 그림책을 번갈아
+const DADDO = {
+  up: { n: '아빠와 비행기 놀이', t: 3.2, hp: -2, st: -13, sk: { move: 1.2, create: 1.5 }, pose: 'sing', mood: 'happy', cd: 14, beat: 1, by: 'up', far: 29 },
+  read: { n: '아빠와 그림책 읽기', t: 3.4, hp: -2, st: -11, sk: { think: 1.3, lang: 1.4 }, pose: 'sit', mood: 'happy', cd: 14, beat: 1, bit: 'book', by: 'read', far: 42, face: 1 },
+  squat: { n: '아빠 품에 안기기', t: 1.8, st: -10, pose: 'wave', mood: 'happy', by: 'squat', far: 21, face: 1 }
+};
+Object.defineProperty(TACT, 'dad', { enumerable: true, configurable: true, get() { const d = Toddler.dad || {}; return DADDO[d.hug > 0 ? 'squat' : d.next || 'up']; } });
 const DADSPOT = [283, 411, 516, 614, 722], DADHI = ['"아빠 왔다! 우리 아가 잘 놀았어?"', '"다녀왔습니다. 오늘은 뭐 하고 놀았어?"', '"아빠 보고 싶었지? 이리 와."', '"회사에서 하루 종일 우리 아가 생각만 했어."'];
 
 Object.assign(Toddler, {
@@ -51,13 +57,15 @@ Object.assign(Toddler, {
   // ---- 아빠: 일하러 나갔다가 퇴근해서 놀아 준다
   dadIn() { return this.dad.st === 'home'; },
   dadMove(dt) {
-    const d = this.dad; if (d.st === 'away') { if ((d.t -= dt) < 0) { d.st = 'come'; d.x = DOOR + 170; d.tx = pick([411, 516, 614]); } return; } if (this.do && this.do.k === 'dad') { d.v = 0; return; }
-    const P = G.P, out = d.st === 'home' && this.x > DOOR - 40 && this.x < GATE - 30; if (d.st === 'home') { if ((d.t -= dt) < 0 && !out && !this.do) { d.st = 'go'; d.tx = DOOR + 170; if (this.x < DOOR && capTimer <= 0) say('"아빠 회사 다녀올게. 이따 또 놀자!"', 2.4); } else if (out) d.tx = clamp(this.x + 46 * (this.x > d.x ? -1 : 1), DOOR + 20, GATE - 40); else if (d.x > DOOR) d.tx = 614; }
-    const e = d.tx - d.x; if (Math.abs(e) > (out ? 12 : 2)) { const sp = out ? Math.max(40, Math.abs(e)) : d.st === 'home' && d.x < DOOR ? 26 : 46; d.v = Math.sign(e) * Math.min(sp, Math.abs(e) / dt); d.x += d.v * dt; d.dir = Math.sign(e); d.ph += Math.abs(d.v) * dt / 44; } else { d.v = 0; if (d.st === 'come') { d.st = 'home'; d.t = rand(17, 23); d.wait = 3; d.dir = this.x > d.x ? 1 : -1; } else if (d.st === 'go') { d.st = 'away'; d.t = rand(7, 11); } else if ((d.wait -= dt) < 0) { d.wait = rand(4, 8); d.tx = pick(DADSPOT); } else if (Math.abs(this.x - d.x) < 60) d.dir = this.x > d.x ? 1 : -1; }
-    if (d.st === 'come' && !d.hi && d.x < DOOR - 14) { d.hi = 1; if (this.x < DOOR && capTimer <= 0) say(pick(DADHI), 3); } if (d.st === 'go') d.hi = 0;
+    const d = this.dad, A = this.do && this.do.k === 'dad' && this.do.A; if (d.st === 'away') { if ((d.t -= dt) < 0) { d.st = 'come'; d.x = DOOR + 170; d.tx = pick([411, 516, 614]); } return; } if (A) { d.v = 0; d.did = A.by; return; }
+    if (d.did) { if (d.did === 'squat') { d.hug = 0; this.hearts(6, d.x); this.cd.dad = 0; } else d.next = d.did === 'up' ? 'read' : 'up'; d.did = null; }
+    const inside = this.x < DOOR; if (d.hail > 0) { d.hail -= dt; d.v = 0; if (d.st === 'come' && d.hail <= 0) d.tx = clamp(this.x + (d.x > this.x ? 56 : -56), 90, DOOR - 40); return; } if (d.hug > 0) { d.hug -= dt; d.v = 0; if (Math.abs(this.x - d.x) > 3) d.dir = this.x > d.x ? 1 : -1; if (!inside) d.hug = 0; return; }
+    const out = d.st === 'home' && this.x > DOOR - 40 && this.x < GATE - 30; if (d.st === 'home') { if ((d.t -= dt) < 0 && !out && !this.do) { d.st = 'go'; d.tx = DOOR + 170; if (inside) { d.hail = 1.3; d.dir = this.x > d.x ? 1 : -1; if (capTimer <= 0) say('"아빠 회사 다녀올게. 이따 또 놀자!"', 2.4); } } else if (out) d.tx = clamp(this.x + 46 * (this.x > d.x ? -1 : 1), DOOR + 20, GATE - 40); else if (d.x > DOOR) d.tx = 614; }
+    if (d.hail > 0) return; const e = d.tx - d.x; if (Math.abs(e) > (out ? 12 : 2)) { const sp = out ? Math.max(40, Math.abs(e)) : d.st === 'home' && d.x < DOOR ? 26 : 46; d.v = Math.sign(e) * Math.min(sp, Math.abs(e) / dt); d.x += d.v * dt; d.dir = Math.sign(e); d.ph += Math.abs(d.v) * dt / 54; } else { d.v = 0; if (d.st === 'come') { d.st = 'home'; d.t = rand(20, 26); d.wait = 3; d.dir = this.x > d.x ? 1 : -1; if (inside) { d.hug = 9; this.cd.dad = 0; if (!this.told.hug) { this.told.hug = 1; if (capTimer <= 0) say('아빠가 팔을 벌리고 기다립니다. 다가가서 안겨 보세요', 3.2); } } } else if (d.st === 'go') { d.st = 'away'; d.t = rand(7, 11); } else if ((d.wait -= dt) < 0) { d.wait = rand(4, 8); d.tx = pick(DADSPOT); } else if (Math.abs(this.x - d.x) < 60) d.dir = this.x > d.x ? 1 : -1; }
+    if (d.st === 'come' && !d.hi && d.x < DOOR - 14) { d.hi = 1; if (inside) { d.hail = 1.5; d.v = 0; if (capTimer <= 0) say(pick(DADHI), 3); } } if (d.st === 'go') d.hi = 0;
   },
-  dadLift() { const d = this.dad, L = this.limit(); let s = this.x > d.x ? 1 : -1; if (d.x + s * 24 > L) s = -1; if (d.x + s * 24 < 48) s = 1; d.dir = s; d.v = 0; this.x = d.x + s * 24; this.dir = s; },
-  dadDraw(sx, Y, T) { const d = this.dad; if (d.st === 'away' || sx(d.x) < -50 || sx(d.x) > V.w + 50) return; const a = this.do && this.do.k === 'dad', bag = d.st !== 'home'; drawKid(sx(d.x), Y, { who: 'dad', pose: a ? 'up' : d.v ? 'walk' : 'stand', ph: a ? T * .8 : d.v ? d.ph : 0, dir: d.dir, mood: a || (!d.v && Math.abs(this.x - d.x) < 60) ? 'happy' : 'calm', blink: T % 4.7 < .13, bag }); }
+  dadLift() { const d = this.dad, L = this.limit(), A = TACT.dad, z = A.far; let s = this.x > d.x ? 1 : -1; if (d.x + s * z > L) s = -1; if (d.x + s * z < 48) s = 1; d.dir = s; d.v = 0; this.x = d.x + s * z; this.dir = A.face ? -s : s; },
+  dadDraw(sx, Y, T) { const d = this.dad; if (d.st === 'away' || sx(d.x) < -60 || sx(d.x) > V.w + 60) return; const a = this.do && this.do.k === 'dad' && this.do.A.by; drawKid(sx(d.x), Y, { who: 'dad', pose: a || (d.hail > 0 ? 'wave' : d.hug > 0 ? 'squat' : d.v ? 'walk' : 'stand'), ph: a ? T * .8 : d.v ? d.ph : 0, dir: d.dir, mood: a || (!d.v && Math.abs(this.x - d.x) < 60) ? 'happy' : 'calm', blink: T % 4.7 < .13, bag: d.st !== 'home' }); }
 });
 
 // ---- 프로필: 고퀄 도트와 키, 몸무게, 또래 평균. 그림은 art/tools/profile_bake.py 가 만든다

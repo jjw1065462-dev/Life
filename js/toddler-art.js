@@ -13,7 +13,7 @@ const kput = (q, im, b, x, y) => q.drawImage(im, b[0], b[1], b[2], b[3], x - b[4
 // 친구와 어른: 친구는 오른쪽, 어른은 왼쪽을 보는 그림이다
 function castPose(who, o) {
   const M = TMAP.cast, ph = (((o.ph || 0) % 1) + 1) % 1, happy = o.mood === 'happy' || o.mood === 'sing', half = ph < .5; let n, up = 0;
-  if (who === 'mom') n = o.pose === 'walk' ? half ? 'mom_w' : 'mom_st' : o.pose === 'read' ? 'mom_read' : o.pose === 'squat' || o.pose === 'wave' ? 'mom_hug' : 'mom_st'; else if (who === 'dad') { n = 'dad' + (G.P && G.P.sex === 'f' ? 'f' : 'm') + (o.pose === 'walk' ? half ? '_w0' : '_w1' : o.pose === 'up' ? half ? '_up0' : '_up1' : happy || o.blink ? '_stj' : '_st'); return { b: M[n], up: o.pose === 'walk' && !half ? 1 : 0, flip: 1, bag: o.bag }; }
+  if (who === 'mom') n = o.pose === 'walk' ? half ? 'mom_w' : 'mom_st' : o.pose === 'read' ? 'mom_read' : o.pose === 'squat' || o.pose === 'wave' ? 'mom_hug' : 'mom_st'; else if (who === 'dad') { const i = Math.floor(ph * 4), q = o.pose === 'walk' ? (o.bag ? '_b' : '_w') + [0, 1, 2, 1][i] : o.pose === 'up' ? '_up' : o.pose === 'squat' ? '_hug' : o.pose === 'read' ? '_read' : o.pose === 'wave' ? '_hi' : happy || o.blink ? '_stj' : '_st'; return { b: M[(G.P && G.P.sex === 'f' ? 'dadf' : 'dadm') + q], up: o.pose === 'walk' ? i % 2 : o.pose === 'up' && !half ? 1 : 0, flip: 1 }; }
   else if (who === 'teacher') n = o.pose === 'walk' ? half ? 'tea_w' : 'tea_clap' : o.pose === 'squat' ? 'tea_hug' : o.pose === 'wave' ? 'tea_wave' : 'tea_clap';
   else { const i = Math.round(clamp(((o.u ?? 1) - .4) / .6, 0, 1) * 2); n = o.pose === 'walk' ? `${who}${['w0', '', 'w1', ''][Math.floor(ph * 4)]}.${i}` : `${who}${happy || o.blink ? 'j' : ''}.${i}`; if (o.pose === 'walk' && Math.floor(ph * 4) % 2) up = 1; return { b: M[n], up, flip: 1 }; }
   if (o.blink && M[n + 'j']) n += 'j'; if ((o.pose === 'sing' || o.pose === 'squat' || o.pose === 'wave') && !half) up = 1; return { b: M[n], up, flip: -1 };
@@ -24,7 +24,7 @@ function drawKid(X, Y, o, q = cx) {
     const f = kidPose(o.who, o), im = IMG['kid-' + o.who]; if (o.dir < 0) q.scale(-1, 1); kput(q, im, f.b, 0, -f.neck); kput(q, im, f.h, 0, -f.neck + f.dy); if (KDOWN[o.pose] && !o.lie) kput(q, im, f.b, 0, -f.neck);
     if (o.mood === 'sick' && !o.lie) { const y = -f.neck + f.dy - 15; R(-6, y, 13, 5, '#8fa9bb', q); R(-5, y, 11, 4, '#eaf6fb', q); R(-5, y + 3, 11, 1, '#c4dbe6', q); } q.restore(); return f;
   }
-  const f = castPose(o.who, o); if ((o.dir || 1) * f.flip < 0) q.scale(-1, 1); q.drawImage(IMG.cast, f.b[0], f.b[1], f.b[2], f.b[3], -f.b[4], -f.b[5] - f.up, f.b[2], f.b[3]); if (f.bag) { const r = (x, y, w, h, c) => R(x, y - f.up, w, h, c, q); r(-20, -37, 14, 12, ink); r(-17, -40, 8, 4, ink); r(-15, -39, 4, 2, '#7a4a35'); r(-19, -36, 12, 10, '#8a5a38'); r(-19, -36, 12, 3, '#ab7753'); r(-14, -34, 2, 3, '#ffcf4a'); r(-19, -27, 12, 1, '#6b4028'); } q.restore(); return { top: -f.b[5] };
+  const f = castPose(o.who, o); if ((o.dir || 1) * f.flip < 0) q.scale(-1, 1); q.drawImage(IMG.cast, f.b[0], f.b[1], f.b[2], f.b[3], -f.b[4], -f.b[5] - f.up, f.b[2], f.b[3]); q.restore(); return { top: -f.b[5] };
 }
 const KDOWN = { chair: 1, write: 1 };                    // 숟가락과 블록은 얼굴 앞에 온다
 function bustArt(who, mood = 'calm', bg = '#f7dfb0', w = 72, h = 52) {   // 대화창에 넣는 상반신
