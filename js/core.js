@@ -13,7 +13,7 @@ function resize() {
   const s = $('stage'), d = window.devicePixelRatio || 1, W = s.clientWidth * d, H = s.clientHeight * d;
   if (!W || !H) return;
   let k = Math.min(W / 200, H / (G.scene && G.scene.minH || 235));
-  k = k >= 2 ? Math.floor(k) : Math.max(.75, Math.floor(k * 4) / 4);
+  k = k >= 2 ? Math.floor(k) : Math.max(.75, Math.floor(k * 4) / 4); if (G.scene && G.scene.fine) k = Math.max(1, Math.round(Math.min(W / 390, H / 400)));   // 청소년부터는 도트가 두 배 촘촘하다
   V.w = Math.ceil(W / k); V.h = Math.ceil(H / k);
   if (cv.width !== V.w || cv.height !== V.h) { cv.width = V.w; cv.height = V.h; }
   cv.style.width = V.w * k / d + 'px'; cv.style.height = V.h * k / d + 'px';
@@ -74,7 +74,7 @@ const LABEL = {
 };
 const KIDLABEL = { think: '추론', lang: '사교성', move: '운동신경' };
 const COLOR = { hp: '#ff6b6b', stress: '#b79cf0', immune: '#7fd6a2', create: '#ffb14a', think: '#6fc3f0', lang: '#f59ac0', move: '#c8e06a', fat: '#e8c48a', power: '#ff8c5a', rebel: '#e0574f' };
-const labelOf = k => (G.P.stage === 'child' && KIDLABEL[k]) || LABEL[k];
+const labelOf = k => ((G.P.stage === 'child' || G.P.stage === 'teen') && KIDLABEL[k]) || LABEL[k];
 function addSk(k, a) {
   const P = G.P, before = Math.floor(P[k]); P[k] = Math.max(0, P[k] + a / (5 + P[k] * .9));
   if (Math.floor(P[k]) > before) { sfx('level'); flashStat(k); if (G.scene.levelUp) G.scene.levelUp(k); }

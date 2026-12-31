@@ -225,7 +225,7 @@ body.playroom #hud #mom{display:grid;grid-template-columns:auto 1fr auto;gap:10p
 /* 로비의 '…부터' 단추 여섯 개. 이어하기가 있으면 맨 위 한 줄을 다 쓴다 */
 #more{display:grid;grid-template-columns:repeat(3,1fr)}
 #more button{white-space:nowrap}
-#more button:first-child:nth-last-child(7){grid-column:1/-1}
+#more button:first-child:nth-last-child(8),#more button:last-child{grid-column:1/-1}
 @media(max-width:480px) and (min-height:621px){#more{grid-template-columns:1fr 1fr}}
 @media(max-height:620px) and (orientation:portrait){#more button{min-height:38px}}
 .land #more{gap:6px}
@@ -291,3 +291,45 @@ body.playroom #hud #mom{display:grid;grid-template-columns:auto 1fr auto;gap:10p
 @media(max-width:360px) and (orientation:portrait){#hud[data-s] #stats.n10{grid-template-columns:repeat(6,1fr);gap:3px 8px}#stats.n10>*{grid-column:span 2}#stats.n10 #st-hp,#stats.n10 #st-stress{grid-column:span 3}}
 #box .shop:not(.few) button.go:nth-child(odd){grid-column:1/-1}
 @media(max-height:320px){.land #hud #stats.n10+#mom,.land #hud:has(#stats.n10) #mom{display:none}}
+
+/* 청소년 단계 */
+#hud[data-s=teen] #hearts,#hud[data-s=teen] #route,#hud[data-s=teen] #left,#hud[data-s=teen] #stats{display:none}
+#hud[data-s=teen]{padding:7px 10px 8px}
+#hud[data-s=teen] .mini,#hud[data-s=teen] #age,#hud[data-s=teen] #stname{white-space:nowrap}
+#hud[data-s=teen] #prog{display:block;height:5px;background:var(--deep);margin:6px 0 7px}
+#hud[data-s=teen] #prog[data-n="1"] s{background:#8f9ae0}
+body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12px;font:12px/1.2 G11,sans-serif}
+#y-sun{image-rendering:pixelated}
+#y-hp{flex:1;max-width:190px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#hud #y-hp u{flex:1;height:7px;background:var(--deep)}
+#hud #y-hp s{display:block;height:100%;background:#e0574f}
+#y-cash{color:var(--gold)}
+#where{margin-left:auto}
+#pad.teen{display:grid;grid-template-columns:82px 1fr 82px;gap:10px;padding-block:10px 12px}
+.teen button{min-height:70px;padding:4px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#5a4a86}
+.teen button canvas{width:42px;height:42px}
+.teen small{font:12px/1.25 G11,sans-serif;text-align:center}
+.teen #t-a small{word-break:keep-all}
+#box.phone{width:min(360px,100%);background:#26304e;color:#fff4dc;padding:10px 14px 14px;box-shadow:0 0 0 4px #17101f,0 0 0 8px #4a4458,0 0 0 11px #17101f}
+.pbar{display:flex;justify-content:space-between;font:12px/1.6 G11,sans-serif;margin-bottom:10px}
+.pbar b{font:12px/1.6 G11B,sans-serif}
+#box.phone h2{color:#fff4dc;margin:0 0 10px}
+#box .papps,#box .pmap{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#box .papps button,#box .pmap button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:8px 2px 9px;min-height:92px;background:#3a4a78;line-height:1.25;white-space:nowrap}
+#box .papps canvas,#box .pmap canvas{width:42px;height:42px;margin:0}
+#box .pmap button.off{background:#2e3654;color:#9aa3c4}
+#box .pmap button.off canvas{opacity:.5}
+#box.phone small{font:12px/1.2 G11,sans-serif}
+.land #pad.teen{display:grid;grid-template:1fr 72px/1fr 1fr;gap:8px;align-content:end}
+.land #pad.teen #t-a{grid-area:1/1/2/3;align-self:end;min-height:clamp(64px,24vh,104px)}
+.land #pad.teen button{min-height:52px}
+.land .teen button canvas{width:28px;height:28px}
+.land body.playroom #hud[data-s=teen] #mom,.playroom .land #hud[data-s=teen] #mom{flex-wrap:wrap;gap:6px 10px}
+.land #where{margin-left:0}
+.flat #box.phone{width:min(560px,100%)}
+.flat #box .pmap{grid-template-columns:repeat(5,1fr);gap:8px}
+.flat #box .pmap button{min-height:78px;padding:5px 2px 6px}
+.flat #box .pmap canvas{width:28px;height:28px}
+@media(max-height:620px){#pad.teen{grid-template-columns:70px 1fr 70px;padding-block:8px 9px}.teen button{min-height:56px}.teen button canvas{width:28px;height:28px}}
+@media(max-width:360px){#hud[data-s=teen] .mini{padding:0 6px;white-space:nowrap}#hud[data-s=teen] #hudtop{gap:5px}#hud[data-s=teen] #stname{font-size:12px}#box .pmap button{min-height:78px;padding:5px 1px 6px}#box .pmap canvas{width:28px;height:28px}}
+@media(min-width:760px){#hud[data-s=teen]{right:auto;margin:0;width:440px}}
