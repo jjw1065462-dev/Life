@@ -143,7 +143,7 @@ function audioOn() {
   if (A.ctx || !A.on) return; try { A.ctx = new (window.AudioContext || window.webkitAudioContext)(); A.out = A.ctx.createGain(); A.out.gain.value = .5; A.out.connect(A.ctx.destination); A.next = A.ctx.currentTime + .1; } catch (e) { A.on = false; }
 }
 function sfx(n) {
-  if (!A.ctx || !A.on) return; const t = A.ctx.currentTime;
+  if (!A.ctx || !A.on || (G.scene && G.scene.mute)) return; const t = A.ctx.currentTime;
   if (n === 'click') tone(660, t, .06, .12);
   else if (n === 'swim') tone(320, t, .09, .1, 'triangle', 620);
   else if (n === 'hit') { noise(t, .18, .2); tone(200, t, .25, .15, 'square', 60); }

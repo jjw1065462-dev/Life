@@ -7,6 +7,7 @@ const CANAL = (() => {                                   // 산도 가운데 길
 const canalAt = s => { const n = CANAL.length - 1, i = clamp(Math.floor(s), 0, n - 1), a = CANAL[i], b = CANAL[i + 1], u = s - i, m = CANAL[Math.max(0, i - 3)], q = CANAL[Math.min(n, i + 4)], l = Math.hypot(q[0] - m[0], q[1] - m[1]); return { x: lerp(a[0], b[0], u), y: lerp(a[1], b[1], u), tx: (q[0] - m[0]) / l, ty: (q[1] - m[1]) / l }; };
 const nearS = (x, y) => { let b = 1e9, s = 0; CANAL.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - y); if (d < b) { b = d; s = i; } }); return s; };
 const S_IN = nearS(268, 84), S_CX = nearS(288, 100), S_OUT = nearS(322, 91);
+const FW = 104, FH = 96;                                  // 오른쪽 위 창의 크기
 const STEPS = ['집', '진통실', '분만실', '탄생'];
 const AID = [{ k: 'walk', n: '걷기', s: '빨리 열림' }, { k: 'rub', n: '허리 마사지', s: '고통 줄어듦' }, { k: 'epi', n: '무통주사', s: '한 번만' }];
 const CRY = ['으윽!', '아아악!', '흐읍!', '아악!'];
@@ -18,15 +19,15 @@ function loadLie() {
 const inCav = v => (v & 255) < 150 && ((v >> 8) & 255) < 30 && ((v >> 16) & 255) < 32 && (v & 255) > 80;
 
 const Birth = {
-  minH: 325,
+  minH: 325, mute: 1,                                    // 분만 중에는 효과음을 내지 않는다
   async enter() {
     const P = G.P, B = P.birth; P.stage = 'birth'; P.clock = DUE; if (B.start) [P.hp, P.stress] = B.start; else B.start = [P.hp, P.stress]; P.immuneB = 0; P.maxHp = 100; B.type = 'natural'; play('womb'); document.body.classList.add('inside'); const h = $('hud'); h.hidden = false; h.dataset.s = 'birth'; $('hint').hidden = true;
     buildStats(['hp', 'stress', 'immune']); $('st-hp').querySelector('span').textContent = '아기 체력'; $('route').innerHTML = STEPS.map(n => `<li><i><s></s></i>${n}</li>`).join('');
     $('mom').innerHTML = [['m', '엄마 체력', '#ff9d5c'], ['w', '엄마 정신력', '#8fd0ff'], ['a', '진통', '#ff5a4a'], ['b', '참는 통증', '#e58ad8']].map(([k, n, c]) => `<div class="st" id="g-${k}" style="--c:${c}"><div><span>${n}</span><span></span></div><u><s></s></u></div>`).join('');
     Object.assign(this, { where: 'home', mode: 'open', t: 0, ph: .12, per: 5, c: 0, hold: 0, after: null, veil: null, jd: {}, nc: 0, mins: 0, pushMins: 0, dil: 0, d0: rand(2.4, 3.6), known: 0, exam: 0, broke: false, early: Math.random() < .12, ready: 0, A: 0, B: 0, spike: 0, pu: 0, bu: 0, mst: 100, will: rand(80, 98), spent: 0, zero: 0, ex: null, pan: 0, wetT: 0, askN: 0, mutter: 6, last: 0, sore: 0, epi: 0, cared: -1, told: {}, lock: 0, p: 0, pk: 0, turned: 0, inset: 0, insetOn: 0, n: 0, end: 0, drops: [], words: [], face: 0, hp0: P.hp, st0: P.stress, hard: B.comp === 'none' ? 1 : 1.3, dirty: 1, paint: 0, fr: -1, cut: 0, cry: 0, rooms: {}, asked: 0, wet: 0 });
-    this.S1 = this.S = 77 * (B.comp === 'macro' ? 1.13 : 1); this.breech = B.comp === 'breech'; this.sEnd = S_OUT + this.S * (this.breech ? .84 : .82); this.s0 = nearS(this.breech ? 258 : 260, this.breech ? 74 : 76) + (this.breech ? 6 : 4); this.pc = (S_OUT + this.S * (this.breech ? .47 : .08) - this.s0) / (this.sEnd - this.s0);
-    this.baby = document.createElement('canvas'); this.baby.width = this.baby.height = 216; this.out = document.createElement('canvas'); this.out.width = LIE_W + 8; this.out.height = LIE_H; this.wide = new Float32Array(CANAL.length);
-    save(); this.pads(); await loadLie(); this.field(); say('진통이 오면 기록기의 점이 가운데 줄에 닿을 때 호흡하세요', 5);
+    this.S1 = this.S = 77 * (B.comp === 'macro' ? 1.13 : 1); this.breech = B.comp === 'breech'; this.sEnd = S_OUT + this.S * (this.breech ? 1.16 : 1.13); this.s0 = nearS(this.breech ? 258 : 260, this.breech ? 74 : 76) + (this.breech ? 6 : 4); this.pc = (S_OUT + this.S * (this.breech ? .8 : .08) - this.s0) / (this.sEnd - this.s0);
+    this.baby = document.createElement('canvas'); this.baby.width = 240; this.baby.height = 216; this.out = document.createElement('canvas'); this.out.width = LIE_W + 8; this.out.height = LIE_H; this.wide = new Float32Array(CANAL.length);
+    save(); this.pads(); await Promise.all([loadLie(), loadBaby()]); this.field(); say('진통이 오면 기록기의 점이 가운데 줄에 닿을 때 호흡하세요', 5);
   },
   exit() { document.body.classList.remove('inside'); $('hud').hidden = true; $('stats').innerHTML = ''; $('mom').innerHTML = ''; $('route').innerHTML = ''; pad(); say(''); },
   pads() {                                               // 장소마다 단추가 다르다
@@ -186,19 +187,14 @@ const Birth = {
     });
     go(i ? Lobby : Birth);
   },
-  portrait() {                                           // 포대기에 싸인 아기: 머리만 내놓고 목 아래를 감싼다
-    const c = document.createElement('canvas'); c.width = 150; c.height = 100; const k = c.getContext('2d'), b = document.createElement('canvas'), S = 98, g = -1.12, ox = -30, oy = -45; b.width = b.height = 190; R(0, 0, 150, 100, '#a9cfc8', k); R(0, 80, 150, 20, '#dfe8e2', k); R(0, 80, 150, 2, '#ffffff', k);
-    const I = drawBaby(b, { S, day: 280, ang: g, face: 1, pose: { ...POSE.sleep, tilt: 0 }, sex: G.P.sex, eye: 0, mouth: 0 }), ca = Math.cos(g), sa = Math.sin(g), h = [I.head[0] + ox, I.head[1] + oy], at = (x, y) => [95 + ox + (x * ca - (y + .03) * sa) * S, 95 + oy + (x * sa + (y + .03) * ca) * S], A = at(.03, .06), B = at(.05, .36), dx = B[0] - A[0], dy = B[1] - A[1], L = dx * dx + dy * dy;
-    for (let y = -26; y <= 26; y++) { const w = Math.sqrt(1 - (y / 26.5) ** 2) * 32 | 0, X = h[0] - 4, Y = h[1] + 12 + y; if (Y > 88) break; R(X - w - 2, Y - 1, w * 2 + 4, 3, '#3a2a33', k); } for (let y = -25; y <= 25; y++) { const w = Math.sqrt(1 - (y / 26.5) ** 2) * 32 | 0, Y = h[1] + 12 + y; if (Y > 87) break; R(h[0] - 4 - w, Y, w * 2, 1, y > 12 ? '#dcd2bf' : '#f6f0e2', k); }
-    const cover = (x, y, o) => { const t = clamp(((x - A[0]) * dx + (y - A[1]) * dy) / L, 0, 1), d = Math.hypot(x - A[0] - dx * t, y - A[1] - dy * t), r = lerp(26, 20, t) + o; return d < r && y < 88 + o && Math.hypot(x - h[0], y - h[1]) > 21.8 - o ? [t, d / r] : 0; };
-    const H = document.createElement('canvas'); H.width = H.height = 190; const q = H.getContext('2d'); q.drawImage(b, 0, 0); q.globalCompositeOperation = 'destination-in'; q.beginPath(); q.arc(I.head[0] + 3, I.head[1] + 2, 26, 0, 7); q.fill(); k.drawImage(H, ox, oy);
-    for (let y = 0; y < 92; y++) for (let x = 0; x < 150; x++) if (cover(x, y, 2) && !cover(x, y, 0)) R(x, y, 1, 1, '#3a2a33', k);
-    for (let y = 0; y < 92; y++) for (let x = 0; x < 150; x++) { const v = cover(x, y, 0); if (!v) continue; const e = Math.hypot(x - h[0], y - h[1]) - 21.8, u = (x - A[0]) * dy - (y - A[1]) * dx, f = Math.sin(v[0] * 7 + u * .0016), low = y > A[1] + 11 + v[0] * 5; R(x, y, 1, 1, e < 5 ? (e < 3.5 ? '#ffffff' : '#8fb8cc') : Math.abs(u / Math.sqrt(L) - 6 + v[0] * 17) < 1 ? '#8fb8cc' : low || v[1] > .9 ? '#bdd2dc' : f > .9 ? '#cbdde6' : (x + y * 2) % 13 === 0 && (y - x) % 5 === 0 ? '#f2c46a' : '#e6f0f3', k); }
-    return c;
+  portrait() {                                           // 속싸개에 싸여 누운 아기
+    const c = document.createElement('canvas'); c.width = 156; c.height = 88; const k = c.getContext('2d'), b = document.createElement('canvas'); b.width = 156; b.height = 88; R(0, 0, 156, 88, '#a9cfc8', k); R(0, 66, 156, 22, '#dfe8e2', k); R(0, 66, 156, 2, '#ffffff', k); for (let i = 6; i < 156; i += 15) R(i, 74, 1, 9, '#c3d2cb', k);
+    for (let y = -9; y <= 9; y++) { const w = 24 - Math.round((y / 9) ** 4 * 4); R(32 - w, 62 + y, w * 2, 1, y < -7 || y > 7 ? '#8fa9a4' : y > 3 ? '#dcd2bf' : '#f6f0e2', k); }
+    drawBaby(b, { S: 108, day: 280, frame: 'wrap', ang: -Math.PI / 2 + .06, at: [78, 45], sex: G.P.sex }); k.drawImage(b, 0, 0); return c;
   },
-  part(y) { return this.breech ? this.sL + (y - .3) * this.S : this.sL - (y + .25) * this.S; },   // 아기 몸의 한 높이가 산도의 어디쯤인지,
+  part(y) { return this.breech ? this.sL + (y - .63) * this.S : this.sL - (y + .25) * this.S; },   // 아기 몸의 한 높이가 산도의 어디쯤인지,
   tube() {                                               // 산도 너비
-    const W = this.wide, S = this.S, o = this.dil / 10; W.fill(0); const parts = [[-.27, .215], [-.1, .16], [.05, .18], [.2, .175], [.34, .12]];
+    const W = this.wide, S = this.S, o = this.dil / 10; W.fill(0); const parts = [[-.27, .2], [-.1, .15], [.05, .165], [.2, .155], [.36, .155], [.54, .11], [.7, .09]];
     for (let s = S_IN; s < W.length; s++) {
       let w = 0; const g = s < S_CX + 1 ? 1 : Math.exp(-(((s - S_CX - 1) / 10) ** 2)); w = Math.max(w, o * (this.mode === 'open' ? 15 : lerp(15, 9, this.p)) * g, o * 3.5); if (this.p > .35 && s > S_CX) w = Math.max(w, 4.5);
       for (const [y, r] of parts) { const c = this.part(y); if (c < S_CX - 14) continue; const R0 = r * S + 1.5, u = Math.abs(s - c) / (R0 * 2); if (u < 1) w = Math.max(w, R0 * (1 - sm(u))); } W[s] = w;
@@ -225,7 +221,7 @@ const Birth = {
   },
   layout() {
     const W = this.where, narrow = V.w < 330, mid = !narrow && V.w < 490, cam = narrow || mid, hb = hudEnd(); if (W === 'home') return { narrow, mid, cam, hb, x: narrow ? Math.round((V.w - 178) / 2) - 16 : Math.round(V.w * .5 - (mid ? 104 : 60)), y: Math.round(Math.max(V.h - 398, Math.min(narrow ? hb + 4 : 8, V.h - (G.land ? 345 : 290)))) };
-    const y = Math.round(Math.min(V.h - 172, Math.max(V.h * .74 - 150, narrow ? hb + (W === 'room' ? 96 : 104) : V.w > 420 || G.land ? 119 : hb + 34))), f = this.mode === 'open' ? 0 : sm(clamp(this.p * 1.6, 0, 1)); return { narrow, mid, cam, hb, y, x: mid ? Math.round(lerp(18, V.w - 492, W === 'room' ? f : W === 'ward' ? sm(this.pan) : 0)) : narrow ? (W === 'room' ? Math.round(lerp(-(296 - V.w * .62), -(422 - V.w), f)) : Math.round(lerp(2, V.w * .5 - 318, sm(this.pan)))) : Math.round(Math.max(18, V.w * .5 - 240)) };
+    const y = Math.round(Math.min(V.h - 172, Math.max(V.h * .74 - 150, narrow ? hb + (W === 'room' ? 116 : 104) : V.w > 420 || G.land ? 119 : hb + 34))), f = this.mode === 'open' ? 0 : sm(clamp(this.p * 1.6, 0, 1)); return { narrow, mid, cam, hb, y, x: mid ? Math.round(lerp(18, V.w - 492, W === 'room' ? f : W === 'ward' ? sm(this.pan) : 0)) : narrow ? (W === 'room' ? Math.round(lerp(-(296 - V.w * .62), -(422 - V.w), f)) : Math.round(lerp(2, V.w * .5 - 318, sm(this.pan)))) : Math.round(Math.max(18, V.w * .5 - 240)) };
   },
   resize() { this.rooms = {}; },
   piece(n, x, y) { const [a, b, w, h, u, v] = BP[n]; cx.drawImage(IMG.birth, a, b, w, h, x + u, y + v, w, h); },
@@ -234,16 +230,57 @@ const Birth = {
   bedTop(x, y) {
     const l = -30, w = 570; R(x + l, y + 149, w, 3, '#2c3d4a'); R(x + l, y + 150, w, 24, '#eef1ea'); R(x + l, y + 150, w, 3, '#ffffff'); for (let i = l; i < w + l; i += 17) { const h = 12 + (hash(i, 3) * 10 | 0); R(x + i, y + 155, 1, h, '#cfd8d2'); R(x + i + 1, y + 155, 2, h - 3, '#dfe6df'); } R(x + l, y + 174, w, 3, '#2c3d4a'); R(x + l, y + 177, w, 7, '#8ba4ad'); R(x + l, y + 177, w, 2, '#b5cad0'); R(x + l, y + 184, w, 2, '#2c3d4a'); for (let i = l + 30; i < w + l; i += 130) { R(x + i, y + 186, 6, 60, '#2c3d4a'); R(x + i + 1, y + 186, 4, 60, '#8ba4ad'); }
   },
-  hand(x, y) {
-    if (!this.palm) { const c = this.palm = document.createElement('canvas'); c.width = 170; c.height = 160; const P = [{ a: [158, 146], b: [56, 46], ra: 14, rb: 9.5, z: 0, m: scrub, g: 1 }, { a: [55, 45], b: [40, 33], ra: 7.5, rb: 9, z: 2, m: glove, g: 2 }]; for (let i = 0; i < 4; i++) P.push({ a: [39 - i * 2, 27 + i * 4.5], b: [22 - i * 1.4, 18 + i * 5.4], ra: 3.2, rb: 2.5, z: 5, m: glove, g: 3 + i, gap: .4 }); P.push({ a: [44, 26], b: [38, 13], ra: 3.4, rb: 2.6, z: 7, m: glove, g: 9 }); blobs(c.getContext('2d'), 170, 160, P); } const h = clamp(Math.round(this.bedY - y + 24), 1, 160); cx.drawImage(this.palm, 0, 0, 170, h, Math.round(x - 34), Math.round(y - 24), 170, h);
+  palmArt() {                                            // 받아 주는 장갑 낀 손
+    if (!this.palm) { const c = this.palm = document.createElement('canvas'); c.width = 170; c.height = 160; const P = [{ a: [158, 146], b: [56, 46], ra: 14, rb: 9.5, z: 0, m: scrub, g: 1 }, { a: [55, 45], b: [40, 33], ra: 7.5, rb: 9, z: 2, m: glove, g: 2 }]; for (let i = 0; i < 4; i++) P.push({ a: [39 - i * 2, 27 + i * 4.5], b: [22 - i * 1.4, 18 + i * 5.4], ra: 3.2, rb: 2.5, z: 5, m: glove, g: 3 + i, gap: .4 }); P.push({ a: [44, 26], b: [38, 13], ra: 3.4, rb: 2.6, z: 7, m: glove, g: 9 }); blobs(c.getContext('2d'), 170, 160, P); } return this.palm;
   },
-  strand(P) { for (const [o, c] of [[1, '#210a0a'], [0, '#eebfa9']]) for (const p of P) R(p[0] - 2 - o, p[1] - 2 - o, 4 + o * 2, 4 + o * 2, c); P.forEach((p, i) => { const s = Math.round(Math.sin(i * .6) * 1.5); R(p[0] + s - .5, p[1] + s * .4, 1, 1, '#c8453f'); R(p[0] - s - .5, p[1] - s * .4, 1, 1, '#5f7fa6'); R(p[0] - 2, p[1] - 2, 3, 1, '#ffe6d4'); }); },
-  drawBody() {
-    const S = this.S, k = this.mode === 'open' ? 0 : clamp(this.p * 4, 0, 1), born = this.cry, pose = born ? mixPose(POSE.birth, POSE.fright, .5 + .3 * Math.sin(this.t * 9)) : mixPose(POSE.idle, POSE.birth, k);
-    this.info = drawBaby(this.baby, { S, day: 280, pose, sex: G.P.sex, eye: 0, mouth: born && Math.sin(this.t * 7) > -.3 ? 1 : 0, map: (a, b) => { const q = canalAt(this.part(b)), over = this.part(b) < 0 ? this.part(b) : 0, d = (a - .055) * S; return [q.x - q.ty * d + q.tx * over - 190, q.y + q.tx * d + q.ty * over + 50]; } });
+  hand(x, y) { this.palmArt(); const h = clamp(Math.round(this.bedY - y + 24), 1, 160); cx.drawImage(this.palm, 0, 0, 170, h, Math.round(x - 34), Math.round(y - 24), 170, h); },
+  strand(P) { for (const [o, c] of [[1, '#210a0a'], [0, '#eebfa9']]) for (const p of P) if (p) R(p[0] - 1 - o, p[1] - 1 - o, 3 + o * 2, 3 + o * 2, c); P.forEach((p, i) => { if (p) R(p[0] - 1 + (i >> 2) % 3, p[1] - 1, 1, 1, i % 12 < 6 ? '#ffe9da' : '#a9bdd0'); }); },
+  cord(x, y) {                                           // 태반에서 산도를 지나 배꼽까지. 자르면 가운데가 끊기고 집게가 남는다
+    const n = this.info && this.info.navel; this.mid = null; if (!n || this.mode === 'open') return; const a = this.L ? this.L.p : [226, 82], e = [n[0] + 190, n[1] - 50], sn = this.part(this.breech ? .3 : .27), K = [[a[0], a[1]]], put = (s, d) => { const q = canalAt(s); K.push([q.x - q.ty * d, q.y + q.tx * d]); };
+    if (sn <= S_CX) K.push([lerp(a[0], e[0], .5), Math.min(a[1], e[1]) - 7 + Math.sin(this.t * 1.3) * 2]); if (sn > S_IN + 14) { put(S_IN - 4, 3); if (sn > S_CX) put(Math.min(S_CX + 4, sn - 6), 4); } if (sn > S_OUT + 6) { put(S_OUT - 2, 3); put(lerp(S_OUT, sn, .5), 15 + Math.sin(this.t * 2)); } K.push(e);
+    const P = [], L = K.length; for (let i = 0; i < L - 1; i++) { const p = K[Math.max(0, i - 1)], b = K[i], c = K[i + 1], d = K[Math.min(L - 1, i + 2)], m = Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) * 1.2) + 1; for (let k = 0; k < m; k++) { const t = k / m; P.push([0, 1].map(j => .5 * (2 * b[j] + (c[j] - p[j]) * t + (2 * p[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - p[j] - 3 * c[j] + d[j]) * t ** 3) + (j ? y : x))); } }
+    const g = P.length - 13; if (this.mode === 'cut') { this.mid = P[g]; if (this.cut) for (let i = g - 5 - Math.round(Math.min(8, (this.end - .5) * 10)); i < g + 5; i++) P[i] = null; } this.strand(P); if (this.cut) { const p = P[g + 5]; R(p[0] - 4, p[1] - 3, 9, 6, '#210a0a'); R(p[0] - 3, p[1] - 2, 7, 4, '#ffcf4a'); R(p[0] - 3, p[1] - 2, 7, 1, '#fff2cf'); }
+  },
+  bend() {                                               // 화면의 점이 산도의 어디(s)이고 길에서 얼마나 옆(d)인지
+    if (!this.near) { const N = this.near = new Uint16Array(240 * 216), n = CANAL.length; for (let y = 0; y < 216; y++) for (let x = 0; x < 240; x++) { let b = 1e9, k = 0; const X = x + 190.5, Y = y - 49.5; for (let i = 0; i < n; i += 4) { const d = (CANAL[i][0] - X) ** 2 + (CANAL[i][1] - Y) ** 2; if (d < b) { b = d; k = i; } } for (let i = Math.max(0, k - 3); i < Math.min(n, k + 4); i++) { const d = (CANAL[i][0] - X) ** 2 + (CANAL[i][1] - Y) ** 2; if (d < b) { b = d; k = i; } } N[y * 240 + x] = k; } this.way = CANAL.map((_, i) => canalAt(i)); }
+    const W = this.way, N = this.near, top = this.part(-.45), g = this.breech ? 1 : -1, len = this.S * 1.27, at = (X, Y, o) => { const i = N[Math.min(215, Y | 0) * 240 + Math.min(239, X | 0)], q = W[i], a = X + 190 - q.x, b = Y - 50 - q.y; o.x = b * q.tx - a * q.ty; o.y = (i + a * q.tx + b * q.ty - top) * g; }, o = {};
+    return { at, near: (x, y) => { at(x + .5, y + .5, o); return o.y > -4 && o.y < len + 4 && Math.abs(o.x) < this.S * .5; } };
+  },
+  drawBody() {                                           // 안에서는 웅크리고 있다가, 내려오면서 길게 펴진다
+    const S = this.S, sex = G.P.sex; if (this.mode === 'open' || (this.mode === 'push' && this.p < .09)) {
+      const q = canalAt(this.breech ? this.sL - S * .25 : this.sL), g = this.breech ? -1 : 1, ang = Math.atan2(q.tx * g, -q.ty * g), ca = Math.cos(ang), sa = Math.sin(ang), hx = this.breech ? 0 : -.055 * S, hy = this.breech ? 0 : -.23 * S; this.info = drawBaby(this.baby, { S, day: 280, frame: 'g6', ang, sex, at: [q.x - 190 - hx * ca + hy * sa, q.y + 50 - hx * sa - hy * ca] }); return;
+    }
+    const cry = this.cry && this.mode === 'cut', frame = !cry ? 'birth' : this.end < 1.5 || Math.sin(this.end * 5) < -.55 ? 'cry1' : 'cry2', I = this.info = drawBaby(this.baby, { S, day: 280, frame, sex, bend: this.bend() }); if (I.a) { const [nx, ny, ox, oy, k, f] = I.a, s = this.part(-.45 + (ny - oy) / k / S), q = canalAt(s), d = (nx - ox) / k * f; I.navel = [q.x - q.ty * d - 190, q.y + q.tx * d + 50]; }
+  },
+  seen() {                                               // 머리가 보이는 정도(0~1)와 밖으로 나온 정도(0~1)
+    const S = this.S, L = this.sL, lead = L + S * (this.breech ? .17 : .2), done = this.mode !== 'push'; return { v: done ? 1 : clamp((lead - S_OUT) / (S * .4), 0, 1), out: done ? 1 : clamp((lead - S_OUT) / (S * 1.25), 0, 1) };
+  },
+  frontArt() {                                           // 발치에서 본 산모(1cm = 2.2점: 머리 너비 21, 허벅지 너비 37), 정수리, 거꾸로 나오는 아기
+    const mk = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), c = mk(FW, FH + 44), k = c.getContext('2d'), X = FW / 2, r = (a, b, c, d, q) => R(a, b, c, d, q, k), skin = softRamp(['#c98268', '#e8ab8c', '#f5cbae', '#fcdcc3', '#ffe8d6']), P = [];
+    r(0, 0, FW, FH + 44, '#b7d3cc'); for (let i = 8; i < FW; i += 24) r(i, 0, 1, 80, '#a5c5be'); for (let j = 14; j < 80; j += 22) r(0, j, FW, 1, '#a5c5be');
+    r(0, 74, FW, 90, '#eef1ec'); r(0, 74, FW, 1, '#ffffff'); for (let i = 5; i < FW; i += 13) r(i, 98 + i % 3 * 5, 1, 34, '#d5ddd7'); r(0, FH + 26, FW, 2, '#c3cec9'); r(0, FH + 28, FW, 16, '#dfe6e1');
+    const top = mk(FW, 60), dark = softRamp(['#2a272e', '#3a373f', '#4b4852', '#5e5a66', '#6f6b78']); blobs(top.getContext('2d'), FW, 60, [{ a: [X - 13, 3], b: [X + 13, 3], ra: 15, rb: 15, z: 0, m: dark, g: 1 }]); k.drawImage(top, 0, 0);
+    const bd = mk(FW, FH + 44); P.push({ a: [X - 4, 30], b: [X + 4, 30], ra: 25, rb: 25, z: 0, m: skin, g: 1 }, { a: [X - 20, 60], b: [X + 20, 60], ra: 21, rb: 21, z: 2, m: skin, g: 1 }); for (const e of [-1, 1]) P.push({ a: [X + e * 41, 58], b: [X + e * 62, 14], ra: 20, rb: 16, z: 14, m: skin, g: 3 + e }, { a: [X + e * 66, 14], b: [X + e * 76, 92], ra: 15, rb: 11, z: 24, m: skin, g: 6 + e }); blobs(bd.getContext('2d'), FW, FH + 44, P); k.drawImage(bd, 0, 0);
+    const H = HAIR[G.P.sex], hd = mk(30, 34), q = hd.getContext('2d'); for (let y = 0; y < 34; y++) for (let x = 0; x < 30; x++) { const u = (x - 14.5) / 11.5, v = (y - 16.5) / 13.5, d = Math.hypot(u, v); if (d > 1) continue; const a = Math.atan2(v + .25, u - .1) + d * 1.3, n = hash(Math.round(a * 8), 7) * 1.7 + 1.1 - u * .7 - v * 1.3 + (d > .82 ? -.9 : 0) + (Math.hypot(u + .3, v + .42) < .3 ? 1.1 : 0); R(x, y, 1, 1, H[clamp(Math.floor(n + .5), 0, 5)], q); }
+    const by = mk(64, 108); drawBaby(by, { S: 62, day: 280, frame: 'birth', sex: G.P.sex, ang: this.breech ? 0 : Math.PI, at: this.breech ? [30, 14] : [34, 94] }); return this.fa = { scene: c, head: hd, baby: by };
+  },
+  front(x, y) {                                          // 오른쪽 위 창: 나온 만큼 그림으로 보인다. 모자이크는 가릴 곳에만
+    const w = FW, h = FH, A = this.fa || this.frontArt(), fr = Math.floor(this.t * 12), cry = this.cry && this.mode === 'cut'; this.fc ||= Object.assign(document.createElement('canvas'), { width: w, height: h });
+    if (fr !== this.fr3) {
+      this.fr3 = fr; const k = this.fc.getContext('2d'), X = w / 2, E = 54;
+      if (cry) { this.faceC ||= ['cry1', 'cry2'].map(n => { const c = document.createElement('canvas'); c.width = w; c.height = 290; drawBaby(c, { S: 204, day: 280, frame: n, sex: G.P.sex, at: [44, 14] }); return c; }); R(0, 0, w, h, '#a9cfc8', k); R(0, 62, w, h, '#f3eee2', k); R(0, 62, w, 1, '#ffffff', k); k.drawImage(this.faceC[this.end < 1.5 || Math.sin(this.end * 5) < -.55 ? 0 : 1], 0, 0, w, h, 0, calmMotion ? 0 : Math.round(Math.sin(this.end * 14)), w, h); }
+      else {
+        const { v, out } = this.seen(), len = Math.round(out * 78), pan = Math.round(clamp(len - 36, 0, 40)), T = Math.floor(this.t * 2); k.drawImage(A.scene, 0, -pan);
+        const B = 5, tone = [[252, 220, 195], [245, 203, 174], [236, 184, 156], [226, 168, 142]]; for (let j = 36; j < 76; j += B) for (let i = -15; i < 15; i += B) { if ((j < 41 || j > 70) && (i < -10 || i > 5)) continue; const u = hash(i + 40, j) * .75 + hash(i, j + (calmMotion ? 0 : T)) * .45; R(X + i, j - pan, B, B, `rgb(${tone[clamp(Math.floor(u * 3.4), 0, 3)]})`, k); }
+        if (this.breech ? len > 1 : v >= .995 && (this.turned || this.mode !== 'push')) { const top = E - 5, y0 = E + len + (this.breech ? -90 : -90), sy = Math.max(0, top - y0); k.drawImage(A.baby, 0, sy, 64, 108 - sy, X - 34, Math.max(top, y0) - pan, 64, 108 - sy); for (let i = -9; i < 10; i++) if (len < 74) R(X + i, top - 1 - pan + Math.round((i / 9) ** 2 * 2), 1, 2, '#c98268', k); }
+        else if (!this.breech && v > .012) { const q = Math.sqrt(v), rx = 1.5 + 10 * q, ry = 2 + 11.5 * q, cy = E + v * 8; for (let j = -Math.ceil(ry) - 1; j <= ry + 1; j++) for (let i = -Math.ceil(rx) - 1; i <= rx + 1; i++) { const d = Math.hypot((i + .5) / rx, (j + .5) / ry); if (d <= 1) k.drawImage(A.head, clamp(15 + i, 4, 25), clamp(17 + j, 4, 29), 1, 1, X + i, Math.round(cy + j) - pan, 1, 1); else if (Math.hypot((i + .5) / (rx + 1), (j + .5) / (ry + 1)) <= 1) R(X + i, Math.round(cy + j) - pan, 1, 1, '#2a1414', k); } }
+        const near = sm(clamp((this.breech ? out * 3 : v * 1.4) - .15, 0, 1)); if (near > 0) { const hy = Math.round(E + 24 + (this.breech ? Math.min(len, 40) * .5 : v * 6 + Math.max(0, len - 25) * .75) - pan + (1 - near) * 60), P = this.palmArt(); for (const e of [1, -1]) { k.save(); k.translate(X, hy); k.scale(e, 1); k.drawImage(P, -5, -28); k.restore(); } }
+      }
+    }
+    R(x - 3, y - 3, w + 6, h + 6, '#2c0f0f'); R(x - 2, y - 2, w + 4, h + 4, '#fff4dc'); cx.drawImage(this.fc, x, y);
   },
   towel(x, y, far) {                                     // 산도 끝에서 기다리는 수건
-    const s0 = S_OUT + 12, s1 = this.sEnd + 18, r = 19, put = (s, k, c, z = 2) => { const q = canalAt(s), o = 7 + far * 60 + k; R(x + q.x - q.ty * o - 1, y + q.y + q.tx * o - 1, z, z, c); };
+    const s0 = S_OUT + 12, s1 = this.sEnd + this.S * .2 + 12, r = 19, put = (s, k, c, z = 2) => { const q = canalAt(s), o = 7 + far * 60 + k; R(x + q.x - q.ty * o - 1, y + q.y + q.tx * o - 1, z, z, c); };
     for (let s = s0 - 2; s <= s1 + 2; s += .7) for (const k of [-r - 1, r + 3 + Math.sin(s * .3) * 1.5]) put(s, k, '#3a3440'); for (const s of [s0 - 2, s1 + 2]) for (let k = -r; k < r + 3; k++) put(s, k, '#3a3440');
     for (let s = s0; s <= s1; s += .8) { const e = Math.min(s - s0, s1 - s), band = (e > 5 && e < 8) || (e > 10 && e < 12); for (let k = -r; k <= r + 2 + Math.sin(s * .3) * 1.5; k += 1) { const f = Math.sin(s * .34 + k * .1); put(s, k, band ? (f > -.2 ? '#7fb4cc' : '#5f97b4') : k > r - 3 ? '#d8d0c0' : f > .55 ? '#ffffff' : f > -.55 ? '#f3eee2' : '#e2dac9'); } }
   },
@@ -255,13 +292,13 @@ const Birth = {
   draw() {
     const W = this.where, L = this.layout(), sx = G.shake ? Math.round(rand(-G.shake, G.shake)) : 0, x = L.x + sx, y = L.y; this.bedY = y + 147; this.c2 = this.c;
     if (W === 'home') this.drawHome(L, x, y); else if (W === 'room') this.drawRoom(L, x, y); else this.drawWard(L, x, y);
-    const near = L.narrow ? W === 'room' || this.pan > .4 : L.mid && L.x < -30; if (!(L.cam && this.pan > .4)) this.monitor(L); this.lens(L); if (near) this.mug(L);
+    const near = L.narrow ? W === 'room' || this.pan > .4 : L.mid && L.x < -30; if (!(L.cam && this.pan > .4)) this.monitor(L); this.lens(L); if (W === 'room') this.front(V.w - FW - (L.narrow ? 9 : 24), L.narrow ? Math.round(L.hb) : 18); if (near) this.mug(L);
     for (const w of this.words) if (w.t > 0) { const [a, b] = W === 'home' ? [x + 128, y + 62] : near ? [74, L.hb + 32] : [x + 128, y + 4]; ptext(w.w, clamp(a + w.x, 30, V.w - 40), b - w.t * 12, w.c || '#ffe07a', { align: 'center' }); }
     const v = this.veil; if (v) { cx.save(); cx.globalAlpha = Math.round(clamp(Math.min(v.t, v.d - v.t) * 4.5, 0, 1) * 5) / 5; R(0, 0, V.w, V.h, '#160606'); if (v.text) ptext(v.text, V.w / 2, V.h * .56, '#fff4dc', { align: 'center', line: null }); cx.restore(); }
   },
   drawHome(L, x, y) {                                    // 집: 서서 허리를 짚고 버틴다
     const M = MOM[10], up = IMG['mom-up'], s = seasonAt(DUE), key = 'h' + V.w + '|' + V.h, f = +{ r1: 0, r2: 1, c2: 1, c3: 2, c4: 3, r5: 4, r6: 5 }[this.look()]; if (!this.rooms[key]) this.rooms[key] = roomCanvas(V.w, V.h + 120, L.narrow ? L.x + 42 : L.x + 132, V.h + 30, s); cx.drawImage(this.rooms[key], 0, 0);
-    cx.drawImage(up, 0, MOM_ROWS * UPH, 172, 100, x, y + SEAM, 172, 100); cx.drawImage(IMG.mom10, x, y + SEAM); const S = M.r * 2.24 * (this.S1 > 80 ? 1.07 : 1), fr = Math.floor(this.t * 10); if (fr !== this.fr) { this.fr = fr; this.hb ||= Object.assign(document.createElement('canvas'), { width: 150, height: 150 }); this.hi = drawBaby(this.hb, { S, day: 279, ang: this.breech ? .12 : Math.PI - .25, face: 1, pose: this.c > .3 ? mixPose(POSE.idle, POSE.sleep, .7) : POSE.idle, sex: G.P.sex, eye: 0, mouth: 0 }); }
+    cx.drawImage(up, 0, MOM_ROWS * UPH, 172, 100, x, y + SEAM, 172, 100); cx.drawImage(IMG.mom10, x, y + SEAM); const S = M.r * 2.24 * (this.S1 > 80 ? 1.07 : 1), fr = Math.floor(this.t * 10); if (fr !== this.fr) { this.fr = fr; this.hb ||= Object.assign(document.createElement('canvas'), { width: 150, height: 150 }); this.hi = drawBaby(this.hb, { S, day: 279, ang: this.breech ? .12 : Math.PI - .25, act: this.c > .3 ? 'sleep' : 'idle', sex: G.P.sex }); }
     if (!M.path) { M.path = new Path2D(); for (let i = 0; i < M.s.length; i += 2) M.path.rect(M.s[i], M.y + i / 2, M.s[i + 1], 1); M.h = M.s.length / 2; } cx.save(); cx.translate(x, y); cx.clip(M.path); const a = M.c[0], b = M.c[1] + Math.sin(this.t * .8); if (this.hi.navel) drawCord(M.p, [a - 75 + this.hi.navel[0], b - 75 + this.hi.navel[1]], this.t, 280); cx.drawImage(this.hb, Math.round(a - 75), Math.round(b - 75)); cx.restore();
     cx.drawImage(up, 0, M.u * UPH, UPW, UPH, x, y, UPW, UPH); cx.drawImage(IMG['mom-face'], f * 62, 0, 62, 104, x + 58, y, 62, 104);
     if (this.puddle) for (let i = 0; i < 26; i++) { const u = (this.t * 1.3 + hash(i, 5)) % 1; R(x + 66 + hash(i, 6) * 22 + Math.sin(i) * u * 6, y + 318 + u * 80, i % 3 ? 1 : 2, 3, '#fff0c4'); }
@@ -286,17 +323,16 @@ const Birth = {
     if (this.broke && !move && this.damp) { const w = Math.round(74 * this.damp); for (let j = 0; j < 7; j++) R(x + 322 - w * .3 + j * 2, y + 145 + j, w - j * 5, 1, j % 3 ? '#e4dcc0' : '#d8cda8'); } if (move) { for (const i of [30, 230, 430]) for (const [q, c] of [[9, '#2c3d4a'], [7, '#5c6f78'], [3, '#cfd8d8']]) for (let j = -q; j <= q; j++) { const w = Math.sqrt(q * q - j * j + 1) | 0; R(x + i - w, y + 208 + j, w * 2, 1, c); } const b = (this.t * 150 * 1 % 190) / 190; cx.save(); cx.globalAlpha = .16; for (let i = -1; i < V.w / 190 + 1; i++) R(i * 190 + b * 190 + 110, 0, 84, V.h, '#fffbe0'); cx.restore(); }
   },
   drawRoom(L, x, y) {
-    const T = this.t, M = this.mode; this.S = this.S1 * lerp(1.07, 1, sm(clamp(this.p * 3, 0, 1))); this.sL = lerp(this.s0, this.sEnd, this.p) + (M === 'cut' ? 17 : M === 'out' ? 17 * sm(clamp(this.end / .8, 0, 1)) : 0);
+    const T = this.t, M = this.mode; this.S = this.S1 * lerp(1.07, 1, sm(clamp(this.p * 3, 0, 1))); this.sL = lerp(this.s0, this.sEnd, this.p) + (M === 'cut' ? 5 : M === 'out' ? 5 * sm(clamp(this.end / .8, 0, 1)) : 0);
     cx.drawImage(this.room(L), L.narrow ? Math.round(L.x * .35) - 20 : 0, 0); if (!L.narrow) { const a = x + 262, b = y - 66; R(a - 2, 0, 4, b, '#6a8783'); for (let j = -9; j <= 9; j++) { const w = Math.sqrt(1 - (j / 9.5) ** 2) * 40 | 0; R(a - w - 1, b + j, w * 2 + 2, 1, '#2c3d4a'); R(a - w, b + j, w * 2, 1, j < 0 ? '#dfe9e6' : '#b5cad0'); } for (const i of [-22, 0, 22]) R(a + i - 6, b + 3, 12, 5, '#fff6c8'); }
-    this.piece('back', x, y); const j = this.c > .3 && !calmMotion ? Math.round(Math.sin(T * 30) * .5) : 0; this.piece('legs', x + j, y); this.mother(x, y);
+    this.piece('back', x, y); const j = this.c > .3 && !calmMotion ? Math.round(Math.sin(T * 30) * .5) : 0; this.piece('legb', x + j, y); this.mother(x, y);
     const fr = Math.floor(T * 15); if (fr !== this.fr) { this.fr = fr; this.tube(); if (this.dirty) { this.flesh(); this.dirty = 0; } this.drawBody(); }
     if (this.p > .45) this.towel(x, y, 1 - clamp((this.p - .45) / .25, 0, 1)); if (this.p > .3) { const q = canalAt(Math.max(S_OUT + 20, this.sL - 2)), e = clamp((this.p - .3) / .16, 0, 1), r = this.S * .2 + 5 + (1 - e) * 70; this.hand(x + q.x - q.ty * r + 10, y + q.y + q.tx * r + 6); }
     this.section(x, y); if (M === 'cut' && this.mid && this.end < 1) this.scissors(this.mid[0], this.mid[1], this.end); this.bed(x, y); this.piece('arm', x - j, y);
   },
   section(x, y) {                                        // 단면, 탯줄, 아기, 양막, 양수
     cx.drawImage(this.out, 14, 0, this.out.width - 14, LIE_H, x + LIE_X + 14, y, this.out.width - 14, LIE_H);
-    const a = this.L ? this.L.p : [226, 82], nv = this.info && this.info.navel, bx = x + 190, by = y - 50, sN = this.part(.05);
-    cx.drawImage(this.baby, bx, by);
+    const out = this.mode === 'out' || this.mode === 'cut'; if (!out) this.cord(x, y); cx.drawImage(this.baby, x + 190, y - 50); if (out) this.cord(x, y);
     if (!this.broke && this.dil > .8) { const q = canalAt(S_CX + this.dil * .9), r = Math.min(13, 1 + this.dil * 1.7) + this.c; cx.save(); cx.globalAlpha *= .38; cx.fillStyle = '#ffe2b0'; for (let j = -r | 0; j <= r; j++) { const w = Math.sqrt(r * r - j * j) | 0; cx.fillRect(Math.round(x + q.x - w), Math.round(y + q.y + j), w * 2, 1); } cx.restore(); for (let g = -1.5; g < 1.5; g += .09) { const h = Math.atan2(q.ty, q.tx) + g; R(x + q.x + Math.cos(h) * r, y + q.y + Math.sin(h) * r, 1, 1, '#fff2cf'); } }
     for (const d of this.drops) if (d.t > 0) { const q = canalAt(Math.min(d.s, S_OUT + 6)), o = Math.max(0, d.s - S_OUT - 6); R(x + q.x - q.ty * d.o + o * .55, y + Math.min(141, q.y + q.tx * d.o + o * o * .035), d.z, d.z, d.z > 1 ? '#f7e3b4' : '#fff4d6'); }
   },
@@ -318,7 +354,7 @@ const Birth = {
     const x = 7, y = Math.round(L.hb), n = this.look(), f = { r1: 0, r2: 1, c2: 1, c3: 2, c4: 3, r5: 4, r6: 5 }[n], hot = n[0] === 'c' && f > 1, s = 58, j = hot && !calmMotion ? Math.round(Math.sin(this.t * 40)) : 0; R(x - 3, y - 3, s + 6, s + 6, '#2c0f0f'); R(x - 2, y - 2, s + 4, s + 4, '#fff4dc'); R(x, y, s, s, hot ? '#d98a78' : '#8fb5aa'); cx.save(); cx.beginPath(); cx.rect(x, y, s, s); cx.clip(); cx.drawImage(IMG['mom-face'], f * 62 + 2, 40, s, s, x + j, y, s, s); cx.restore();
   },
   monitor(L) {                                           // 진통 기록기: 가운데 줄이 지금, 점은 호흡할 때
-    const W = this.where, w = L.narrow ? (W === 'room' ? Math.min(128, V.w - 88) : W === 'home' ? 88 : V.w - 18) : L.mid && W === 'home' ? 112 : 176, h = W === 'home' ? 40 : 46, x = V.w - w - (L.narrow ? 9 : 24), on = this.mode === 'open' || this.mode === 'push' || this.mode === 'gone', y = Math.round(L.narrow ? L.hb : 18), px = 26, str = this.str(), base = y + h - 5, H = h - 13; R(x - 5, y - 5, w + 10, h + 22, '#2c3d4a'); R(x - 4, y - 4, w + 8, h + 20, '#e3e9e2'); R(x - 1, y - 1, w + 2, h + 2, '#2c3d4a'); R(x, y, w, h, '#10261f'); for (let i = 0; i < w; i += 10) R(x + i, y, 1, h, '#1b3a30'); for (let j = 6; j < h; j += 10) R(x, y + j, w, 1, '#1b3a30');
+    const W = this.where, w = L.narrow ? (W === 'room' ? V.w - FW - 26 : W === 'home' ? 88 : V.w - 18) : L.mid && W === 'home' ? 112 : 176, h = W === 'home' ? 40 : L.narrow && W === 'room' ? 32 : 46, x = W === 'room' ? (L.narrow ? 9 : V.w - w - FW - 38) : V.w - w - (L.narrow ? 9 : 24), on = this.mode === 'open' || this.mode === 'push' || this.mode === 'gone', y = Math.round(L.narrow ? L.hb + (W === 'room' ? 70 : 0) : 18), px = 26, str = this.str(), base = y + h - 5, H = h - 13; R(x - 5, y - 5, w + 10, h + 22, '#2c3d4a'); R(x - 4, y - 4, w + 8, h + 20, '#e3e9e2'); R(x - 1, y - 1, w + 2, h + 2, '#2c3d4a'); R(x, y, w, h, '#10261f'); for (let i = 0; i < w; i += 10) R(x + i, y, 1, h, '#1b3a30'); for (let j = 6; j < h; j += 10) R(x, y + j, w, 1, '#1b3a30');
     for (let i = 0; i < w; i++) { const u = this.ph + (i - w / 2) / px / this.per, v = on ? this.shape(u) * str : 0, Y = base - v * H + Math.sin((this.t * px + i) * 1.3) * .6, k = v > .06; if (k) R(x + i, Y, 1, y + h - Y, i < w / 2 ? '#4a3a14' : '#7a5c16'); R(x + i, Y, 1, 2, k ? '#ffcf4a' : '#6fd6a0'); }
     R(x + (w >> 1), y, 1, h, '#fff4dc'); R(x + (w >> 1) - 2, y, 5, 2, '#fff4dc');
     if (on && W !== 'room') for (let n = Math.floor(this.ph) - 1; n < this.ph + 2; n++) for (let k = 0; k < 3; k++) { const b = this.beatAt(n, k), X = x + w / 2 + (b - this.ph) * this.per * px, s = this.jd[n * 3 + k], Y = base - this.shape(b) * str * H; if (X < x + 3 || X > x + w - 4 || n < 0) continue; const c = s === 1 ? '#8dffb5' : s === -1 ? '#8a4a3c' : '#ffffff', z = !s && Math.abs(X - x - w / 2) < 7 ? 3 : 2; R(X - z - 1, Y - z - 1, z * 2 + 2, z * 2 + 2, '#2c0f0f'); R(X - z, Y - z, z * 2, z * 2, c); }

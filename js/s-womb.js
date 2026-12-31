@@ -8,7 +8,7 @@ const CARE = {
 const ACT = {                                            // u: 할 수 있게 되는 날, t: 걸리는 시간, cd: 다시 누를 때까지, m: 태교 중 배우는 정도
   kick: { n: '발차기', u: 56, t: 1.8, cd: 2.6, m: 1.3, hp: -6, pose: 'kick', eye: 1 },
   sleep: { n: '잠자기', u: 56, t: 4, cd: 5, m: .4, hp: 13, st: -4, pose: 'sleep', eye: 0 },
-  turn: { n: '빙글 돌기', u: 70, t: 2, cd: 3, m: .6, hp: -5, pose: 'fright', eye: 1 },
+  turn: { n: '빙글 돌기', u: 70, t: 2, cd: 3, m: .6, hp: -5, pose: 'idle', eye: 1 },
   drink: { n: '양수 마시기', u: 84, t: 2.2, cd: 6, m: .8, hp: 7, im: 1.5, pose: 'drink', eye: 0, mouth: 1 },
   suck: { n: '손가락 빨기', u: 98, t: 2.6, cd: 4, m: 1, hp: 0, st: -8, pose: 'suck', eye: 0 },
   listen: { n: '귀 기울이기', u: 126, t: 3, cd: 3, m: 2.3, hp: -2, pose: 'listen', eye: 1 }
@@ -40,7 +40,7 @@ const Womb = {
     for (const k in CARE) $('mm-' + k).prepend(glyph(k));
     const p = pad('acts', ORDER.map((k, i) => `<button id="a-${k}"><span>${ACT[k].n}</span><small></small><s></s></button>`).join(''));
     for (const k of ORDER) { const b = $('a-' + k); b.prepend(glyph(k)); b.onclick = () => { audioOn(); this.act(k); }; }
-    this.day = P.clock; this.t = 0; this.pose = { ...POSE.idle }; this.cur = null; this.left = 0; this.cd = {}; this.face = 1; this.eye = 0; this.ang = this.day < 238 ? rand(-1, 1) : this.goal(); this.bob = rand(6); this.beat = 0; this.care = null; this.gap = 3; this.evt = rand(9, 15); this.react = ''; this.bits = []; this.motes = Array.from({ length: 16 }, () => [rand(1), rand(1), rand(6)]);
+    this.day = P.clock; this.t = 0; this.show = 'idle'; this.cur = null; this.left = 0; this.cd = {}; this.face = 1; this.eye = 0; this.ang = this.day < 238 ? rand(-1, 1) : this.goal(); this.bob = rand(6); this.beat = 0; this.care = null; this.gap = 3; this.evt = rand(9, 15); this.react = ''; this.bits = []; this.motes = Array.from({ length: 16 }, () => [rand(1), rand(1), rand(6)]);
     this.fav = this.top(); this.paint = 0; this.baby = document.createElement('canvas'); this.baby.width = this.baby.height = 150; this.big = document.createElement('canvas'); this.big.width = this.big.height = 110; this.info = {}; this.blink = 3; this.kickT = 0; this.busy = 0; this.done = CHECK.filter(d => d <= this.day).length; this.rooms = {}; this.lock(); this.mood = 0; this.saved = 0; save();
     if (this.day <= DAY0 + 1) say('엄마 뱃속에 자리를 잡았습니다. 화면을 탭하면 심장이 뜁니다', 5); else say(`${Math.floor(this.day / 7)}주부터 이어서 자랍니다`, 3);
   },
@@ -87,7 +87,7 @@ const Womb = {
     if ((this.evt -= dt) < 0 && !this.care && this.gap > .8 && D < 268) { this.evt = rand(13, 21); const e = pick(EVENTS); say(e.t, 3); if (e.st) vit('stress', e.st); if (e.hp) vit('hp', e.hp); if (e.im) vit('immune', e.im); if (e.lang) addSk('lang', e.lang); if (e.p && !this.cur) { this.react = e.p; this.reactT = 1.8; } if (e.p === 'fright') sfx('hit'); this.gap = Math.max(this.gap, 2.2); }
     if ((this.reactT = (this.reactT || 0) - dt) < 0) this.react = '';
     // 자세
-    const nm = this.cur ? ACT[this.cur].pose : this.react || (this.mood > 1 ? 'happy' : P.hp < 15 ? 'sleep' : 'idle'), T = POSE[nm]; this.pose = mixPose(this.pose, T, 1 - Math.exp(-dt * (nm === 'kick' ? 16 : 7)));
+    this.show = this.cur ? ACT[this.cur].pose : this.react || (P.hp < 15 ? 'sleep' : this.mood > 1 && Math.sin(this.t * .45) > .35 ? 'happy' : 'idle');
     this.eye = D > 182 && (this.cur ? ACT[this.cur].eye : this.react || Math.sin(this.t * .35) > .55) ? 1 : 0;
     if (this.spin) { const s = this.spin; s.t += dt / 1.9; if (s.t >= 1) { this.ang = s.a; this.spin = null; } else this.ang = s.a + sm(s.t) * Math.PI * 2; }
     else { const w = clamp((D - 210) / 28, 0, 1), g = this.goal(); if (w > 0) this.ang += (g - this.ang) * (1 - Math.exp(-dt * w * .8)); else this.ang += Math.sin(this.t * .23 + 1) * .1 * dt; }
@@ -160,7 +160,7 @@ const Womb = {
     for (let i = 0; i < 12; i++) { const y = (hash(i, 1) * WIN.h + this.t * (6 + hash(i, 2) * 7)) % WIN.h, x = (hash(i, 3) * WIN.w + Math.sin(this.t + i) * 5 + WIN.w) % WIN.w; if (Math.abs(x - WIN.w / 2) > 4 && Math.abs(y - WIN.h / 2) > 4) R(wx + x, wy + y, i % 3 ? 1 : 2, 1, f); }
   },
   inside(M, X, y0, T) {
-    const S = this.at = this.spot(), D = this.day, c = this.baby, fr = Math.floor(T * 14); if (fr !== this.fr) { this.fr = fr; this.info = drawBaby(c, { S: S.S, day: D, ang: this.ang, face: this.face, pose: this.pose, sex: G.P.sex, eye: this.eye, mouth: this.cur === 'drink' ? 1 : 0, beat: this.beat }); }
+    const S = this.at = this.spot(), D = this.day, c = this.baby, fr = Math.floor(T * 14); if (fr !== this.fr) { this.fr = fr; this.info = drawBaby(c, { S: S.S, day: D, ang: this.ang, face: this.face, act: this.show, sex: G.P.sex }); }
     if (!M.path) { M.path = new Path2D(); for (let i = 0; i < M.s.length; i += 2) M.path.rect(M.s[i], M.y + i / 2, M.s[i + 1], 1); M.h = M.s.length / 2; }
     cx.save(); cx.translate(X, y0); cx.clip(M.path);
     for (const [a, b, p] of this.motes) { const y = M.y + ((b + T * .012) % 1) * M.h, i = clamp(Math.floor(y - M.y), 0, M.h - 1) * 2; R(M.s[i] + a * M.s[i + 1] + Math.sin(T * .7 + p) * 2, y, 1, 1, '#c24a3c'); }
@@ -174,7 +174,7 @@ const Womb = {
     const r = 33, k = clamp((150 - this.day) / 12, 0, 1), X = narrow ? V.w - r - 5 : x0 + 178, Y = y0 + 246 - (narrow ? 22 : 0), S = this.at, fx = x0 + S.x, fy = y0 + S.y; if (k <= 0) return;
     cx.save(); cx.globalAlpha = k < 1 ? Math.round(k * 4) / 4 : 1; for (let i = 0; i < 12; i++) { const u = (i + .5) / 12; R(lerp(fx + 4, X - r, u), lerp(fy, Y, u), 2, 2, i % 2 ? '#fff4dc' : '#2c0f0f'); }
     for (const [q, c] of [[r + 3, '#2c0f0f'], [r + 2, '#fff4dc'], [r, '#2c0f0f'], [r - 1, '#720a0e']]) { cx.fillStyle = c; for (let j = -q; j <= q; j++) { const w = Math.round(Math.sqrt(q * q - j * j)); cx.fillRect(X - w, Y + j, w * 2 + 1, 1); } }
-    if (this.fr !== this.fr2) { this.fr2 = this.fr; drawBaby(this.big, { S: keyed([[35, 34], [56, 46], [84, 56], [150, 58]])(this.day), day: this.day, ang: this.ang, face: 1, pose: this.pose, sex: G.P.sex, eye: this.eye, mouth: this.cur === 'drink' ? 1 : 0, beat: this.beat }); }
+    if (this.fr !== this.fr2) { this.fr2 = this.fr; drawBaby(this.big, { S: keyed([[35, 34], [56, 46], [84, 56], [150, 58]])(this.day), day: this.day, ang: this.ang, face: 1, act: this.show, sex: G.P.sex }); }
     cx.beginPath(); cx.arc(X + .5, Y + .5, r - 1, 0, 7); cx.clip(); for (let i = 0; i < 7; i++) R(X - r + (hash(i, 7) * 66 + T * 3) % 66, Y - r + hash(i, 9) * 66, 1, 1, '#c24a3c'); cx.drawImage(this.big, X - 55, Y - 55); cx.restore();
   },
   drawBits(X, y0, M) {

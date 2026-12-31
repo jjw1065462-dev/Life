@@ -1,4 +1,4 @@
-// 태아 단계 그림: 아기(임시), 탯줄, 방, 단추 그림. 엄마는 img/mom*.png
+// 태아 단계 그림: 아기, 탯줄, 방, 단추 그림. 엄마는 img/mom*.png
 const curve = K => {                                     // 부드러운 곡선 [[x, y], ...]
   const n = K.length, m = K.map((p, i) => { const a = K[Math.max(0, i - 1)], b = K[Math.min(n - 1, i + 1)]; return (b[1] - a[1]) / (b[0] - a[0]); });
   return x => {
@@ -33,55 +33,40 @@ function blobs(q, w, h, P, line = LINE2) {
 const softRamp = a => { const p = a.map(px), n = p.length; return (v, b) => p[clamp(Math.floor(v * n + (b - .5) * .22), 0, n - 1)]; };
 const BABY = { young: softRamp(['#6d2023', '#a03c38', '#cc6556', '#e8937b', '#f8bea3', '#ffe0cb']), skin: softRamp(['#8a3d30', '#bd634c', '#e08e6e', '#f4b797', '#fdd8bc', '#fff0de']), blush: softRamp(['#9a3a38', '#c75a52', '#e8796a', '#f79c88', '#ffbda8', '#ffd9c8']), m: softRamp(['#191423', '#2b2338', '#443a55', '#67597c']), f: softRamp(['#33161a', '#5f3029', '#8f533d', '#c08457']), heart: softRamp(['#6a0d18', '#a81826', '#e0374a', '#ff7f86']) };
 
-// 자세: 어깨-팔꿈치-손, 엉덩이-무릎-발목-발끝 (머리가 위, 오른쪽을 본다)
-const POSE = {
-  idle: { el: [.15, .12], wr: [.25, .0], kn: [.25, .14], an: [.17, .33], to: [.28, .37], fe: [.17, .08], fw: [.27, -.07], fk: [.29, .1], fa: [.23, .3], ft: [.33, .33], tilt: 0 },
-  kick: { el: [.11, .1], wr: [.22, .06], kn: [.27, .21], an: [.46, .3], to: [.52, .2], fe: [.18, .04], fw: [.29, -.1], fk: [.27, .12], fa: [.2, .32], ft: [.3, .35], tilt: -.14 },
-  listen: { el: [.2, .06], wr: [.055, -.15], kn: [.25, .15], an: [.18, .34], to: [.29, .37], fe: [.18, .1], fw: [.29, .02], fk: [.29, .11], fa: [.23, .31], ft: [.33, .34], tilt: -.24 },
-  suck: { el: [.2, .1], wr: [.268, -.115], kn: [.25, .12], an: [.17, .32], to: [.28, .36], fe: [.18, .1], fw: [.27, .03], fk: [.29, .08], fa: [.22, .29], ft: [.32, .32], tilt: .1 },
-  drink: { el: [.14, .13], wr: [.25, .1], kn: [.25, .16], an: [.17, .34], to: [.28, .38], fe: [.19, .09], fw: [.3, .06], fk: [.29, .12], fa: [.23, .32], ft: [.33, .35], tilt: -.2 },
-  sleep: { el: [.15, .1], wr: [.24, -.05], kn: [.24, .08], an: [.14, .28], to: [.25, .33], fe: [.18, .06], fw: [.26, -.02], fk: [.27, .05], fa: [.18, .26], ft: [.29, .3], tilt: .3 },
-  fright: { el: [.2, -.01], wr: [.36, -.13], kn: [.27, .2], an: [.36, .39], to: [.46, .37], fe: [.22, -.06], fw: [.39, -.2], fk: [.31, .15], fa: [.43, .29], ft: [.52, .25], tilt: -.2 },
-  birth: { el: [.13, .09], wr: [.12, -.04], kn: [.17, .27], an: [.08, .42], to: [.16, .47], fe: [.14, .08], fw: [.15, -.05], fk: [.19, .25], fa: [.12, .4], ft: [.2, .44], tilt: .2 },
-  happy: { el: [.18, .02], wr: [.33, -.1], kn: [.25, .15], an: [.18, .34], to: [.29, .37], fe: [.2, -.02], fw: [.34, -.18], fk: [.29, .11], fa: [.24, .31], ft: [.34, .33], tilt: -.12 }
-};
-const JOINT = Object.keys(POSE.idle);
-const mixPose = (A, B, k) => { const o = {}; for (const j of JOINT) o[j] = j === 'tilt' ? lerp(A[j], B[j], k) : [lerp(A[j][0], B[j][0], k), lerp(A[j][1], B[j][1], k)]; return o; };
-const EMB = { el: [.09, .02], wr: [.13, .03], kn: [.03, .24], an: [.09, .25], to: [.12, .25], fe: [.09, .0], fw: [.13, .0], fk: [.04, .23], fa: [.1, .23], ft: [.13, .23], tilt: .35 };
-function drawBaby(c, { S, day, ang = 0, face = 1, pose, sex, eye = 0, mouth = 0, beat = 0, map }) {   // map: 휜 산도를 따라 그릴 때 쓰는 자리 함수
-  const n = c.width, q = c.getContext('2d'), k = sm(clamp((day - 38) / 38, 0, 1)), wk = day / 7, ca = Math.cos(ang), sa = Math.sin(ang), J = mixPose(EMB, pose, k), plump = lerp(.72, 1.06, sm(clamp((wk - 9) / 27, 0, 1))), hs = lerp(1.12, .94, clamp((wk - 9) / 30, 0, 1));
-  const T = map || ((x, y) => { x *= face; y -= -.03; return [n / 2 + (x * ca - y * sa) * S, n / 2 + (x * sa + y * ca) * S]; });
-  const ct = Math.cos(J.tilt), st = Math.sin(J.tilt), nk = [lerp(.03, .02, k), lerp(-.06, -.085, k)], HC = [lerp(.1, .085, k), lerp(-.13, -.165, k)];
-  const Hd = (x, y) => { x = x * hs + HC[0]; y = y * hs + HC[1]; return T(nk[0] + x * ct - y * st, nk[1] + x * st + y * ct); };
-  const skin = k < 1 || wk < 14 ? BABY.young : BABY.skin, hair = sm(clamp((wk - 25) / 9, 0, 1)), hairM = BABY[sex], O = Hd(0, 0), hx = Hd(.1, 0).map((v, i) => (v - O[i]) * 10), hy = Hd(0, .1).map((v, i) => (v - O[i]) * 10), det = hx[0] * hy[1] - hx[1] * hy[0], inv = (X, Y) => { X -= O[0]; Y -= O[1]; return [(X * hy[1] - Y * hy[0]) / det, (Y * hx[0] - X * hx[1]) / det]; };
-  const head = (v, b, X, Y) => { const [x, y] = inv(X, Y); if (hair > .02 && x * .8 + y < -.055 - (1 - hair) * .16 + .012 * Math.sin(Math.atan2(y, x) * 17)) return hairM(v * .95 + .02 + (Math.sin(x * 90 + y * 40) > .5 ? -.12 : 0), b); if (S > 40 && Math.hypot(x - .1, y - .075) < .038) return BABY.blush(v, b); return skin(v, b); };
-  const pt = (a, b, ra, rb, z, m, g, d = 0) => ({ a, b, ra: ra * S, rb: rb * S, z: z * S, m, g, d, gap: Math.max(1, S * .02) }), l = plump * lerp(.8, 1, k), P = [];
-  const limb = (a, b, e, r1, r2, r3, z, g, d) => { P.push(pt(T(...a), T(...b), r1 * l, r2 * l, z, skin, g, d), pt(T(...b), T(...e), r2 * l, r3 * l, z + .012, skin, g, d)); };
-  // 먼 쪽 팔다리 → 몸 → 머리 → 가까운 쪽
-  limb([.02, .23], J.fk, J.fa, .085, .066, .05, -.16, 1, -.13); P.push(pt(T(...J.fa), T(...J.ft), .046 * l, .04 * l, -.15, skin, 1, -.13));
-  limb([.04, -.03], J.fe, J.fw, .058, .048, .04, -.15, 2, -.13); P.push(pt(T(...J.fw), T(...J.fw), .05 * l, .05 * l, -.14, skin, 2, -.13));
-  const bp = lerp(.9, 1, k) * lerp(.92, 1.06, clamp((wk - 12) / 26, 0, 1));
-  P.push(pt(T(lerp(-.05, -.005, k), lerp(-.03, -.03, k)), T(lerp(-.1, .0, k), .1), .125 * bp, .15 * bp, -.03, skin, 3), pt(T(lerp(-.1, .0, k), .1), T(lerp(-.05, -.035, k), .23), .15 * bp, .132 * bp, -.03, skin, 3));
-  if (k < .98) P.push(pt(T(-.05, .23), T(lerp(.12, -.02, k), lerp(.36, .27, k)), .1 * (1 - k * .5), .028 * (1 - k) + .02, -.04, skin, 3), pt(T(.045, .01), T(.05, .03), (.056 + .012 * beat) * (1 - k), (.05 + .01 * beat) * (1 - k), .09, BABY.heart, 9));
-  P.push(pt(T(nk[0], nk[1] + .03), Hd(-.03, .1), .085, .1, -.02, skin, 4), pt(Hd(-.035, -.02), Hd(.02, -.025), .2 * hs, .2 * hs, .02, head, 4), pt(Hd(.05, .05), Hd(.085, .075), .15 * hs, .115 * hs, .035, head, 4), pt(Hd(.198, .035), Hd(.204, .043), .026 * hs, .026 * hs, .06, head, 4));
-  if (k > .6) P.push(pt(Hd(-.06, .035), Hd(-.055, .065), .036 * hs, .028 * hs, .215, skin, 5, -.06));
-  limb([.01, .235], J.kn, J.an, .1, .076, .054, .05, 6); P.push(pt(T(...J.an), T(...J.to), .05 * l, .042 * l, .07, skin, 6));
-  limb([.015, -.02], J.el, J.wr, .066, .052, .042, .1, 7); P.push(pt(T(...J.wr), T(...J.wr), .054 * l, .054 * l, .12, skin, 7));
-  blobs(q, n, c.height, P);
-  // 얼굴
-  const unit = v => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l]; }, ux = unit(hx), vy = unit(hy), dot = (p, a, b, w, h, col) => { q.fillStyle = col; q.fillRect(Math.round(p[0] + a * ux[0] + b * vy[0] - w / 2), Math.round(p[1] + a * ux[1] + b * vy[1] - h / 2), w, h); };
-  const e = Hd(.125, .012), mo = Hd(.158, .108);
-  const r2 = (a, b) => [a, b];
-  if (S < 34) dot(e, 0, 0, S < 20 ? 1 : 2, S < 20 ? 1 : 2, '#33131a');
-  else {
-    const L = S > 80 ? 3 : 2;
-    if (eye > .5) { for (let i = -L + 1; i <= L - 1; i++) for (let j = -L; j <= L; j++) if ((i / (L - .3)) ** 2 + (j / (L + .4)) ** 2 < 1) dot(e, ...r2(i, j), 1, 1, '#2a1220'); dot(e, ...r2(.4, -L * .5), S > 80 ? 2 : 1, S > 80 ? 2 : 1, '#ffffff'); }
-    else for (let i = -L; i <= L; i++) dot(e, ...r2(i, 1.2 - i * i / L * .42), 1, 1, '#5a1f20');
-    if (S > 60) for (let i = -1; i <= 2; i++) dot(e, ...r2(i + .5, -L - 3), 1, 1, '#b5654c');
-    if (mouth > .5) { for (let i = -1; i <= 1; i++) for (let j = 0; j <= 1; j++) dot(mo, ...r2(i, j), 1, 1, j ? '#d9596a' : '#6a1a22'); } else for (let i = -1; i <= (S > 80 ? 2 : 1); i++) dot(mo, ...r2(i, i === 2 || (i === 1 && S <= 80) ? -1 : 0), 1, 1, '#8f3a34');
-    if (S > 46) { const er = Hd(-.055, .05); dot(er, 0, 0, 2, S > 80 ? 3 : 2, '#b5604c'); }
+// ---- 아기: baby-data.js의 그림을 크기와 각도에 맞춰 도트로 다시 찍는다
+const BB = { ix: null, w: 0, pal: BABY_ART.pal.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))), lut: {}, grid: null };
+const HAIR = { m: ['#191423', '#221b2e', '#2f273d', '#443a55', '#594c6b', '#67597c'], f: ['#33161a', '#4a2420', '#633229', '#844a37', '#a56b49', '#c08457'] };
+let babyReady;
+function loadBaby() {
+  return babyReady ||= new Promise((ok, no) => { const i = new Image(); i.onerror = no; i.onload = () => { const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(i, 0, 0); const d = q.getImageData(0, 0, c.width, c.height).data; BB.w = c.width; BB.ix = new Uint8Array(c.width * c.height); for (let k = 0; k < BB.ix.length; k++) BB.ix[k] = Math.round(d[k * 4] / 8); ok(); }; i.src = BABY_ART.src; });
+}
+function babyLut(sex, day, own) {                        // 색표: 머리카락은 주수만큼 짙어지고, 이른 시기에는 살이 붉고 어둡다
+  const wk = Math.floor(day / 7), key = sex + wk + own; if (BB.lut[key]) return BB.lut[key]; const h = own && wk >= 26 ? 1 : clamp((wk - 21) / 13, 0, 1) ** .7, red = own ? 0 : 1 - clamp((wk - 14) / 8, 0, 1), skin = [[236, 164, 140], [238, 176, 150], [244, 188, 162], [248, 196, 168], [250, 204, 178], [252, 212, 188]], L = new Uint32Array(32), W = new Float32Array(32).fill(1);
+  const put = (i, c) => { L[i] = (255 << 24 | c[2] << 16 | c[1] << 8 | c[0]) >>> 0; }, tint = c => [c[0] * (1 - .05 * red), c[1] * (1 - .15 * red), c[2] * (1 - .16 * red)].map(Math.round);
+  for (let i = 0; i < 6; i++) { const p = HAIR[sex][i], c = [1, 3, 5].map(k => parseInt(p.slice(k, k + 2), 16)), s = tint(skin[i]); put(i + 1, c.map((v, j) => Math.round(lerp(s[j], v, h)))); } L[7] = h > .5 ? L[3] : 0;
+  BB.pal.forEach((c, i) => { put(i + 8, tint(c)); if (c[0] * .3 + c[1] * .6 + c[2] * .1 < 125) W[i + 8] = c[0] < 60 ? 2.4 : 1.55; }); return BB.lut[key] = { L, W };
+}
+const HITS = new Float32Array(32), LINED = 0xff0a0a21;
+function babyFrame(act, day, T) {                        // 주수와 행동에 맞는 그림
+  if (day < 56) return 'g1'; if (day < 84) return 'g2'; const alt = (f, k) => Math.sin(T * f) > k;
+  if (act === 'kick') return alt(11, -.35) ? 'kick' : 'idle'; if (act === 'drink') return alt(6, 0) ? 'drink' : 'idle'; if (BABY_ART.f[act] && act !== 'idle') return act; return day < 140 ? 'g3' : day < 196 ? 'g4' : day < 238 ? 'g5' : 'g6';
+}
+// bend: 산도를 따라 휘어 그릴 때 [칸마다의 s, d, 화면 점 → 그림 점]
+function drawBaby(c, { S, day, ang = 0, face = 1, act = 'idle', frame, sex, bend, at }) {   // at: 캔버스 안에서 몸 중심이 놓일 자리
+  const n = c.width, m = c.height, q = c.getContext('2d'); q.clearRect(0, 0, n, m); if (!BB.ix) { loadBaby(); return {}; }
+  const nm = frame || babyFrame(act, day, G.t), A = BABY_ART.f[nm], [ax, ay, w, h, ox, oy, nx, ny, tx, ty, K] = A, k = K / S, { L, W } = babyLut(sex, day, nm === 'g5' || nm === 'g6'), im = q.createImageData(n, m), D = new Uint32Array(im.data.buffer), f = BABY_ART.f[nm] && 'birth cry1 cry2 wrap'.includes(nm) ? face : -face, ca = Math.cos(ang), sa = Math.sin(ang), [cX, cY] = at || [n / 2, m / 2];
+  const to = bend ? null : (x, y) => { const X = (x - ox) / k * f, Y = (y - oy) / k; return [cX + X * ca - Y * sa, cY + X * sa + Y * ca]; };
+  let x0 = 1, y0 = 1, x1 = n - 2, y1 = m - 2; if (to) { const P = [to(0, 0), to(w, 0), to(0, h), to(w, h)]; x0 = Math.max(1, Math.floor(Math.min(...P.map(p => p[0]))) - 1); x1 = Math.min(n - 2, Math.ceil(Math.max(...P.map(p => p[0]))) + 1); y0 = Math.max(1, Math.floor(Math.min(...P.map(p => p[1]))) - 1); y1 = Math.min(m - 2, Math.ceil(Math.max(...P.map(p => p[1]))) + 1); }
+  const N = k < 1.6 ? 2 : k < 3 ? 3 : 4, I = BB.ix, bw = BB.w, o = { x: 0, y: 0 };
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (bend && !bend.near(x, y, k, w, h)) continue; HITS.fill(0); let got = 0, best = 0, bv = 0;
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const X = x + (i + .5) / N, Y = y + (j + .5) / N; let u, v; if (bend) { bend.at(X, Y, o); u = ox + o.x * k * f; v = oy + o.y * k; } else { const a = X - cX, b = Y - cY; u = ox + (a * ca + b * sa) * k * f; v = oy + (b * ca - a * sa) * k; }
+      if (u < 0 || v < 0 || u >= w || v >= h) continue; const t = I[(ay + (v | 0)) * bw + ax + (u | 0)]; if (!t || !L[t]) continue; got++; const z = HITS[t] += W[t]; if (z > bv) { bv = z; best = t; }
+    } if (got * 2 >= N * N) D[y * n + x] = L[best];
   }
-  return { navel: T(.13, .1), toe: T(...J.to), mouth: mo, head: Hd(0, 0), ear: Hd(-.05, .05) };
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const p = y * n + x; if (D[p] && D[p] !== LINED) continue; if (!D[p] && ((D[p - 1] && D[p - 1] !== LINED) || (D[p + 1] && D[p + 1] !== LINED) || (D[p - n] && D[p - n] !== LINED) || (D[p + n] && D[p + n] !== LINED))) D[p] = LINED; }
+  q.putImageData(im, 0, 0); return to ? { navel: to(nx, ny), toe: to(tx, ty), frame: nm } : { frame: nm, a: [nx, ny, ox, oy, k, f] };
 }
 
 // ---- 탯줄
@@ -142,7 +127,7 @@ const tiny = {}; for (const k in TINY) { const c = document.createElement('canva
 
 // 초음파 사진
 function sonogram(day, sex, ang) {
-  const w = 132, h = 96, b = document.createElement('canvas'); b.width = b.height = 96; drawBaby(b, { S: day < 100 ? 62 : day < 170 ? 74 : 84, day: Math.max(day, 80), ang, pose: POSE.idle, sex });
+  const w = 132, h = 96, b = document.createElement('canvas'); b.width = b.height = 96; drawBaby(b, { S: day < 100 ? 62 : day < 170 ? 74 : 84, day: Math.max(day, 84), ang, sex });
   const d = b.getContext('2d').getImageData(0, 0, 96, 96).data, U = ['#05070a', '#12181e', '#2a343b', '#4d5a60', '#7f8d90', '#b9c4c2', '#eef3ec'].map(px);
   return shade(w, h, (x, y, by) => {
     const X = x + .5 - w / 2, r = Math.hypot(X, y + 22), a = Math.abs(Math.atan2(X, y + 22)); if (r < 30 || r > 116 || a > .62) return px('#05070a');
