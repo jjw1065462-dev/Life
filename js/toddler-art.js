@@ -13,7 +13,7 @@ const kput = (q, im, b, x, y) => q.drawImage(im, b[0], b[1], b[2], b[3], x - b[4
 // 친구와 어른: 친구는 오른쪽, 어른은 왼쪽을 보는 그림이다
 function castPose(who, o) {
   const M = TMAP.cast, ph = (((o.ph || 0) % 1) + 1) % 1, happy = o.mood === 'happy' || o.mood === 'sing', half = ph < .5; let n, up = 0;
-  if (who === 'mom') n = o.pose === 'walk' ? half ? 'mom_w' : 'mom_st' : o.pose === 'read' ? 'mom_read' : o.pose === 'squat' || o.pose === 'wave' ? 'mom_hug' : 'mom_st'; else if (who === 'dad') { n = o.pose === 'walk' ? half ? 'dad_w0' : 'dad_w1' : o.pose === 'up' ? half ? 'dad_up0' : 'dad_up1' : happy || o.blink ? 'dad_stj' : 'dad_st'; return { b: M[n], up: o.pose === 'walk' && !half ? 1 : 0, flip: 1, bag: o.bag }; }
+  if (who === 'mom') n = o.pose === 'walk' ? half ? 'mom_w' : 'mom_st' : o.pose === 'read' ? 'mom_read' : o.pose === 'squat' || o.pose === 'wave' ? 'mom_hug' : 'mom_st'; else if (who === 'dad') { n = 'dad' + (G.P && G.P.sex === 'f' ? 'f' : 'm') + (o.pose === 'walk' ? half ? '_w0' : '_w1' : o.pose === 'up' ? half ? '_up0' : '_up1' : happy || o.blink ? '_stj' : '_st'); return { b: M[n], up: o.pose === 'walk' && !half ? 1 : 0, flip: 1, bag: o.bag }; }
   else if (who === 'teacher') n = o.pose === 'walk' ? half ? 'tea_w' : 'tea_clap' : o.pose === 'squat' ? 'tea_hug' : o.pose === 'wave' ? 'tea_wave' : 'tea_clap';
   else { const i = Math.round(clamp(((o.u ?? 1) - .4) / .6, 0, 1) * 2); n = o.pose === 'walk' ? `${who}${['w0', '', 'w1', ''][Math.floor(ph * 4)]}.${i}` : `${who}${happy || o.blink ? 'j' : ''}.${i}`; if (o.pose === 'walk' && Math.floor(ph * 4) % 2) up = 1; return { b: M[n], up, flip: 1 }; }
   if (o.blink && M[n + 'j']) n += 'j'; if ((o.pose === 'sing' || o.pose === 'squat' || o.pose === 'wave') && !half) up = 1; return { b: M[n], up, flip: -1 };
