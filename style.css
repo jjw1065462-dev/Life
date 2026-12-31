@@ -107,6 +107,10 @@ body.inside #modal{background:rgba(24,6,6,.62)}
 #hud[data-s=birth] #mom u{display:block;height:8px;margin-top:3px}
 #hud[data-s=birth] #mom s{background:var(--c)}
 .st.hot{color:#ffb4a0}
+#st-w{display:flex;align-items:center;gap:8px}
+#hud #st-w>div{display:contents}
+#hud[data-s=birth] #mom #st-w u{flex:1;order:1;margin:0}
+#st-w span+span{order:2}
 .st.hot s{animation:hot .3s steps(2) infinite}
 @keyframes hot{50%{background:#fff4dc}}
 #pad.one button,.two button{width:100%;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#7a3a34;line-height:1.2}

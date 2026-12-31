@@ -107,16 +107,16 @@ const Womb = {
   async check(i) {
     const P = G.P, B = P.birth, w = Math.floor(this.day / 7), kg = this.weight(); this.busy = 1; this.care = null; say(''); sfx('good'); this.hudPaint();
     const art = sonogram(this.day, P.sex, i === 2 ? this.goal() : -.3), size = kg < 1 ? Math.round(kg * 1000 / 5) * 5 + 'g' : kg.toFixed(1) + 'kg';
-    if (i === 0) await ask({ title: `${w}주 첫 검진`, art, scale: 2, text: ['심장 소리가 힘차게 들립니다.', `몸무게는 ${size}쯤 됩니다. 이제부터 엄마가 태교를 더 자주 합니다.`] });
+    if (i === 0) await ask({ title: `${w}주 첫 검진`, art, scale: 2, text: ['심장 소리가 힘차게 들립니다.', `몸무게는 ${size}쯤 됩니다. 이제부터 엄마가 태교를 더 자주 합니다.`, `의사가 어떻게 낳고 싶은지 물었습니다. ${WISH[wish()].join(' ')}`] });
     else if (i === 1) await ask({ title: `${w}주 정밀 검진`, art, scale: 2, text: [P.sex === 'm' ? '의사가 파란 옷을 준비하라고 합니다. 남자아이입니다.' : '의사가 분홍 옷을 준비하라고 합니다. 여자아이입니다.', `몸무게는 ${size}, 손발과 심장 모두 잘 자라고 있습니다.`] });
     else {
       const odd = B.comp !== 'none', found = odd && Math.random() < .62;
       if (found) {
         B.known = true; const r = await ask({
           title: B.comp === 'breech' ? '아기가 거꾸로 있습니다' : '아기가 많이 큽니다', art, scale: 2,
-          text: [B.comp === 'breech' ? '머리가 위를 향한 역아입니다. 자연분만을 하면 아기의 체력이 더 많이 줄고 스트레스도 더 받습니다.' : `벌써 ${size}입니다. 자연분만을 하면 더 힘들지만, 유아기까지 최대 체력이 높아집니다.`, '엄마가 어떻게 낳을지 정합니다.'],
-          choices: [{ t: '제왕절개로 낳기', sub: '체력은 그대로, 면역력 보너스는 없음' }, { t: '그래도 자연분만', sub: '더 많이 힘을 줘야 함' }]
-        }); B.type = r ? 'natural' : 'csec'; say(r ? '"할 수 있어. 같이 힘내 보자."' : '"안전하게 만나자, 아가."', 3);
+          text: [B.comp === 'breech' ? '머리가 위를 향한 역아입니다. 자연분만을 하면 아기의 체력이 더 많이 줄고 스트레스도 더 받습니다.' : `벌써 ${size}입니다. 자연분만을 하면 더 힘들지만, 유아기까지 최대 체력이 높아집니다.`, `어떻게 낳을지 정해야 합니다. ${WISH[wish()][0]}`],
+          choices: [{ t: '제왕절개로 낳기', sub: `체력은 그대로, 면역력 보너스는 없음. ${wishSub('csec')}` }, { t: '그래도 자연분만', sub: `더 많이 힘을 줘야 함. ${wishSub('natural')}` }]
+        }); B.type = r ? 'natural' : 'csec'; say(r ? (against('natural') ? '"무섭지만… 해 볼게."' : '"할 수 있어. 같이 힘내 보자."') : against('csec') ? '"내 힘으로 낳고 싶었는데… 네가 안전한 게 먼저지."' : '"안전하게 만나자, 아가."', 3);
       } else await ask({ title: `${w}주 검진`, art, scale: 2, text: [`몸무게는 ${size}쯤 됩니다.`, odd ? '아기가 등을 돌리고 있어 자세가 잘 보이지 않습니다. 의사는 큰 문제는 없어 보인다고 합니다.' : '머리를 아래로 돌리고 나올 준비를 하고 있습니다.'] });
     }
     this.busy = 0; this.gap = 2.5; save();
@@ -125,10 +125,10 @@ const Womb = {
     const P = G.P; this.busy = 1; this.care = null; say(''); P.kg0 = Math.round(this.weight() * 100) / 100; P.cm0 = Math.round((49.5 + (P.kg0 - 3.3) * 2.6) * 10) / 10; P.stage = 'birth'; P.clock = DUE; save(); this.hudPaint(); sfx('win');
     const cs = P.birth.type === 'csec', f = this.top(), row = (n, v) => `<li><span>${n}</span><b>${v}</b></li>`, i = await ask({
       title: cs ? '280일, 수술하는 날입니다' : '280일, 진통이 시작됐습니다', text: `${P.name}, 이제 세상으로 나갈 시간입니다.`,
-      html: '<ul class="sum">' + row('몸무게', P.kg0.toFixed(2) + 'kg') + row('키', P.cm0.toFixed(1) + 'cm') + row('체력', Math.round(P.hp)) + row('스트레스', Math.round(P.stress)) + row('면역력', Math.round(P.immune)) + row('사고력', 'Lv' + Math.floor(P.think)) + row('창의력', 'Lv' + Math.floor(P.create)) + row('언어', 'Lv' + Math.floor(P.lang)) + `</ul><p>엄마가 가장 자주 한 태교는 ${CARE[f].n}입니다${f !== P.bornFav ? `. 처음에는 ${CARE[P.bornFav].n}였지만 반응을 보고 바뀌었습니다` : ''}.</p>${cs ? '<p>엄마는 제왕절개로 아기를 만나기로 했습니다.</p>' : ''}`,
-      choices: [{ t: cs ? '제왕절개 시작' : '분만 시작', cls: 'go' }, '태아 단계 다시 하기', '로비로 나가기']
+      html: '<ul class="sum">' + row('몸무게', P.kg0.toFixed(2) + 'kg') + row('키', P.cm0.toFixed(1) + 'cm') + row('체력', Math.round(P.hp)) + row('스트레스', Math.round(P.stress)) + row('면역력', Math.round(P.immune)) + row('사고력', 'Lv' + Math.floor(P.think)) + row('창의력', 'Lv' + Math.floor(P.create)) + row('언어', 'Lv' + Math.floor(P.lang)) + `</ul><p>엄마가 가장 자주 한 태교는 ${CARE[f].n}입니다${f !== P.bornFav ? `. 처음에는 ${CARE[P.bornFav].n}였지만 반응을 보고 바뀌었습니다` : ''}.</p><p>${WISH[wish()][0]} ${cs ? (against('csec') ? '하지만 의사의 권유로 제왕절개를 하기로 되어 있습니다. 지금이라도 바꿀 수 있습니다.' : '바라던 대로 제왕절개를 하기로 했습니다.') : against('natural') ? '하지만 자연분만으로 낳기로 되어 있어, 정신력이 ' + WISH.cost + ' 줄어든 채 시작합니다.' : '바라던 대로 자연분만을 합니다.'}</p>`,
+      choices: [cs ? { t: '제왕절개 시작', sub: wishSub('csec'), cls: 'go' } : { t: '분만 시작', cls: 'go' }, ...(cs ? [{ t: '자연분만으로 바꾸기', sub: wishSub('natural') }] : []), '태아 단계 다시 하기', '로비로 나가기']
     });
-    if (i === 2) go(Lobby); else if (i) { G.P = newLife(P.sex); go(Womb); } else go(cs ? Csec : Birth);
+    const k = [...(cs ? ['csec', 'natural'] : ['natural']), 'again', 'lobby'][i]; if (k === 'lobby') go(Lobby); else if (k === 'again') { G.P = newLife(P.sex); go(Womb); } else { P.birth.type = k; P.birth.sure = 1; go(k === 'csec' ? Csec : Birth); }
   },
   frame() { const w = this.day / 7; let n = 0; for (let i = 1; i < MOM.length; i++) if (w >= (MOM[i - 1].w + MOM[i].w) / 2) n = i; return n; },
   spot() {                                               // 아기 크기와 자리

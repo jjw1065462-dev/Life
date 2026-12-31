@@ -53,15 +53,19 @@ const NAMES = ['튼튼이', '콩이', '복덩이', '별이', '꼬물이', '사�
 function newLife(sex, name) {
   const fav = pick(['book', 'song', 'talk']), mom = { book: rand(.7, 1.2), song: rand(.7, 1.2), talk: rand(.7, 1.2) };
   mom[fav] = 2.3;
-  const csec = Math.random() < .5, r = Math.random();
+  const pref = pick(['natural', 'csec']), csec = Math.random() < (pref === 'csec' ? .75 : .25), r = Math.random();   // 전체로는 반반이지만, 대개 엄마가 바라는 쪽으로 잡힌다
   return {
     v: 1, sex, name: name || pick(NAMES), stage: 'sperm', clock: 0, tries: 0,
     hp: 80, maxHp: 100, stress: 10, immune: 12, immuneB: 0, create: 0, think: 0, lang: 0, move: 0, power: 0, rebel: 0, fat: rand(-6, 6), grow: .5,
-    mom, fav, bornFav: fav, birth: { type: csec ? 'csec' : 'natural', comp: csec ? 'none' : r < .2 ? 'macro' : r < .4 ? 'breech' : 'none', known: false, hpLoss: 0, stressGain: 0 },
+    mom, fav, bornFav: fav, birth: { type: csec ? 'csec' : 'natural', comp: csec ? 'none' : r < .2 ? 'macro' : r < .4 ? 'breech' : 'none', known: false, pref, hpLoss: 0, stressGain: 0 },
     gene: { h: rand(.972, 1.03), looks: rand(48, 74), late: Math.random() < .82, men: 10.95 + Math.random() * 2 },
     kg0: 3.3, cm0: 50, love: null, close: 0, log: [], done: {}, bored: {}, walked: 0
   };
 }
+// 엄마의 성향: 자연분만을 바라거나(natural), 무서워한다(csec). 바라지 않는 방법이면 정신력이 줄어든 채 시작한다
+const WISH = { cost: 20, go: 12, natural: ['엄마는 자기 힘으로 낳고 싶어 합니다.', '"꼭 자연분만으로 만나고 싶어요."'], csec: ['엄마는 자연분만을 무서워합니다.', '"자연분만은 너무 무서워요. 수술로 낳고 싶어요."'] };
+const wish = () => G.P.birth.pref ||= pick(['natural', 'csec']), against = type => wish() !== type;
+const wishSub = type => against(type) ? `엄마가 바라지 않아 정신력이 ${WISH.cost} 줄어듦` : '엄마가 바라는 방법';
 const SKILL = { create: 1, think: 1, lang: 1, move: 1, power: 1 };
 const LABEL = {
   hp: '체력', stress: '스트레스', immune: '면역력', create: '창의력', think: '사고력', lang: '언어', move: '이동', fat: '비만도', power: '힘', rebel: '반항도'

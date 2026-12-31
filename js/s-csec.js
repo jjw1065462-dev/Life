@@ -26,14 +26,19 @@ const Csec = {
   minH: 325, mute: 1,
   async enter(arg) {
     const P = G.P, B = P.birth; P.stage = 'birth'; P.clock = DUE; P.immuneB = 0; P.maxHp = 100;
-    if (arg) B.cs = arg; else if (!B.cs) { if (B.start) [P.hp, P.stress] = B.start; else B.start = [P.hp, P.stress]; B.cs = { st: P.stress, st0: P.stress, forced: 0, mins: 0, n: 0 }; } P.stress = B.cs.st; if (B.start) P.hp = B.start[0]; B.type = 'csec';
-    play(''); document.body.classList.add('inside'); const h = $('hud'); h.hidden = false; h.dataset.s = 'birth'; $('hint').hidden = true; $('mom').innerHTML = '';
+    if (arg) B.cs = arg; else if (!B.cs) { if (B.start) [P.hp, P.stress] = B.start; else B.start = [P.hp, P.stress]; B.cs = { will: rand(80, 98) - (against('csec') ? WISH.cost : 0), st: P.stress, st0: P.stress, forced: 0, mins: 0, n: 0 }; } P.stress = B.cs.st; if (B.start) P.hp = B.start[0]; B.type = 'csec';
+    play(''); document.body.classList.add('inside'); const h = $('hud'); h.hidden = false; h.dataset.s = 'birth'; $('hint').hidden = true; $('mom').innerHTML = `<div class="st" id="st-w" style="--c:#8fd0ff;grid-column:1/-1"><div><span>엄마 정신력</span><span></span></div><u><s></s></u></div>`;
     buildStats(['hp', 'stress', 'immune']); $('st-hp').querySelector('span').textContent = '아기 체력'; $('route').innerHTML = CROUTE.map(n => `<li><i><s></s></i>${n}</li>`).join('');
-    Object.assign(this, { t: 0, i: 0, v: 0, q: 0, mins: 0, miss: 0, ph: rand(6), anim: null, rest: 0, veil: { t: .6, d: 1.6, text: '수술실' }, o: null, out: 0, lift: 0, cut: 0, meet: 0, sewn: 0, pad: 0, flood: 0, light: 0, drops: [], face: 0, fr: -1, cy: null, done: 0, bg: null, hard: B.comp === 'none' ? 1 : 1.3, breech: B.comp === 'breech', S: B.comp === 'macro' ? 108 : 98, cords: null });
+    Object.assign(this, { t: 0, i: 0, v: 0, q: 0, mins: 0, miss: 0, ph: rand(6), anim: null, rest: 0, veil: { t: .6, d: 1.6, text: '수술실' }, o: null, out: 0, lift: 0, cut: 0, meet: 0, sewn: 0, pad: 0, flood: 0, light: 0, drops: [], face: 0, fr: -1, cy: null, done: 0, bk: '', top: null, will: B.cs.will === undefined ? 80 : B.cs.will, sad: against('csec'), pop: 0, later: '', met: 0, bg: null, hard: B.comp === 'none' ? 1 : 1.3, breech: B.comp === 'breech', S: B.comp === 'macro' ? 108 : 98, cords: null });
     pad('one', '<button id="op"><span></span><small></small></button>'); const b = $('op'); b.addEventListener('pointerdown', e => { e.preventDefault(); audioOn(); this.tap(); }); b.onclick = e => { if (e.detail === 0) this.tap(); };
-    save(); await loadBaby(); this.art(); this.hudPaint(); say(B.cs.forced ? '진통 끝에 수술을 하게 됐습니다. ' + OPS[0].say : OPS[0].say, 5);
+    const sure = B.sure; delete B.sure; save(); await loadBaby(); if (G.scene !== this) return; this.art(); this.hudPaint(); if (!B.cs.mins && !sure) await this.consent(); if (G.scene !== this) return;
+    if (this.sad) { this.pop = 3; say('엄마 "내 힘으로 낳고 싶었는데…"', 3); this.later = OPS[0].say; } else say(B.cs.forced ? '진통 끝에 수술을 하게 됐습니다. ' + OPS[0].say : OPS[0].say, 5);
   },
-  exit() { document.body.classList.remove('inside'); $('hud').hidden = true; $('stats').innerHTML = ''; $('route').innerHTML = ''; pad(); say(''); },
+  async consent() {                                      // 시작하기 직전까지는 자연분만으로 바꿀 수 있다
+    const i = await ask({ title: '수술을 시작할까요?', art: Birth.face2(this.sad ? 'r2' : 'r1'), scale: 2, text: [`${WISH[wish()][0]} ${WISH[wish()][1]}`, '지금이라면 자연분만으로 바꿀 수 있습니다.'], choices: [{ t: '제왕절개 시작', sub: wishSub('csec'), cls: 'go' }, { t: '자연분만으로 바꾸기', sub: wishSub('natural') }] });
+    if (i && G.scene === this) { G.P.birth.type = 'natural'; go(Birth); }
+  },
+  exit() { $('mom').innerHTML = ''; document.body.classList.remove('inside'); $('hud').hidden = true; $('stats').innerHTML = ''; $('route').innerHTML = ''; pad(); say(''); },
   resize() { this.bg = null; this.cy = null; },
   get op() { return OPS[this.i]; },
   is(k) { return this.op.k === k; },
@@ -65,6 +70,7 @@ const Csec = {
     this.out = this.past('pull') ? 1 : this.is('pull') ? near(this.out, this.v, 7) : 0;
     if (this.past('pull')) { this.lift = Math.min(1, this.lift + dt / 1.1); if (this.cut) this.meet = Math.min(1, this.meet + dt / 1.5); }
     if (this.done) { this.done += dt; this.pad = Math.min(1, this.pad + dt * 1.6); if (this.done > 2.6 && this.done < 90) { this.done = 99; this.result(); } }
+    if (this.pop > 0) this.pop -= dt; if (this.later && this.t > 4.8) { if (this.is('prep')) say(this.later, 4); this.later = ''; } if (this.meet >= 1 && !this.met) { this.met = 1; this.will = Math.min(100, this.will + 12); flashStat('w'); }
     this.shape(dt); this.hudPaint();
   },
   // ---- 층마다 벌어진 정도. a: 너비 절반, b: 높이 절반, c: 잘린 길이
@@ -78,13 +84,13 @@ const Csec = {
     if (A.textContent !== n) A.textContent = n; if (q.textContent !== s) q.textContent = s; const k = !z && (!o.cut || Math.abs(this.needle() - .5) < o.cut) ? 'go' : ''; if (b.className !== k) b.className = k; if (b.disabled !== z) b.disabled = z;
   },
   hudPaint() {
-    const r = this.op.r, S = OPS.filter(o => o.r === r), at = S.indexOf(this.op); $('stname').textContent = '제왕절개'; $('age').textContent = `수술 ${Math.round(this.mins)}분`; paintStats();
+    const r = this.op.r, S = OPS.filter(o => o.r === r), at = S.indexOf(this.op); $('stname').textContent = '제왕절개'; $('age').textContent = `수술 ${Math.round(this.mins)}분`; paintStats(); const e = $('st-w'), w = Math.round(this.will); if (e) { e.firstChild.lastChild.textContent = w; e.lastChild.firstChild.style.width = w + '%'; e.classList.toggle('hot', w < 25); }
     [...$('route').children].forEach((l, i) => { l.className = i === r && !this.done ? 'on' : i <= r ? 'ok' : ''; l.querySelector('s').style.width = (i < r || this.done ? 100 : i > r ? 0 : clamp((at + (this.is('sew') ? this.sewn / 6 : this.v)) / S.length, 0, 1) * 100) + '%'; }); this.label();
   },
   async result() {
-    const P = G.P, B = P.birth, C = B.cs; if (B.start) P.hp = B.start[0]; B.hpLoss = 0; B.stressGain = Math.max(0, Math.round((P.stress - C.st0) * 10) / 10); P.immuneB = 0; if (B.comp === 'macro') P.maxHp = 125; P.stage = 'infant'; P.clock = 0; const mins = Math.round(this.mins); delete B.cs; save(); this.hudPaint();
-    const row = (n, v) => `<li><span>${n}</span><b>${v}</b></li>`, why = C.forced ? '엄마의 정신력이 바닥나' : C.n || C.mins ? '엄마의 뜻을 들어 주어' : B.known ? (B.comp === 'breech' ? '역아라서 미리 정한 대로' : B.comp === 'macro' ? '아기가 커서 미리 정한 대로' : '미리 정한 대로') : '미리 정한 날에', i = await ask({
-      title: P.sex === 'm' ? '남자아이가 태어났습니다' : '여자아이가 태어났습니다', art: Birth.portrait(), scale: 2, html: '<ul class="sum">' + row('몸무게', (P.kg0 || 3.3).toFixed(2) + 'kg') + row('키', (P.cm0 || 50).toFixed(1) + 'cm') + (C.mins ? row('진통', Birth.clock(C.mins)) + row('비명', C.n + '번') : '') + row('수술', mins + '분') + (C.mins ? '' : row('빗나감', this.miss + '번')) + row('아기 체력', '그대로') + row('스트레스', '+' + Math.round(B.stressGain)) + '</ul>' + `<p>${why} 제왕절개로 태어났습니다. 면역력 보너스는 없고, 늘어난 스트레스는 영아 단계 중반까지 사라집니다.</p><p>다음 영아 단계는 아직 만드는 중입니다.</p>`,
+    const P = G.P, B = P.birth, C = B.cs; if (B.start) P.hp = B.start[0]; B.hpLoss = 0; B.stressGain = Math.max(0, Math.round((P.stress - C.st0) * 10) / 10); P.immuneB = 0; P.momWill = Math.round(this.will); if (B.comp === 'macro') P.maxHp = 125; P.stage = 'infant'; P.clock = 0; const mins = Math.round(this.mins); delete B.cs; save(); this.hudPaint();
+    const row = (n, v) => `<li><span>${n}</span><b>${v}</b></li>`, why = C.forced ? '엄마의 정신력이 바닥나' : C.n || C.mins ? (this.sad ? '버티던 엄마와 의논한 끝에' : '엄마의 뜻을 들어 주어') : B.known ? (B.comp === 'breech' ? '역아라서 미리 정한 대로' : B.comp === 'macro' ? '아기가 커서 미리 정한 대로' : '미리 정한 대로') : '미리 정한 날에', i = await ask({
+      title: P.sex === 'm' ? '남자아이가 태어났습니다' : '여자아이가 태어났습니다', art: Birth.portrait(), scale: 2, html: '<ul class="sum">' + row('몸무게', (P.kg0 || 3.3).toFixed(2) + 'kg') + row('키', (P.cm0 || 50).toFixed(1) + 'cm') + (C.mins ? row('진통', Birth.clock(C.mins)) + row('비명', C.n + '번') : '') + row('수술', mins + '분') + (C.mins ? '' : row('빗나감', this.miss + '번')) + row('아기 체력', '그대로') + row('스트레스', '+' + Math.round(B.stressGain)) + row('엄마 정신력', P.momWill) + '</ul>' + `<p>${why} 제왕절개로 태어났습니다.${this.sad ? ' 엄마는 자연분만을 바랐기에 정신력이 ' + WISH.cost + ' 줄었습니다.' : ''} 면역력 보너스는 없고, 늘어난 스트레스는 영아 단계 중반까지 사라집니다.</p><p>다음 영아 단계는 아직 만드는 중입니다.</p>`,
       choices: [{ t: '분만 다시 하기', cls: 'go' }, '로비로 나가기'] }); if (i) go(Lobby); else { if (B.start) [P.hp, P.stress] = B.start; go(C.mins ? Birth : Csec); }
   },
 
@@ -180,7 +186,7 @@ const Csec = {
   draw() {
     if (!this.top || !this.o) { R(0, 0, V.w, V.h, '#160606'); return; } const L = this.layout(); this.cy = this.cy === null ? L.Y : lerp(this.cy, L.Y, .07); const X = L.X, Y = Math.round(this.cy); if (!this.bg || this.bg.X !== X) this.back(X, Y); const g = this.bg, an = this.anim, S = this.S, P = (x, y) => [X + x, Y + y], st = this.op.k, calm = calmMotion;
     R(0, 0, V.w, V.h, '#7fa79f'); cx.drawImage(g.bg, 0, Y - g.oy);
-    const M = MOM[10], fx = this.lift > .75 ? 5 : this.past('uterus') && !this.lift ? 1 : 0; cx.drawImage(IMG['mom-up'], 4, M.u * UPH, 124, 112, X - 78, Y - 204, 124, 112); cx.drawImage(IMG['mom-face'], fx * 62, 0, 62, 104, X - 24, Y - 204, 62, 104);
+    const M = MOM[10], fx = this.lift > .75 ? 5 : this.will < 35 ? 4 : this.sad && !this.past('uterus') || this.past('uterus') && !this.lift ? 1 : 0; cx.drawImage(IMG['mom-up'], 4, M.u * UPH, 124, 112, X - 78, Y - 204, 124, 112); cx.drawImage(IMG['mom-face'], fx * 62, 0, 62, 104, X - 24, Y - 204, 62, 104);
     if (this.need === undefined) this.need = 0; const fr = Math.floor(this.t * 15); if (fr !== this.fr || an) { this.fr = fr; this.field(); } cx.drawImage(this.fc, X - FX, Y - FY); cx.drawImage(g.fg, 0, Y - g.oy);
     if (this.flood > .001 && this.flood < 1) for (let i = 0; i < 34; i++) { const u = (1 - this.flood) * 2.3 - hash(i, 3) * .9; if (u < 0 || u > 1) continue; const x = (hash(i, 4) - .5) * 44, y = 14 + u * (26 + hash(i, 5) * 34); R(X + x * (1 + u * .4), Y + y, 2, 3 + (i % 3), i % 3 ? '#e7f1e8' : '#ffffff'); }
     if (this.ecg && V.w > 330) { const m = X + 130, n = Y - 170; const E = i => { const u = ((i + Math.floor(this.t * 34)) % 31) / 31; return u > .42 && u < .48 ? -10 : u >= .48 && u < .54 ? 4 : u > .7 && u < .82 ? -3 : 0; }; for (let i = 0; i < 62; i++) { const y = E(i), z = E(i + 1); R(m + i, n + 17 + Math.min(y, z), 1, Math.abs(y - z) + 1, '#6fd6a0'); R(m + i, n + 30 + Math.sin((i + this.t * 34) * .2) * 3, 1, 1, '#7ec4ee'); } }
@@ -201,6 +207,7 @@ const Csec = {
     this.baby(X, Y, st);
     if (st === 'sew' && this.rest <= 0 && !this.done) { const i = Math.min(5, this.sewn), u = an ? Math.sin(clamp(an.t, 0, 1) * Math.PI) : 0, x = -28 + i * 11.2 + (an ? an.t * 6 : 0), y = -4 + u * 7; for (let q = 0; q < 24; q++) { R(X + x - q * .8 - 1, Y + y + q * .7, 3, 3, '#2c3d4a'); R(X + x - q * .8, Y + y + q * .7 + 1, 1, 1, '#ffffff'); } for (let q = 0; q < 9; q++) { const r = q / 8 * Math.PI; R(X + x + 4 - Math.cos(r) * 5, Y + y - Math.sin(r) * 5 + 1, 1, 1, '#eef5f5'); } this.hand('knife', X + x - 8, Y + y + 22); }
     if (this.pad > 0) { cx.globalAlpha = Math.round(this.pad * 4) / 4; const y = Y - 11 - Math.round((1 - this.pad) * 10); R(X - 45, y - 1, 90, 22, '#8fa9b0'); R(X - 44, y, 88, 20, '#eef5f5'); R(X - 44, y, 88, 1, '#ffffff'); R(X - 34, y + 4, 68, 12, '#ffffff'); R(X - 34, y + 16, 68, 1, '#c3d5d8'); for (let i = -40; i < 44; i += 4) { R(X + i, y + 2, 1, 1, '#c3d5d8'); R(X + i, y + 18, 1, 1, '#c3d5d8'); } cx.globalAlpha = 1; }
+    if (this.pop > 0 && !this.veil) ptext(`정신력 -${WISH.cost}`, Math.min(X + 98, V.w - 14), Math.max(Y - 172, (V.w > 420 && !G.land ? 6 : hudEnd()) + 32) - (3 - this.pop) * 5, '#ffd0b8', { align: 'right', line: '#2c0f0f' });
     if (this.light > 0) { cx.globalAlpha = Math.round(this.light * (calm ? 1.5 : 3)) / 5; R(0, 0, V.w, V.h, '#fffbe6'); cx.globalAlpha = 1; }
     if (this.op.cut && !this.veil) this.gauge(); const v = this.veil; if (v) { cx.save(); cx.globalAlpha = Math.round(clamp(Math.min(v.t, v.d - v.t) * 4.5, 0, 1) * 5) / 5; R(0, 0, V.w, V.h, '#160606'); ptext(v.text, V.w / 2, V.h * .56, '#fff4dc', { align: 'center', line: null }); cx.restore(); }
   },
