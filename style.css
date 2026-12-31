@@ -390,3 +390,55 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 .land #box.kin .pbar,.land #box.kin p,.land #box.kin .ch{grid-column:1/-1}
 .land #box.kin .fam{grid-template-columns:62px 1fr}
 .land #box.kin .fam canvas{width:62px;height:56px}
+
+/* 청소년 3단계: 친구와 대화, 연인 */
+#box.talk{width:min(380px,100%)}
+#box .th{display:grid;grid-template-columns:100px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+#box .th canvas{width:100px;height:96px;margin:0}
+.ti b{font:24px/1.1 G11B,sans-serif;margin-right:8px}
+.ti em{font:12px/1.4 G11,sans-serif;color:#7b6250}
+.ti small{font:12px/1.4 G11,sans-serif;color:#7b6250}
+#box .ti ul,#box .pb{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.ti li,.pb li{display:grid;grid-template-columns:42px 1fr 24px;gap:8px;align-items:center;font:12px/1.2 G11,sans-serif}
+.fam .pb li{grid-template-columns:1fr 24px}
+.ti u,#box .pb u{display:block;height:10px;margin:0;background:#e2cda6;text-decoration:none}
+.phone .pb u{background:#1c2542!important}
+.ti s,.pb s{display:block;height:100%;text-decoration:none;transition:width .35s steps(8)}
+.ti i,.pb i{text-align:right;font-style:normal}
+#box .sp{background:#fffdf6;box-shadow:inset 0 0 0 2px #e2cda6;padding:11px 13px;margin:0 0 8px;min-height:46px}
+#box .nt{display:flex;gap:6px;min-height:22px;margin-bottom:8px;font:12px/1.2 G11,sans-serif;flex-wrap:wrap}
+.nt span{background:#eadbb8;padding:4px 7px}
+.nt .g{background:#cfe9d1}.nt .k{background:#fbd5e0}
+#box.talk .ch button{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;text-align:left;background:#e4f1df;color:#2b2147;box-shadow:inset 0 -3px 0 #b4d3ae}
+#box.talk .ch button i{width:10px;height:10px;background:#5aa865}
+#box.talk .ch button small{margin:0;color:#8a4a60;white-space:nowrap}
+#box.talk .ch .pk{background:#fde6ed;box-shadow:inset 0 -3px 0 #f2bccb}
+#box.talk .ch .pk i{background:#f08fae}
+#box.talk .ch .lv{background:#efe7fc;box-shadow:inset 0 -3px 0 #cdb9ee}
+#box.talk .ch .lv i{background:#a88be0}
+#box.talk .ch .lv small{color:#5d4a86}
+#box .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#box .acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1 1 30%;min-height:44px;padding:5px 6px;font:12px/1.3 G11,sans-serif;background:#6b5a94;color:#fff}
+#box .acts button small{display:block;margin-top:2px;font:12px/1.2 G11,sans-serif;color:inherit}
+#box .acts button.off{background:#cbb994;color:#5f5040}
+#box .acts button.go{background:#ffcf4a;color:#2b2147}
+#box .fam .two:not(.four):has(button:nth-child(3)){grid-template-columns:1fr 1fr 1fr}
+#box .fam.pal{grid-template-columns:72px 1fr}
+#box .fam.pal canvas{width:72px;height:72px;grid-row:auto}
+#box .fam.pal .two{grid-column:1/-1}
+#box .fam.pal .two button{white-space:nowrap}
+#box .lvt canvas{margin:0 auto 10px}
+#box .sw{width:100%;display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:left;padding:10px 12px;background:#2e3654;color:#fff4dc;margin-bottom:12px;font:14px/1.3 G14,sans-serif}
+#box .sw.on{background:#5d4a86}
+#box .sw small{grid-column:1/-1;color:#d9d3f0}
+.land #box.lovebox{display:grid;grid-template-columns:auto 1fr;column-gap:14px}
+.land #box.lovebox .lvt canvas{width:132px!important;height:auto}
+.land #box.lovebox .sw{grid-column:1/-1}
+.land #box.talk{width:min(660px,100%);display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:start}
+.land #box .th{grid-row:1/3;margin:0;grid-template-columns:76px 1fr}
+.land #box .th canvas{width:76px;height:73px}
+.land #box .sp,.land #box .nt{margin:0}
+.land #box.talk .ch,.land #box .acts{grid-column:1/-1;margin:0}
+.land #box.talk .ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:360px){#box .th{grid-template-columns:76px 1fr}#box .th canvas{width:76px;height:73px}#box.talk .ch button{gap:7px;padding-inline:9px}#box .acts button{flex-basis:45%}}
+@media(max-height:620px){#box .nt{min-height:0}#box .nt:empty{display:none}#box .sp{min-height:0}#box.talk .ch button{min-height:44px;padding-block:6px}}
