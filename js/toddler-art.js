@@ -1,13 +1,13 @@
 // 유아 단계 그림: 받은 그림을 구운 도트(img/kid-m, kid-f, cast)로 그리는 아이와 어른, 그리고 집과 놀이터와 유치원
 const KLINE = px('#18111f'), CL = { dog: softRamp(['#8a5a34', '#b98350', '#dca873', '#f5d3a4']), cream: softRamp(['#b89c78', '#dcc6a0', '#f0e2c4', '#fff7e4']), hdark: softRamp(['#2a1c1c', '#46302c', '#664a40', '#856254']) }, KFR = {};
-const KHEADH = 25, KUP = { st: 1, w1: 1, w2: 1, w3: 1, r1: 1, r2: 1, d1: 1, d2: 1, sing: 1, wave: 1, reach: 1 };
+const KUP = { st: 1, w1: 1, w2: 1, w3: 1, r1: 1, r2: 1, d1: 1, d2: 1, sing: 1, wave: 1, reach: 1 };
 // 아이의 자세: [몸 이름들], 한 바퀴(ph 0~1)를 나눠 돌린다. 몸 뒤 숫자는 살짝 뜨는 높이
 const KPOSE = { stand: [['st', 0]], walk: [['w1', 0], ['w2', 1], ['w3', 0], ['w2', 1]], waddle: [['d1', 0], ['d2', 0]], run: [['r1', 0], ['w2', 2], ['r2', 2], ['w2', 2]], sit: [['book', 0]], write: [['block', 0]], draw: [['draw', 0]], hold: [['reach', 0]], squat: [['fall', 0]], swing: [['fall', 0]], fall: [['fall', 0]], chair: [['eat', 0]], sing: [['sing', 0], ['sing', 1]], wave: [['wave', 0], ['wave', 1]] };
 // u: 자란 정도 0(만 1세)~1(만 6세). 돌려주는 것: 몸 칸, 머리 칸, 목 높이(발바닥 기준), 꼭대기
 function kidPose(sex, o) {
   const M = TMAP[sex], i = Math.round(clamp(o.u || 0, 0, 1) * 4), ph = (((o.ph || 0) % 1) + 1) % 1, S = KPOSE[o.pose] || KPOSE.stand, [n, up] = S[Math.floor(ph * S.length)], mood = o.mood || 'calm', half = ph < .5; if (o.lie) { const b = M['sleep.' + i], h = M.h_sleep, neck = Math.max(b[3] - b[5], h[3] - h[5]); return { b, h, neck, top: -neck - h[5], dy: 0 }; }
   const b = M[`${n}.${i}`], neck = b[3] - b[5] + up, k = mood === 'cry' ? 'cry' : mood === 'closed' ? 'blink' : mood === 'sad' || mood === 'sick' ? n === 'd1' ? 'wob' : 'sad' : mood === 'happy' ? n === 'r1' || n === 'r2' || o.pose === 'run' ? 'open' : 'joy' : mood === 'sing' ? half ? 'open' : 'joy' : o.pose === 'chair' ? half ? 'open' : 'calm' : o.pose === 'run' ? 'open' : n[0] === 'd' ? 'wob' : o.blink ? 'blink' : 'calm';
-  const dy = o.pose === 'stand' || !o.pose || o.pose === 'hold' || o.pose === 'squat' ? (half ? 0 : 1) : o.pose === 'sit' || o.pose === 'write' || o.pose === 'draw' || o.pose === 'chair' ? (ph * 2 % 1 < .5 ? 0 : 1) : 0; return { b, h: M['h_' + k], neck, top: -neck - KHEADH + dy, dy };
+  const dy = o.pose === 'stand' || !o.pose || o.pose === 'hold' || o.pose === 'squat' ? (half ? 0 : 1) : o.pose === 'sit' || o.pose === 'write' || o.pose === 'draw' || o.pose === 'chair' ? (ph * 2 % 1 < .5 ? 0 : 1) : 0; return { b, h: M['h_' + k], neck, top: -neck - M.h_calm[5] + dy, dy };
 }
 const kput = (q, im, b, x, y) => q.drawImage(im, b[0], b[1], b[2], b[3], x - b[4], y - b[5], b[2], b[3]);
 // 친구와 어른: 친구는 오른쪽, 어른은 왼쪽을 보는 그림이다
@@ -21,7 +21,7 @@ function castPose(who, o) {
 function drawKid(X, Y, o, q = cx) {
   const kid = o.who === 'm' || o.who === 'f'; q.save(); q.translate(Math.round(X), Math.round(Y)); if (kid) {
     const f = kidPose(o.who, o), im = IMG['kid-' + o.who]; if (o.dir < 0) q.scale(-1, 1); kput(q, im, f.b, 0, -f.neck); kput(q, im, f.h, 0, -f.neck + f.dy); if (KDOWN[o.pose] && !o.lie) kput(q, im, f.b, 0, -f.neck);
-    if (o.mood === 'sick' && !o.lie) { const y = -f.neck + f.dy - 13; R(-6, y, 13, 5, '#8fa9bb', q); R(-5, y, 11, 4, '#eaf6fb', q); R(-5, y + 3, 11, 1, '#c4dbe6', q); } q.restore(); return f;
+    if (o.mood === 'sick' && !o.lie) { const y = -f.neck + f.dy - 15; R(-6, y, 13, 5, '#8fa9bb', q); R(-5, y, 11, 4, '#eaf6fb', q); R(-5, y + 3, 11, 1, '#c4dbe6', q); } q.restore(); return f;
   }
   const f = castPose(o.who, o); if ((o.dir || 1) * f.flip < 0) q.scale(-1, 1); q.drawImage(IMG.cast, f.b[0], f.b[1], f.b[2], f.b[3], -f.b[4], -f.b[5] - f.up, f.b[2], f.b[3]); q.restore(); return { top: -f.b[5] };
 }
