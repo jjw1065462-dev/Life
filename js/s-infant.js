@@ -116,7 +116,7 @@ const Infant = {
       if (m.dry) {                                       // 젖이 나오지 않는다: 처음 알게 되고, 분유로 바꾼다
         w.milk = 'none'; this.will(-8); vit('stress', 6); sfx('bad'); if (w.fm) P.special = 1; say('"젖이 나오지 않아… 미안해, 아가. 분유를 타 올게."', 3); Object.assign(m, { ph: 'swap', t: 2, next: 1, k2: 'formula' }); this.lock(); return;
       }
-      m.ph = 'lay'; m.t = .3; this.vd = 1; return;   // 침대에 내려놓는다
+      m.ph = 'lay'; m.t = .05; return;   // 세워 안고 트림을 시킨다
     }
     if (m.ph === 'lay') {
       if (m.t > 0) return; this.vd = -1; this.bits = []; P.fed[m.k]++; this.will(E.will); this.cd = {}; Object.assign(m, { ph: 'react', t: 6, d: 6, done: 0 }); let s = '';
@@ -124,14 +124,14 @@ const Infant = {
       else { this.bits.push({ k: 'word', w: '끄윽', c: '#fff8e6', t: -.2, l: 1.3, x: 44, y: -52 }); if (m.k === 'breast' && P.milk < 1 && !w.milk) { w.milk = 'low'; this.will(-3); if (w.fm) P.special = 1; s = '"벌써 비었네. 젖이 적은가 봐. 더 먹고 싶으면 알려 줘."'; } }
       say(s || (!this.told.ans ? this.day < 50 ? '다 먹었습니다. 좋으면 잠자기, 싫으면 울기, 모자라면 맘마' : '다 먹었습니다. 좋으면 웃기, 싫으면 울기, 모자라면 맘마' : m.amt < .7 && !m.more ? '"더 먹고 싶어?"' : '"다 먹었네. 어땠어?"'), 5); if (!s) this.told.ans = 1; this.lock(); return;
     }
-    if (m.ph === 'react') { if (m.t > 0) return; if (!m.done) say('"무슨 생각을 하는 걸까?"', 2); m.ph = 'go'; m.t = .1; return; }
+    if (m.ph === 'react') { if (m.t > 0) return; if (!m.done) say('"무슨 생각을 하는 걸까?"', 2); m.ph = 'go'; m.t = .3; this.vd = 1; return; }
     if (m.ph === 'lift') { if (m.t > 0) return; this.vd = -1; this.bits = []; m.ph = 'swap'; m.t = 1.1; return; }
     if (m.t <= 0) { this.meal = null; this.vd = -1; this.cur = null; this.bits = []; this.cd = { feed: IACT.feed.cd }; this.nd = Math.max(this.nd, rand(5, 8)); this.gap = 1.1; this.evt = Math.max(this.evt, 2.5); this.lock(); save(); }
   },
   answer(k) {                                            // 다 먹은 뒤의 반응: 엄마가 무엇을 좋아하는지 알아 간다
     const m = this.meal, P = G.P, p = P.meal, w = P.know; if (m.ph !== 'react' || m.done || k === 'toy') return; const n = m.k === 'formula' && P.special ? '특수 분유' : MEAL[m.k].n, set = v => { p[m.k] = clamp(p[m.k] * v, .3, 4); }; this.cur = k; this.left = 2.2; sfx(k === 'cry' ? 'cry' : k === 'sleep' ? 'click' : 'good');
     if (k === 'feed') {
-      if (m.amt < .8 && !m.more) { const o = m.k === 'breast' ? 'formula' : 'breast', can = o === 'formula' ? !w.fm || P.special : w.milk !== 'none', left = 1 - m.amt; say(can && o === 'formula' ? '"모자랐구나. 분유로 더 채워 줄게."' : can ? '"그럼 젖을 줄게. 이리 와."' : '"조금 더 줄게."', 2.4); set(m.bad ? .8 : 1.08); m.more = 1; m.ph = 'lift'; m.t = .3; this.vd = 1; m.next = Math.max(.4, left); if (can) m.k = o; this.cur = null; this.lock(); return; }
+      if (m.amt < .8 && !m.more) { const o = m.k === 'breast' ? 'formula' : 'breast', can = o === 'formula' ? !w.fm || P.special : w.milk !== 'none', left = 1 - m.amt; say(can && o === 'formula' ? '"모자랐구나. 분유로 더 채워 줄게."' : can ? '"그럼 젖을 줄게. 이리 와."' : '"조금 더 줄게."', 2.4); set(m.bad ? .8 : 1.08); m.more = 1; m.ph = 'lift'; m.t = .15; m.next = Math.max(.4, left); if (can) m.k = o; this.cur = null; this.lock(); return; }
       set(1.12); vit('hp', 4); say(this.tone(`"더 먹고 싶어? ${n}, 참 잘 먹네."`, WEARY.ate.feed(n)), 2.6);
     } else if (k === 'smile') { set(1.42); this.will(3); this.thaw(.04); vit('stress', -3); this.hearts(6); say(this.tone(`"맛있었어? ${n}, 좋아하는구나."`, WEARY.ate.smile(n)), 2.6); }
     else if (k === 'babble') { set(1.28); addSk('lang', .8); this.will(1.5); this.hearts(3); say(this.tone(`"맛있다고? ${n}, 또 줄게."`, WEARY.ate.babble(n)), 2.6); }
@@ -212,7 +212,7 @@ const Infant = {
   },
   resize() { this.bg = this.room = null; },
   draw() {
-    const L = this.layout(), { X, Y } = L, T = this.t, P = G.P, D = this.day; if (this.meal && ['eat', 'swap', 'lay'].includes(this.meal.ph)) { this.drawMeal(L, T); this.fade(); return; } const key = [V.w, V.h, X, Y].join(); if (!this.bg || this.bg.key !== key) { this.bg = cribCanvas(V.w, V.h, X, Math.max(4, Y - 84)); this.bg.key = key; } cx.drawImage(this.bg, 0, 0);
+    const L = this.layout(), { X, Y } = L, T = this.t, P = G.P, D = this.day; if (this.meal && this.meal.ph !== 'come') { this.drawMeal(L, T); this.fade(); return; } const key = [V.w, V.h, X, Y].join(); if (!this.bg || this.bg.key !== key) { this.bg = cribCanvas(V.w, V.h, X, Math.max(4, Y - 84)); this.bg.key = key; } cx.drawImage(this.bg, 0, 0);
     const k = this.feel(), a = this.cur && IACT[this.cur], p = this.pose(k, a), lie = !['tummy', 'sit', 'crawl', 'stand', 'walk'].includes(p); if (lie) cx.drawImage(this.pillow, X - 56 + (p === 'wrap' ? 18 : 0), Y - 54);
     const fr = Math.floor(T * 12) + p + k; if (fr !== this.fr) { this.fr = fr; this.o = drawInfant(this.baby, { sex: P.sex, i: isize(D / YEAR, this.big()), pose: p, face: k, t: T, blink: this.blink < 0 }); }
     const z = this.o.k / 58, low = p === 'tummy' ? 27 : p === 'crawl' ? 42 : p === 'sit' ? 54 : p === 'wrap' ? 60 : p === 'stand' || p === 'walk' ? 80 : 66, wide = p === 'tummy' ? 58 : p === 'crawl' ? 54 : p === 'stand' || p === 'walk' ? 28 : 44; for (let i = -5; i <= 5; i++) { const w = Math.round(Math.sqrt(1 - (i / 6) ** 2) * wide * z); R(X - w + (p === 'tummy' ? 14 : 0), Y + low * z + i * 2, w * 2, 2, 'rgba(120,90,60,.13)'); }
@@ -225,12 +225,11 @@ const Infant = {
   drawMeal(L, T) {                                     // 의자에 앉은 엄마가 아기를 안아 올려 먹인다
     const m = this.meal, P = G.P, D = this.day, k = this.feel(), x0 = Math.round(V.w / 2) - (L.narrow ? 92 : 78), y0 = Math.min(Math.max(V.h - FEEDH, L.narrow ? L.hb + 2 : 0), V.h - 212), s = seasonAt(DUE + D), key = [V.w, V.h, s].join(); if (!this.room || this.room.key !== key) { this.room = roomCanvas(V.w, V.h + 120, L.narrow ? x0 + 30 : x0 + 124, V.h + 30, s); this.room.key = key; } cx.drawImage(this.room, 0, 0); Womb.weather.call({ t: T }, { x0, narrow: L.narrow }, s);
     const fr = 'm' + Math.floor(T * 12) + k; if (fr !== this.fr) { this.fr = fr; this.o = drawInfant(this.baby, { sex: P.sex, i: isize(D / YEAR, this.big()), pose: 'base', face: k, t: T, blink: false }); }
-    drawHold(x0, y0, { k: m.k, t: T, v: this.big() ? 2 : D > 120 ? 1 : 0, sex: P.sex, bad: m.bad && m.ph === 'eat' && m.u > .3, off: m.ph === 'swap', dry: m.dry || m.ph === 'swap', shut: !m.dry && (T % 5.2 > 4 || this.blink < 0) }); this.drawBits(x0 + 150, y0 + 146); this.window(L, k, T);
+    if (m.ph === 'react' || m.ph === 'go') drawAfter(x0, y0, { k: m.k, t: T, sex: P.sex, v: this.big() ? 2 : D > 150 ? 1 : 0, mood: m.mo = { smile: 'smile', babble: 'smile', cry: 'cry', sleep: 'sleep', feed: 'wait' }[this.cur] || m.mo || (m.bad ? 'cry' : 'wait') }); else drawHold(x0, y0, { k: m.k, t: T, v: this.big() ? 2 : D > 120 ? 1 : 0, sex: P.sex, bad: m.bad && m.ph === 'eat' && m.u > .3, off: m.ph === 'swap', dry: m.dry || m.ph === 'swap', shut: !m.dry && (T % 5.2 > 4 || this.blink < 0) }); this.drawBits(x0 + 150, y0 + 146); this.window(L, k, T);
   },
   mother({ X, Y }, T) {                                  // 아래에서 들어오는 엄마 손
     const c = this.care, sw = (f, a) => calmMotion ? 0 : Math.sin(T * f) * a, H = this.o ? this.o.at : [NX, NY - 24], hx = X - NX + H[0], hy = Y - NY + H[1];
-    if (this.meal && this.meal.ph === 'react') { putHand('pat', X + 48, Y + 62 + sw(2.2, 2)); putHand('pat', X - 48, Y + 62 - sw(2.2, 2), 1); return; } if (this.meal && this.meal.ph !== 'come' && this.meal.ph !== 'lift') return;   // 다 먹은 아기를 두 손으로 받치고 본다
-    if (this.meal) { const u = this.meal.ph === 'lift' ? 1 : sm(clamp((1.1 - this.meal.t) * 2.2, 0, 1)), y = lerp(130, 0, u); putHand('pat', X + 27, Y + 44 + y); putHand('pat', X - 27, Y + 44 + y, 1); return; }   // 안아 올리려고 두 손이 들어온다
+    if (this.meal) { const u = sm(clamp((1.1 - this.meal.t) * 2.2, 0, 1)), y = lerp(130, 0, u); putHand('pat', X + 27, Y + 44 + y); putHand('pat', X - 27, Y + 44 + y, 1); return; }   // 안아 올리려고 두 손이 들어온다
     if (this.help > 0) { const u = sm(clamp(Math.min(2.4 - this.help, this.help) * 4, 0, 1)), k = this.helpK, y = lerp(120, 0, u); if (k === 'wet') { putHand('pat', X + 34, Y + 74 + y + sw(9, 2)); putHand('pat', X - 34, Y + 74 + y - sw(9, 2), 1); } else { putHand('pat', X + 14, Y + 34 + y + sw(5, 3)); putHand('pat', hx - 26, hy + 22 + y, 1); } if (k === 'wet') for (let i = 0; i < 5; i++) { const q = (T * 1.5 + i * .2) % 1; R(X - 30 + i * 15, Y + 62 - q * 26, 2, 2, q > .6 ? '#fff' : '#bfe3ee'); } return; }
     if (!c) return; const u = sm(clamp(Math.min(c.in, c.t * 3), 0, 1)), y = (1 - u) * 130;
     if (c.k === 'book') { const b = propArt('book'), by = Math.min(V.h - 96, Y + 74) + y + sw(1.6, 1.2); putHand('grip', X + 62, by + 40); putHand('grip', X - 62, by + 40, 1); cx.drawImage(b, X - 67, Math.round(by)); for (const d of [1, -1]) for (let i = 0; i < 2; i++) { R(X + d * 62 - (d > 0 ? 9 : 0), by + 36 + i * 8, 10, 6, '#3a1a16'); R(X + d * 62 - (d > 0 ? 8 : -1), by + 37 + i * 8, 8, 4, '#f6c9ae'); R(X + d * 62 - (d > 0 ? 8 : -1), by + 37 + i * 8, 8, 1, '#ffe0c4'); } }

@@ -33,7 +33,7 @@ function frame(now) {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ sex: Lobby.sex, at: G.scene === Sperm ? Sperm.reg : -1, P: G.scene === Womb || G.scene === Birth || G.scene === Csec || (G.scene === Infant && G.P.stage === 'infant') || (G.scene === Toddler && G.P.stage === 'toddler') ? G.P : null }));
 async function boot(d) {
-  await Promise.all([loadBaby(), loadImages(['street', 'birth', 'front', 'mom-face', 'mom-up', 'infant-m', 'infant-f', 'feed', 'kids', ...MOM.map((m, i) => 'mom' + i), ...AGES.flatMap(a => [a + '_m', a + '_f'])]), Promise.race([document.fonts.load('12px G11'), new Promise(r => setTimeout(r, 2500))])]).catch(() => { });
+  await Promise.all([loadBaby(), loadImages(['street', 'birth', 'front', 'mom-face', 'mom-up', 'infant-m', 'infant-f', 'feed', 'after', 'kid-m', 'kid-f', 'cast', ...MOM.map((m, i) => 'mom' + i), ...AGES.flatMap(a => [a + '_m', a + '_f'])]), Promise.race([document.fonts.load('12px G11'), new Promise(r => setTimeout(r, 2500))])]).catch(() => { });
   G.fontReady = 1; paintSound(); if (d && d.sex) Lobby.sex = d.sex;
   if (d && d.P) { G.P = d.P; go(d.P.stage === 'womb' ? Womb : d.P.stage === 'infant' ? Infant : d.P.stage === 'toddler' ? Toddler : d.P.birth.type === 'csec' ? Csec : Birth); } else if (d && d.at >= 0) { G.P = newLife(Lobby.sex); go(Sperm, d.at); } else go(Lobby);
   requestAnimationFrame(frame);

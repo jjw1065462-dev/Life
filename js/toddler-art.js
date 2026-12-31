@@ -1,68 +1,34 @@
-// 유아 단계 그림: 옆으로 걷는 아이와 어른(머리는 img/kids.png, 몸은 여기서), 집과 놀이터와 유치원. 받은 그림이 오면 사람만 바꿔 끼운다
-const KHEAD = ['m', 'f', 'g0', 'g1', 'g2', 'g3', 'b0', 'b1', 'b2', 'b3', 'mom', 'teacher'];
-// 머리마다: 턱 자리 x, y, 왼눈 x, 오른눈 x, 눈 y, 입 x, y
-const KF = { m: [18, 25, 14, 22, 16, 18, 22], f: [21, 23, 15, 24, 15, 20, 20], bob: [19, 24, 15, 22, 15, 19, 20], pony: [21, 26, 17, 24, 17, 21, 23], spike: [23, 25, 18, 26, 16, 23, 22] };
-const HF = { m: 'm', f: 'f', g0: 'bob', g1: 'bob', g2: 'pony', g3: 'f', b0: 'm', b1: 'bob', b2: 'spike', b3: 'm', mom: 'bob', teacher: 'bob' };
-const KLINE = px('#18111f'), ramp4 = (...a) => softRamp(a);
-const CL = {
-  skin: ramp4('#c98768', '#eab394', '#fddcc0', '#fff0dd'), yellow: ramp4('#c98a2a', '#f0b843', '#fbcf5e', '#ffe59a'), blue: ramp4('#2f4d78', '#4774a8', '#5f93c4', '#93bde0'), red: ramp4('#8f2a35', '#c93f4a', '#e55f62', '#f79a90'), white: ramp4('#b9b3bd', '#e4dfe0', '#f8f4ec', '#ffffff'), green: ramp4('#3f7361', '#5c9c83', '#7fbd9f', '#abd9c0'), beige: ramp4('#94785a', '#c2a37c', '#dcc39c', '#f0e0c2'),
-  pink: ramp4('#b35a72', '#e08aa0', '#f5aebd', '#ffd3da'), sky: ramp4('#4f86ab', '#7db4d6', '#a6d2ea', '#d2ebf5'), orange: ramp4('#b35a2a', '#e0803f', '#f5a25c', '#ffca8f'), navy: ramp4('#252a48', '#3a4470', '#53619a', '#7f8fc0'), lilac: ramp4('#7a6aa8', '#a594cc', '#c6b8e4', '#e4dcf4'), gray: ramp4('#5a5a68', '#7f8090', '#a3a5b4', '#cdd0da'), cream: ramp4('#b89c78', '#dcc6a0', '#f0e2c4', '#fff7e4'), hash: ramp4('#4d4038', '#6f5b50', '#92796a', '#b59a88'), hdark: ramp4('#2a1c1c', '#46302c', '#664a40', '#856254'), hlight: ramp4('#6b4426', '#96653a', '#c08a52', '#e0b27a'), dog: ramp4('#8a5a34', '#b98350', '#dca873', '#f5d3a4')
-};
-// 사람: 윗옷, 아래옷, 신발, 치마, 뒷머리, 통통함, 키, 눈매
-const WHO = {
-  m: { top: 'yellow', low: 'blue', shoe: 'red' }, f: { top: 'white', low: 'green', shoe: 'beige', bib: 1 },
-  g0: { top: 'pink', low: 'pink', shoe: 'red', skirt: 1, fat: 1.38, tall: .96, soft: 1 }, g1: { top: 'sky', low: 'sky', shoe: 'navy', skirt: 1, fat: .8, long: 'hdark' }, g2: { top: 'orange', low: 'navy', shoe: 'white', tall: 1.32 }, g3: { top: 'lilac', low: 'white', shoe: 'beige', skirt: 1, tall: .78, curl: 'hlight', soft: 1 },
-  b0: { top: 'green', low: 'beige', shoe: 'blue', fat: 1.4, tall: .96, soft: 1 }, b1: { top: 'white', low: 'gray', shoe: 'navy', fat: .8 }, b2: { top: 'red', low: 'navy', shoe: 'white', tall: 1.32 }, b3: { top: 'sky', low: 'blue', shoe: 'beige', bib: 1, tall: .78, curl: 'hlight', soft: 1 },
-  mom: { top: 'cream', low: 'navy', shoe: 'beige', skirt: 2, long: 'hash', adult: 1, soft: 1 }, teacher: { top: 'white', low: 'gray', shoe: 'navy', adult: 1, apron: 'sky', soft: 1 }
-};
-const KW = 120, KH = 140, KX = 60, KY = 132;             // 캔버스와 발바닥 가운데의 자리
-const KFR = {};
-// u: 자란 정도 0(만 1세)~1(만 6세). 몸은 자세마다 관절 자리만 정하고 둥근 덩어리로 그린다
-function kidFrame(who, u, pose, ph) {
-  const W = WHO[who], uq = W.adult ? 1 : Math.round(clamp(u, 0, 1) * 6) / 6, key = [who, uq, pose, ph].join(); if (KFR[key]) return KFR[key];
-  const c = document.createElement('canvas'); c.width = KW; c.height = KH; const q = c.getContext('2d'), A = W.adult, tall = W.tall || 1, fat = W.fat || 1, leg = A ? 32 : lerp(8, 20, uq) * tall, tor = A ? 22 : lerp(11, 16, uq) * (tall > 1 ? 1.1 : tall < 1 ? .95 : 1), arm = A ? 25 : lerp(9, 15, uq) * (tall > 1 ? 1.12 : 1), rT = (A ? 8.6 : lerp(6.3, 7, uq)) * fat, rl = (A ? 3.8 : lerp(3, 3.2, uq)) * (fat > 1 ? 1.2 : fat < 1 ? .88 : 1), t = ph / 8 * Math.PI * 2, S = Math.sin(t), C = Math.cos(t), P = [], add = (a, b, ra, rb, z, m, g, o) => P.push({ a, b, ra, rb, z, m: CL[m], g, gap: 1.2, ...o });
-  let hip = [0, -leg - 1], lean = 0, bob = 0, F = [[-3, 0], [3, 0]], H = null, tilt = 0, sit = 0; const sh = arm * .92;
-  if (pose === 'walk' || pose === 'run') { const st = (pose === 'run' ? .72 : .5) * leg + 2, up = (pose === 'run' ? .42 : .24) * leg + 1; F = [[-S * st, -Math.max(0, -C) * up], [S * st, -Math.max(0, C) * up]]; bob = pose === 'run' ? -Math.abs(C) * 2.4 : -Math.abs(C) * 1.1; lean = pose === 'run' ? 4 : 1; const k = pose === 'run' ? .95 : .65; H = [[Math.sin(S * k) * sh, Math.cos(S * k) * sh], [Math.sin(-S * k) * sh, Math.cos(S * k) * sh]]; if (pose === 'run') H = H.map(([x, y]) => [x + 3, y * .72]); }
-  else if (pose === 'waddle') { F = [[-4.5 - S, -Math.max(0, -C) * 2.4], [4.5 + S, -Math.max(0, C) * 2.4]]; lean = S * 2.4; tilt = S * 1.4; H = [[-sh * .9, -1 + S * 3], [sh * .9, -1 - S * 3]]; }
-  else if (pose === 'sit' || pose === 'fall' || pose === 'write') { sit = 1; hip = [-3, -3.4]; F = [[leg * .72 + 1, -1.2], [leg * .72 + 5, 0]]; H = pose === 'fall' ? [[3, -4 + S], [8, -4 - S]] : pose === 'write' ? [[7, tor * .45], [sh * .95 + S * 1.6, tor * .72]] : [[sh * .62, tor * .42], [sh * .78, tor * .42 + S * .8]]; if (pose === 'write') lean = 3; if (pose === 'fall') lean = -1; }
-  else if (pose === 'chair') { sit = 2; hip = [-3, -15]; F = [[8, -5], [9, -3]]; H = [[sh * .7, 4], [sh * .62, 3 - Math.max(0, S) * 7]]; }
-  else if (pose === 'sing') { bob = -Math.abs(S) * 1.2; H = [[-sh * .82, -3 - S * 2], [sh * .86, -3 + S * 2]]; }
-  else if (pose === 'wave') { H = [[-2, sh], [sh * .55 + S * 2, -sh * .8]]; }
-  else if (pose === 'hold') { H = [[sh * .7, sh * .5], [sh * .82, sh * .44]]; }
-  else if (pose === 'swing') { sit = 2; hip = [-1, -13]; F = [[8 + S * 2, -5 - S * 2], [9 + S * 2, -4 - S * 2]]; H = [[4, -8], [6, -8]]; }
-  else if (pose === 'squat') { hip = [-3, -leg * .5]; F = [[-5, 0], [4, 0]]; H = [[sh * .9, 4 + S], [sh, 1 - S]]; lean = 4; }
-  else { bob = S > .3 ? -.6 : 0; H = [[-1.5, sh], [2.5, sh]]; }
-  hip = [hip[0], hip[1] + bob]; const ch = [hip[0] + lean + (sit === 1 ? 1 : 0), hip[1] - tor], neck = [ch[0] + tilt + 1, ch[1] - (A ? 3 : 1.5)], si = [ch[0] - 1, ch[1] + rT * .55];
-  if (W.long) add([neck[0] - 3, neck[1] - 6], [ch[0] - 5, ch[1] + (A ? 17 : 12)], A ? 10 : 9.5, A ? 7 : 5.5, -16, W.long, 20); if (W.curl) for (const [x, y, r] of [[-12, -5, 5], [-13, -13, 5], [11, -6, 4], [-9, 1, 4.4], [9, 1, 3.6]]) add([neck[0] + x, neck[1] + y], [neck[0] + x, neck[1] + y + .1], r, r, -15, W.curl, 20 + Math.abs(x));
-  // 다리
-  F.forEach((f, i) => { const z = i ? 3 : -6, h0 = [hip[0] + (i ? 1.6 : -1.6) * (sit ? .3 : 1), hip[1] + 1], kn = sit === 2 ? [hip[0] + 9, hip[1] + 1] : sit === 1 ? [(h0[0] + f[0]) / 2, h0[1] - 2.4] : [(h0[0] + f[0]) / 2 + (A ? 1.5 : 1), (h0[1] + f[1]) / 2], ft = [f[0], f[1] - 2.2], sk = W.skirt; if (sit) { add(h0, kn, rl + 1, rl + .5, z, sk ? W.low : W.low, 4 + i); add(kn, ft, rl, rl - .4, z, 'skin', 6 + i); } else { add(h0, kn, rl + 1.1, rl + .7, z, sk ? 'skin' : W.low, 4 + i); add(kn, ft, A && !sk ? rl + .3 : rl - .1, rl - .5, z, A && !sk ? W.low : 'skin', A && !sk ? 4 + i : 6 + i); } add([ft[0] - .6, ft[1] + .4], [ft[0] + 2.6, ft[1] + .7], 2.5, 2.2, z + 2, W.shoe, 8 + i); });
-  // 몸통과 치마
-  add([ch[0], ch[1] + rT * .75], [hip[0], hip[1] - 1], rT * .9, rT, 0, W.top, 1); if (W.skirt) add([hip[0], hip[1] - 3], sit ? [hip[0] + 6, hip[1] + 1] : [hip[0], hip[1] + (W.skirt > 1 ? leg * .52 : leg * .32)], rT * .95, rT * (W.skirt > 1 ? 1.36 : 1.28), 1.5, W.low, 2); else add([hip[0], hip[1] - (W.bib ? tor * .45 : 1.5)], [hip[0], hip[1] + .5], rT * (W.bib ? .9 : .96), rT * .98, .6, W.low, 2);
-  if (W.apron) add([ch[0] + 3, ch[1] + rT], [hip[0] + 3, hip[1] + leg * .34], rT * .75, rT * 1.02, 3, W.apron, 3); if (A) add([neck[0], neck[1] - 1], [ch[0], ch[1] + 3], 2.8, 3, 1, 'skin', 12);
-  // 팔: 뒤쪽 팔은 몸 뒤로
-  const hands = H.map(([x, y], i) => { const s = [si[0] + (i ? 2.4 : -2.4), si[1]], e = [s[0] + x, s[1] + y], m = [lerp(s[0], e[0], .5) - (A ? 1 : .6), lerp(s[1], e[1], .5) + (A ? 1.5 : 1)], z = i ? 9 : pose === 'waddle' || pose === 'sing' ? 5 : -7; add(s, m, rl + .2, rl - .1, z, W.top, 13 + i * 2); add(m, e, rl - .5, rl - .3, z + .5, 'skin', 14 + i * 2); return e; });
-  for (const p of P) for (const n of ['a', 'b']) p[n] = [p[n][0] + KX, p[n][1] + KY]; blobs(q, KW, KH, P, KLINE);
-  const K = KF[HF[who]], hx = Math.round(KX + neck[0]) - K[0], hy = Math.round(KY + neck[1]) - K[1]; q.drawImage(IMG.kids, KHEAD.indexOf(who) * 48, 0, 48, 30, hx, hy, 48, 30);
-  return KFR[key] = { c, hx: hx - KX, hy: hy - KY, hands, top: hy - KY, neck };
+// 유아 단계 그림: 받은 그림을 구운 도트(img/kid-m, kid-f, cast)로 그리는 아이와 어른, 그리고 집과 놀이터와 유치원
+const KLINE = px('#18111f'), CL = { dog: softRamp(['#8a5a34', '#b98350', '#dca873', '#f5d3a4']), cream: softRamp(['#b89c78', '#dcc6a0', '#f0e2c4', '#fff7e4']), hdark: softRamp(['#2a1c1c', '#46302c', '#664a40', '#856254']) }, KFR = {};
+const KHEADH = 25, KUP = { st: 1, w1: 1, w2: 1, w3: 1, r1: 1, r2: 1, d1: 1, d2: 1, sing: 1, wave: 1, reach: 1 };
+// 아이의 자세: [몸 이름들], 한 바퀴(ph 0~1)를 나눠 돌린다. 몸 뒤 숫자는 살짝 뜨는 높이
+const KPOSE = { stand: [['st', 0]], walk: [['w1', 0], ['w2', 1], ['w3', 0], ['w2', 1]], waddle: [['d1', 0], ['d2', 0]], run: [['r1', 0], ['w2', 2], ['r2', 2], ['w2', 2]], sit: [['book', 0]], write: [['block', 0]], draw: [['draw', 0]], hold: [['reach', 0]], squat: [['fall', 0]], swing: [['fall', 0]], fall: [['fall', 0]], chair: [['eat', 0]], sing: [['sing', 0], ['sing', 1]], wave: [['wave', 0], ['wave', 1]] };
+// u: 자란 정도 0(만 1세)~1(만 6세). 돌려주는 것: 몸 칸, 머리 칸, 목 높이(발바닥 기준), 꼭대기
+function kidPose(sex, o) {
+  const M = TMAP[sex], i = Math.round(clamp(o.u || 0, 0, 1) * 4), ph = (((o.ph || 0) % 1) + 1) % 1, S = KPOSE[o.pose] || KPOSE.stand, [n, up] = S[Math.floor(ph * S.length)], mood = o.mood || 'calm', half = ph < .5; if (o.lie) { const b = M['sleep.' + i], h = M.h_sleep, neck = Math.max(b[3] - b[5], h[3] - h[5]); return { b, h, neck, top: -neck - h[5], dy: 0 }; }
+  const b = M[`${n}.${i}`], neck = b[3] - b[5] + up, k = mood === 'cry' ? 'cry' : mood === 'closed' ? 'blink' : mood === 'sad' || mood === 'sick' ? n === 'd1' ? 'wob' : 'sad' : mood === 'happy' ? n === 'r1' || n === 'r2' || o.pose === 'run' ? 'open' : 'joy' : mood === 'sing' ? half ? 'open' : 'joy' : o.pose === 'chair' ? half ? 'open' : 'calm' : o.pose === 'run' ? 'open' : n[0] === 'd' ? 'wob' : o.blink ? 'blink' : 'calm';
+  const dy = o.pose === 'stand' || !o.pose || o.pose === 'hold' || o.pose === 'squat' ? (half ? 0 : 1) : o.pose === 'sit' || o.pose === 'write' || o.pose === 'draw' || o.pose === 'chair' ? (ph * 2 % 1 < .5 ? 0 : 1) : 0; return { b, h: M['h_' + k], neck, top: -neck - KHEADH + dy, dy };
 }
-// 얼굴: calm, happy, sing, cry, closed, sad, sick
-function kidFace(who, X, Y, mood, T, blink, q = cx) {
-  const K = KF[HF[who]], soft = WHO[who].soft, D = '#2a1c2c', ey = Y + K[4], mx = X + K[5], my = Y + K[6], p = (x, y, w, h, c) => R(x, y, w, h, c, q), eyes = [X + K[2], X + K[3]], shut = blink && (mood === 'calm' || mood === 'sad');
-  for (const [i, x] of eyes.entries()) {
-    p(x - 1 + (i ? 1 : -1), ey + 4, 3, 1, mood === 'sick' ? '#f08a7a' : '#f9b9a6'); if (mood === 'sick') p(x - 1 + (i ? 1 : -1), ey + 5, 3, 1, '#f5a090');
-    if (mood === 'happy' || mood === 'sing') { p(x - 1, ey + 2, 1, 1, D); p(x, ey + 1, 2, 1, D); p(x + 2, ey + 2, 1, 1, D); } else if (mood === 'closed' || shut) { p(x - 1, ey + 2, 1, 1, D); p(x, ey + 3, 2, 1, D); p(x + 2, ey + 2, 1, 1, D); }
-    else if (mood === 'cry') { p(x - 1, ey + 1, 1, 1, D); p(x, ey + 2, 2, 1, D); p(x + 2, ey + (i ? 1 : 3), 1, 1, D); const d = Math.floor(T * 8 + i * 2) % 4; p(x, ey + 3 + d, 1, 2, '#8fd3f5'); p(x + 1, ey + 3 + (d + 2) % 4, 1, 2, '#c4ecff'); }
-    else { p(x, ey, 2, 4, D); if (soft) { p(x - 1, ey + 1, 1, 2, D); p(x + 2, ey + 1, 1, 2, D); } else { p(i ? x + 2 : x - 1, ey, 1, 3, D); p(i ? x + 3 : x - 2, ey, 1, 1, D); } p(x, ey + (mood === 'sick' ? 2 : 0), 1, 1, '#fff'); p(x + 1, ey + 3, 1, 1, '#6d4a5c'); if (mood === 'sad' || mood === 'sick') p(x - 1 + (i ? 1 : 0), ey - 2, 2, 1, '#8a5a4a'); }
+const kput = (q, im, b, x, y) => q.drawImage(im, b[0], b[1], b[2], b[3], x - b[4], y - b[5], b[2], b[3]);
+// 친구와 어른: 친구는 오른쪽, 어른은 왼쪽을 보는 그림이다
+function castPose(who, o) {
+  const M = TMAP.cast, ph = (((o.ph || 0) % 1) + 1) % 1, happy = o.mood === 'happy' || o.mood === 'sing', half = ph < .5; let n, up = 0;
+  if (who === 'mom') n = o.pose === 'walk' ? half ? 'mom_w' : 'mom_st' : o.pose === 'read' ? 'mom_read' : o.pose === 'squat' || o.pose === 'wave' ? 'mom_hug' : 'mom_st'; else if (who === 'teacher') n = o.pose === 'walk' ? half ? 'tea_w' : 'tea_clap' : o.pose === 'squat' ? 'tea_hug' : o.pose === 'wave' ? 'tea_wave' : 'tea_clap';
+  else { const i = Math.round(clamp(((o.u ?? 1) - .4) / .6, 0, 1) * 2); n = o.pose === 'walk' ? `${who}${['w0', '', 'w1', ''][Math.floor(ph * 4)]}.${i}` : `${who}${happy || o.blink ? 'j' : ''}.${i}`; if (o.pose === 'walk' && Math.floor(ph * 4) % 2) up = 1; return { b: M[n], up, flip: 1 }; }
+  if (o.blink && M[n + 'j']) n += 'j'; if ((o.pose === 'sing' || o.pose === 'squat' || o.pose === 'wave') && !half) up = 1; return { b: M[n], up, flip: -1 };
+}
+// 발바닥 가운데가 X, Y. o: { who, u, pose, ph, dir, mood, blink, lie }
+function drawKid(X, Y, o, q = cx) {
+  const kid = o.who === 'm' || o.who === 'f'; q.save(); q.translate(Math.round(X), Math.round(Y)); if (kid) {
+    const f = kidPose(o.who, o), im = IMG['kid-' + o.who]; if (o.dir < 0) q.scale(-1, 1); kput(q, im, f.b, 0, -f.neck); kput(q, im, f.h, 0, -f.neck + f.dy); if (KDOWN[o.pose] && !o.lie) kput(q, im, f.b, 0, -f.neck);
+    if (o.mood === 'sick' && !o.lie) { const y = -f.neck + f.dy - 13; R(-6, y, 13, 5, '#8fa9bb', q); R(-5, y, 11, 4, '#eaf6fb', q); R(-5, y + 3, 11, 1, '#c4dbe6', q); } q.restore(); return f;
   }
-  if (mood === 'sing' || mood === 'cry') { const h = mood === 'cry' ? 3 : 2 + (Math.sin(T * 9) > 0); p(mx - 1, my - 1, 4, h, '#8f2f3a'); p(mx, my - 2 + h, 2, 1, '#f08a8a'); } else if (mood === 'happy') { p(mx - 2, my - 1, 1, 1, '#a85a4a'); p(mx + 3, my - 1, 1, 1, '#a85a4a'); p(mx - 1, my, 4, 1, '#a85a4a'); p(mx, my + 1, 2, 1, '#e8857a'); } else if (mood === 'sad' || mood === 'sick') { p(mx - 1, my + 1, 1, 1, '#a86a55'); p(mx, my, 2, 1, '#a86a55'); p(mx + 2, my + 1, 1, 1, '#a86a55'); } else { p(mx - 1, my - 1, 1, 1, '#a86a55'); p(mx, my, 2, 1, '#a86a55'); p(mx + 2, my - 1, 1, 1, '#a86a55'); }
+  const f = castPose(o.who, o); if ((o.dir || 1) * f.flip < 0) q.scale(-1, 1); q.drawImage(IMG.cast, f.b[0], f.b[1], f.b[2], f.b[3], -f.b[4], -f.b[5] - f.up, f.b[2], f.b[3]); q.restore(); return { top: -f.b[5] };
 }
-// 발바닥 가운데가 X, Y. o: { who, u, pose, ph(0~1), dir, mood, t, blink, lie }
-function drawKid(X, Y, o) {
-  const f = kidFrame(o.who, o.u || 0, o.pose || 'stand', Math.floor((((o.ph || 0) % 1) + 1) % 1 * 8)); cx.save(); cx.translate(Math.round(X), Math.round(Y)); if (o.dir < 0) cx.scale(-1, 1); if (o.lie) cx.rotate(-Math.PI / 2); cx.drawImage(f.c, -KX, -KY); kidFace(o.who, f.hx, f.hy, o.mood || 'calm', o.t || 0, o.blink); cx.restore(); return f;
-}
+const KDOWN = { chair: 1, write: 1 };                    // 숟가락과 블록은 얼굴 앞에 온다
 function bustArt(who, mood = 'calm', bg = '#f7dfb0', w = 72, h = 52) {   // 대화창에 넣는 상반신
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const k = c.getContext('2d'), f = kidFrame(who, 1, 'stand', 0), x = (w >> 1) - 1, y = 9 - f.top; R(0, 0, w, h, bg, k); for (let i = 0; i < 24; i++) R(hash(i, 3) * w, hash(i, 9) * h, 2, 2, ['#fff4dc', '#ffc3cc', '#ffe59a'][i % 3], k);
-  k.drawImage(f.c, x - KX, y - KY); kidFace(who, x + f.hx, y + f.hy, mood, 0, 0, k); return c;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const k = c.getContext('2d'), o = { who, u: 1, pose: 'stand', ph: 0, dir: 1, mood }; R(0, 0, w, h, bg, k); for (let i = 0; i < 24; i++) R(hash(i, 3) * w, hash(i, 9) * h, 2, 2, ['#fff4dc', '#ffc3cc', '#ffe59a'][i % 3], k);
+  const top = who === 'm' || who === 'f' ? kidPose(who, o).top : -castPose(who, o).b[5]; drawKid((w >> 1) - 1, 6 - top, o, k); return c;
 }
 
 // ---- 사는 곳: 집(30~820), 동네와 놀이터(820~1660), 유치원(1660~2440). 바닥은 GR
