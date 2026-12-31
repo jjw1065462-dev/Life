@@ -9,8 +9,14 @@ function ycell(i, cut) {
   for (let j = 0; j < n - cut; j++) k.drawImage(im, x, y + a + Math.floor((j + .5) * n / (n - cut)), w, 1, 0, a + j, w, 1); k.drawImage(im, x, y + h - 8, w, 8, 0, h - cut - 8, w, 8); return YCUT[key] = [c, 0, 0, w, h - cut];
 }
 function drawDoll(n, x, y, face, ph, k = cx, cut = 0, hd = 'r') {
-  const L = TEENLOOK[n], grown = !/[12]$/.test(n) || n === 'tutor2', side = face === 'l' || face === 'r', f = ph === null ? 0 : [1, 2, 3, 2][Math.floor(ph) & 3]; let r = side ? 4 : face === 'u' && L.length > 8 ? 8 : 0; if (!r && ph !== null && (grown || face === 'u')) r = 4; if (r === 4 && !side) face = hd;
+  const L = TEENLOOK[n], grown = TEENLOOK[n].length <= 8 && !/^[bg]\d[12]$/.test(n), side = face === 'l' || face === 'r', f = ph === null ? 0 : [1, 2, 3, 2][Math.floor(ph) & 3]; let r = side ? 4 : face === 'u' && L.length > 8 ? 8 : 0; if (!r && ph !== null && (grown || face === 'u')) r = 4; if (r === 4 && !side) face = hd;
   const i = L[r + f], C = TEENCELL[i], [im, a, b, w, h] = ycell(i, cut), X = Math.round(x), Y = Math.round(y) - C[5] + cut; if (r === 4 && face === 'l') { k.save(); k.translate(X, 0); k.scale(-1, 1); k.drawImage(im, a, b, w, h, -C[4], Y, w, h); k.restore(); } else k.drawImage(im, a, b, w, h, X - C[4], Y, w, h);
+}
+
+// 프로필 그림을 지금 키에 맞춘다: 목 아래에서 고르게 n 줄을 되풀이하거나 뺀다. 얼굴은 그대로
+const YTALL = {};
+function ytall(im, n) {
+  if (!n) return im; const key = im.src + n; if (YTALL[key]) return YTALL[key]; const w = im.width, h = im.height, a = Math.round(h * .3), m = Math.round(h * .92) - a, c = document.createElement('canvas'); c.width = w; c.height = h + n; const k = c.getContext('2d'), z = (m + n) / m; k.drawImage(im, 0, 0, w, a, 0, 0, w, a); for (let j = 0; j < m + n; j++) k.drawImage(im, 0, a + Math.min(m - 1, Math.floor((j + .5) / z)), w, 1, 0, a + j, w, 1); k.drawImage(im, 0, a + m, w, h - a - m, 0, a + m + n, w, h - a - m); return YTALL[key] = c;
 }
 
 // ---- 가구. [너비, 높이, 바닥에 닿는 깊이, 그리기]. 왼쪽 아래가 자리
