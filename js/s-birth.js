@@ -25,7 +25,7 @@ const Birth = {
     $('mom').innerHTML = [['m', '엄마 체력', '#ff9d5c'], ['w', '엄마 정신력', '#8fd0ff'], ['a', '진통', '#ff5a4a'], ['b', '참는 통증', '#e58ad8']].map(([k, n, c]) => `<div class="st" id="g-${k}" style="--c:${c}"><div><span>${n}</span><span></span></div><u><s></s></u></div>`).join('');
     Object.assign(this, { where: 'home', mode: 'open', t: 0, ph: .12, per: 5, c: 0, hold: 0, after: null, veil: null, jd: {}, nc: 0, mins: 0, pushMins: 0, dil: 0, d0: rand(2.4, 3.6), known: 0, exam: 0, broke: false, early: Math.random() < .12, ready: 0, A: 0, B: 0, spike: 0, pu: 0, bu: 0, mst: 100, will: rand(80, 98) - (against('natural') ? WISH.cost : 0), spent: 0, zero: 0, ex: null, pan: 0, wetT: 0, askN: 0, mutter: 6, last: 0, sore: 0, epi: 0, cared: -1, told: {}, lock: 0, p: 0, pk: 0, turned: 0, inset: 0, insetOn: 0, n: 0, end: 0, drops: [], words: [], face: 0, hp0: P.hp, st0: P.stress, hard: B.comp === 'none' ? 1 : 1.3, dirty: 1, paint: 0, fr: -1, cut: 0, cry: 0, rooms: {}, asked: 0, wet: 0 });
     this.S1 = this.S = 77 * (B.comp === 'macro' ? 1.13 : 1); this.breech = B.comp === 'breech'; this.sEnd = S_OUT + this.S * (this.breech ? 1.16 : 1.13); this.s0 = nearS(this.breech ? 258 : 260, this.breech ? 74 : 76) + (this.breech ? 6 : 4); this.pc = (S_OUT + this.S * (this.breech ? .8 : .08) - this.s0) / (this.sEnd - this.s0);
-    this.baby = document.createElement('canvas'); this.baby.width = 240; this.baby.height = 216; this.out = document.createElement('canvas'); this.out.width = LIE_W + 8; this.out.height = LIE_H; this.wide = new Float32Array(CANAL.length); this.fa = this.faceC = this.gx = null; this.tw = 0; this.tp = undefined; this.jt = null; this.pk0 = '';   // 창의 아기 그림은 판마다 새로 만든다(앞 판의 역아, 성별이 남지 않게)
+    this.baby = document.createElement('canvas'); this.baby.width = 240; this.baby.height = 216; this.out = document.createElement('canvas'); this.out.width = LIE_W + 8; this.out.height = LIE_H; this.wide = new Float32Array(CANAL.length); this.fa = this.faceC = this.gx = null; this.tw = 0; this.tp = undefined; this.jt = null; this.pk0 = ''; this.low = 100;   // 창의 아기 그림은 판마다 새로 만든다(앞 판의 역아, 성별이 남지 않게)
     save(); this.pads(); await Promise.all([loadLie(), loadBaby()]); this.field(); say('진통이 오면 기록기의 점이 가운데 줄에 닿을 때 호흡하세요', 5);
   },
   exit() { document.body.classList.remove('inside'); $('hud').hidden = true; $('stats').innerHTML = ''; $('mom').innerHTML = ''; $('route').innerHTML = ''; pad(); say(''); },
@@ -102,7 +102,7 @@ const Birth = {
     for (const d of this.drops) { d.t += dt; if (d.t > 0) d.s += d.v * dt; } this.drops = this.drops.filter(d => d.t < d.l); for (const w of this.words) w.t += dt; this.words = this.words.filter(w => w.t < 1.2);
     if ((this.paint -= dt) < 0) { this.paint = .09; this.hudPaint(); }
   },
-  live(dt, W) {
+  live(dt, W) { this.low = Math.min(this.low, this.mst);
     const P = G.P, c = this.c = this.shape(this.ph), con = c > .2, n = Math.floor(this.ph), e = this.epi ? .48 : 1; if (this.lock && !con) { this.lock = 0; this.label(); }
     this.spike *= 1 - dt * .3;
     if (W !== 'room') {
@@ -178,11 +178,12 @@ const Birth = {
     for (const [k, x] of [['m', this.mst], ['w', this.will], ['a', this.A], ['b', this.B]]) { const e = $('g-' + k); e.firstChild.lastChild.textContent = Math.round(clamp(x, 0, 100)); e.lastChild.firstChild.style.width = clamp(x, 0, 100) + '%'; e.classList.toggle('hot', k === 'm' || k === 'w' ? x < 25 : x > 84); }
     const g = $('g-a').querySelector('span'), t = this.ex ? '내진 통증' : this.epi ? '진통(무통)' : '진통'; if (g.textContent !== t) g.textContent = t; [...$('route').children].forEach((l, i) => { l.className = i === st ? 'on' : i < st ? 'ok' : ''; l.querySelector('s').style.width = v[i] * 100 + '%'; }); this.label();
   },
+  hurt() { return clamp((1 - this.low / 100) * .5 + clamp((this.mins - 420) / 900, 0, 1) * .25 + clamp((this.pushMins - 30) / 120, 0, 1) * .15 + Math.min(.2, this.n * .025) + (G.P.birth.comp !== 'none' ? .12 : 0), 0, 1); },   // 분만으로 엄마 몸이 상한 정도: 가장 지쳤을 때의 체력, 걸린 시간, 비명
   async finish() {
-    const P = G.P, B = P.birth, m = P.sex === 'm'; B.hpLoss = Math.max(0, Math.round((this.hp0 - P.hp) * 10) / 10); B.stressGain = Math.max(0, Math.round((P.stress - this.st0) * 10) / 10); P.immuneB = 30; P.momWill = Math.round(this.will); if (B.comp === 'macro') P.maxHp = 125; P.stage = 'infant'; P.clock = 0; save(); this.hudPaint(); sfx('win');
+    const P = G.P, B = P.birth, m = P.sex === 'm'; B.hpLoss = Math.max(0, Math.round((this.hp0 - P.hp) * 10) / 10); B.stressGain = Math.max(0, Math.round((P.stress - this.st0) * 10) / 10); P.immuneB = 30; P.momWill = Math.round(this.will); delete P.milk; delete P.know; delete P.special; delete P.meal; delete P.fed; P.momHurt = this.hurt(); if (B.comp === 'macro') P.maxHp = 125; P.stage = 'infant'; P.clock = 0; save(); this.hudPaint(); sfx('win');
     const row = (n, v) => `<li><span>${n}</span><b>${v}</b></li>`, i = await ask({
       title: m ? '남자아이가 태어났습니다' : '여자아이가 태어났습니다', art: this.portrait(), scale: 2,
-      html: '<ul class="sum">' + row('몸무게', (P.kg0 || 3.3).toFixed(2) + 'kg') + row('키', (P.cm0 || 50).toFixed(1) + 'cm') + row('진통', this.clock(this.mins - this.pushMins)) + row('밀어내기', this.clock(this.pushMins)) + row('비명', this.n + '번') + row('아기 체력', '-' + Math.round(B.hpLoss)) + row('스트레스', '+' + Math.round(B.stressGain)) + row('엄마 정신력', P.momWill) + '</ul>' + `<p>총 ${this.clock(this.mins)} 걸렸습니다. ${against('natural') ? '엄마는 무서워하던 자연분만을 끝까지 해냈습니다.' : '엄마는 바라던 대로 자기 힘으로 낳았습니다.'}</p><p>영아 단계가 끝날 때까지 면역력이 30 높습니다. 잃은 체력과 스트레스는 영아 단계 중반까지 사라집니다.${B.comp === 'macro' ? ' 크게 태어나 유아기까지 최대 체력이 125입니다.' : ''}</p>`,
+      html: '<ul class="sum">' + row('몸무게', (P.kg0 || 3.3).toFixed(2) + 'kg') + row('키', (P.cm0 || 50).toFixed(1) + 'cm') + row('진통', this.clock(this.mins - this.pushMins)) + row('밀어내기', this.clock(this.pushMins)) + row('비명', this.n + '번') + row('아기 체력', '-' + Math.round(B.hpLoss)) + row('스트레스', '+' + Math.round(B.stressGain)) + row('엄마 정신력', P.momWill) + row('엄마 몸', hurtWord(P.momHurt)) + '</ul>' + `<p>총 ${this.clock(this.mins)} 걸렸습니다. ${against('natural') ? '엄마는 무서워하던 자연분만을 끝까지 해냈습니다.' : '엄마는 바라던 대로 자기 힘으로 낳았습니다.'}</p><p>영아 단계가 끝날 때까지 면역력이 30 높습니다. 잃은 체력과 스트레스는 영아 단계 중반까지 사라집니다. ${hurtNote(P.momHurt)}${B.comp === 'macro' ? ' 크게 태어나 유아기까지 최대 체력이 125입니다.' : ''}</p>`,
       choices: [{ t: '영아 단계로', cls: 'go' }, '분만 다시 하기', '로비로 나가기']
     });
     go([Infant, Birth, Lobby][i]);

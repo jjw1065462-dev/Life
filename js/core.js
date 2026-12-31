@@ -66,6 +66,8 @@ function newLife(sex, name) {
 const WISH = { cost: 20, go: 12, natural: ['엄마는 자기 힘으로 낳고 싶어 합니다.', '"꼭 자연분만으로 만나고 싶어요."'], csec: ['엄마는 자연분만을 무서워합니다.', '"자연분만은 너무 무서워요. 수술로 낳고 싶어요."'] };
 const wish = () => G.P.birth.pref ||= pick(['natural', 'csec']), against = type => wish() !== type;
 const wishSub = type => against(type) ? `엄마가 바라지 않아 정신력이 ${WISH.cost} 줄어듦` : '엄마가 바라는 방법';
+// 분만으로 엄마 몸이 상한 정도(0~1). 클수록 수유할 때 젖이 적거나 안 나오기 쉽다
+const hurtWord = h => h < .3 ? '좋음' : h < .45 ? '지침' : '많이 지침', hurtNote = h => h < .3 ? '엄마 몸이 괜찮아 젖도 잘 나올 것 같습니다.' : h < .45 ? '엄마가 지쳐 있어 젖이 적을 수 있습니다.' : '엄마 몸이 많이 상해 젖이 적거나 안 나올 수 있습니다.';
 const SKILL = { create: 1, think: 1, lang: 1, move: 1, power: 1 };
 const LABEL = {
   hp: '체력', stress: '스트레스', immune: '면역력', create: '창의력', think: '사고력', lang: '언어', move: '이동', fat: '비만도', power: '힘', rebel: '반항도'

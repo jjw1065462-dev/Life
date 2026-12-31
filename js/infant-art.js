@@ -3,7 +3,7 @@ const IW = 190, IH = 214, NX = 95, NY = 84;              // 아기 캔버스와 
 const CLOTH = { m: softRamp(['#355f8f', '#4d82b3', '#74aad3', '#a3cdea', '#cfe8f7']), f: softRamp(['#a8506e', '#cc7391', '#e898b1', '#f7bfd0', '#fddfe7']), sock: softRamp(['#9aa6b4', '#c3ccd6', '#e3e8ec', '#ffffff']), wrap: softRamp(['#8fb0c2', '#b4cedb', '#d5e6ee', '#eff7fa', '#ffffff']) };
 const MOMSKIN = softRamp(['#a8604e', '#cc8a72', '#e8a995', '#f6c9ae', '#ffe0c4', '#fff0e0']);
 const FACES = {                                          // 표정: 눈, 눈썹, 입, 볼
-  calm: { e: 'open', b: 0, m: 'small' }, happy: { e: 'smile', b: 1, m: 'laugh', c: 1 }, hungry: { e: 'open', b: -1, m: 'suck' }, bored: { e: 'open', b: -1, m: 'wave' }, sleepy: { e: 'half', b: 0, m: 'yawn' }, wet: { e: 'open', b: -2, m: 'wave' }, scared: { e: 'wide', b: -1, m: 'o' }, cry: { e: 'shut', b: -3, m: 'cry', c: 1, tear: 1 }, sick: { e: 'half', b: -1, m: 'wave', c: 2, ice: 1 },
+  calm: { e: 'open', b: 0, m: 'small' }, happy: { e: 'smile', b: 1, m: 'laugh', c: 1 }, hungry: { e: 'open', b: -1, m: 'suck' }, bored: { e: 'open', b: -1, m: 'wave' }, yuck: { e: 'shut', b: -2, m: 'wave' }, sleepy: { e: 'half', b: 0, m: 'yawn' }, wet: { e: 'open', b: -2, m: 'wave' }, scared: { e: 'wide', b: -1, m: 'o' }, cry: { e: 'shut', b: -3, m: 'cry', c: 1, tear: 1 }, sick: { e: 'half', b: -1, m: 'wave', c: 2, ice: 1 },
   sleep: { e: 'closed', b: 0, m: 'small' }, feed: { e: 'half', b: 0, m: 'none' }, babble: { e: 'open', b: 1, m: 'talk' }
 };
 const ARM = {                                            // 어깨에서 팔꿈치, 손목까지 [x, y] (오른쪽 기준, 왼쪽은 뒤집는다)
