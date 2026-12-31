@@ -279,6 +279,14 @@ body.playroom #hud #mom{display:grid;grid-template-columns:auto 1fr auto;gap:10p
 .land #hud[data-s] #stats.n10{grid-template-columns:repeat(3,1fr);gap:3px 8px}
 .land #stats.n10 #st-hp{grid-column:1/-1}
 .land #stats.n10 #st-stress{grid-column:auto}
+#box .grow{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:baseline;margin:0 0 12px}
+.grow>b{font:14px/1.3 G14,sans-serif;color:#2f7d4f}
+.grow>b.dn{color:#c23b4a}
+.grow>div{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grow i{font:12px/1.4 G11,sans-serif}
+.grow u{display:block;height:10px;background:#e2cda6;text-decoration:none}
+.grow s{display:block;height:100%;background:#4f9f6a}
+#box .grow p{grid-column:1/-1;margin:0;font:12px/1.4 G11,sans-serif;color:#7b6250}
 #box .looks{display:grid;grid-template-columns:auto auto 1fr;gap:0 8px;align-items:center;margin:0 0 12px}
 .looks>b{font:20px/1.2 G11B,sans-serif}
 .looks>div{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:4px}
