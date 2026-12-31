@@ -133,7 +133,7 @@ const Womb = {
   frame() { const w = this.day / 7; let n = 0; for (let i = 1; i < MOM.length; i++) if (w >= (MOM[i - 1].w + MOM[i].w) / 2) n = i; return n; },
   spot() {                                               // 아기 크기와 자리
     const w = clamp(this.day / 7, 8, 40); let i = 0; while (i < MOM.length - 2 && w > MOM[i + 1].w) i++; const a = MOM[i], b = MOM[i + 1], u = (w - a.w) / (b.w - a.w), r = lerp(a.r, b.r, u), D = this.day, k = keyed([[35, .75], [56, 1.35], [84, 1.75], [140, 2.05], [210, 2.2], [280, 2.24]])(D), sway = keyed([[35, .15], [84, .32], [168, .16], [230, .05], [280, .02]])(D) * r;
-    return { S: r * k * (G.P.birth.comp === 'macro' ? lerp(1, 1.07, clamp((D - 150) / 80, 0, 1)) : 1), x: lerp(a.c[0], b.c[0], u) + Math.sin(this.t * .5 + this.bob) * sway, y: lerp(a.c[1], b.c[1], u) + Math.sin(this.t * .8) * sway * .8 };
+    return { S: r * k * (G.P.birth.comp === 'macro' ? lerp(1, 1.17, clamp((D - 140) / 90, 0, 1)) : 1), x: lerp(a.c[0], b.c[0], u) + Math.sin(this.t * .5 + this.bob) * sway, y: lerp(a.c[1], b.c[1], u) + Math.sin(this.t * .8) * sway * .8 };
   },
   layout() {
     const narrow = V.w < 330, hb = narrow ? hudEnd() : 8, base = V.h - 398, want = this.care ? hb : Math.min(hb, V.h - (G.land ? 345 : 302));

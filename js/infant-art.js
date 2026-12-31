@@ -1,68 +1,15 @@
-// 영아 단계 그림: 엄마가 내려다본 아기, 침대, 엄마 손. 정면 그림을 받기 전까지 쓰는 임시 도안이다
-const IW = 190, IH = 214, NX = 95, NY = 84;              // 아기 캔버스와 목의 자리
-const CLOTH = { m: softRamp(['#355f8f', '#4d82b3', '#74aad3', '#a3cdea', '#cfe8f7']), f: softRamp(['#a8506e', '#cc7391', '#e898b1', '#f7bfd0', '#fddfe7']), sock: softRamp(['#9aa6b4', '#c3ccd6', '#e3e8ec', '#ffffff']), wrap: softRamp(['#8fb0c2', '#b4cedb', '#d5e6ee', '#eff7fa', '#ffffff']) };
+// 영아 단계 그림: 받은 그림을 구운 시트(img/infant-*.png, js/infant-map.js)에서 몸과 표정을 골라 붙인다. 침대와 엄마 손은 여기서 그린다
+const IW = 250, IH = 216, NX = 125, NY = 88;             // 아기 캔버스와 턱의 자리
+const ISIZE = [50, 54, 58, 61, 66, 71];                  // 귀까지 잰 머리 너비. 앞 셋은 보통 아기, 뒤 셋은 우량아
 const MOMSKIN = softRamp(['#a8604e', '#cc8a72', '#e8a995', '#f6c9ae', '#ffe0c4', '#fff0e0']);
-const FACES = {                                          // 표정: 눈, 눈썹, 입, 볼
-  calm: { e: 'open', b: 0, m: 'small' }, happy: { e: 'smile', b: 1, m: 'laugh', c: 1 }, hungry: { e: 'open', b: -1, m: 'suck' }, bored: { e: 'open', b: -1, m: 'wave' }, yuck: { e: 'shut', b: -2, m: 'wave' }, sleepy: { e: 'half', b: 0, m: 'yawn' }, wet: { e: 'open', b: -2, m: 'wave' }, scared: { e: 'wide', b: -1, m: 'o' }, cry: { e: 'shut', b: -3, m: 'cry', c: 1, tear: 1 }, sick: { e: 'half', b: -1, m: 'wave', c: 2, ice: 1 },
-  sleep: { e: 'closed', b: 0, m: 'small' }, feed: { e: 'half', b: 0, m: 'none' }, babble: { e: 'open', b: 1, m: 'talk' }
-};
-const ARM = {                                            // 어깨에서 팔꿈치, 손목까지 [x, y] (오른쪽 기준, 왼쪽은 뒤집는다)
-  rest: [[15, 11], [21, -9]], up: [[18, 0], [27, -21]], fist: [[16, 9], [20, -8]], hold: [[14, 17], [-6, 12]], down: [[14, 17], [17, 36]], mouth: [[16, 15], [2, 2]]
-};
+const FACES = { calm: 'calm', happy: 'happy', hungry: 'hungry', sleepy: 'sleepy', wet: 'upset', bored: 'upset', yuck: 'upset', scared: 'scared', cry: 'cry', sick: 'sick', sleep: 'closed', feed: 'closed', babble: 'talk' };   // 기분마다 쓰는 표정
+const OWNFACE = { wrap: 1, tummy: 1, crawl: 1, stand: 1, walk: 1, mouth: 1 };                  // 얼굴이 그림에 이미 있는 자세
+const isize = (g, big) => (g < .22 ? 0 : g < .6 ? 1 : 2) + (big ? 3 : 0);
+// o: { sex, i: 크기 번호, pose, face, t, blink }
 function drawInfant(c, o) {
-  const q = c.getContext('2d'), g = o.g, s = lerp(.8, 1, g), r = lerp(27.5, 31.5, g), T = o.t, sit = o.sit, C = CLOTH[o.sex], sk = o.face === 'sick' ? BABY.blush : BABY.skin, hair = BABY[o.sex], P = [], F = FACES[o.face], w = (f, a) => calmMotion ? 0 : Math.sin(T * f) * a;
-  const br = w(2.1, .7), hx = NX + (o.look || 0) * 2.4 + (o.face === 'cry' ? w(17, 1) : 0), hy = NY - r * .76 + (sit ? w(1.3, 1) : 0) + (o.nod || 0), by = NY + 48 * s;
-  if (o.wrap) {                                          // 속싸개: 갓 태어난 동안은 팔다리가 싸여 있다
-    P.push({ a: [NX, NY + 9], b: [NX + w(1.4, 1.5), NY + 74 * s], ra: 25 * s + br, rb: 20 * s, z: 3, m: CLOTH.wrap, g: 1 }, { a: [NX - 4, NY + 34 * s], b: [NX + w(1.4, 1), NY + 62 * s], ra: 28 * s, rb: 23 * s, z: 3, m: CLOTH.wrap, g: 1 }, { a: [NX - 19 * s, NY + 3], b: [NX + 19 * s, NY + 3], ra: 11 * s, rb: 11 * s, z: 13, m: CLOTH.wrap, g: 2, gap: 5 });
-  } else {
-    P.push({ a: [NX, NY + 9], b: [NX, by - 6], ra: 19 * s, rb: 25 * s + br, z: 4, m: C, g: 1 }, { a: [NX - 13 * s, NY + 9], b: [NX + 13 * s, NY + 9], ra: 11 * s, rb: 11 * s, z: 5, m: C, g: 1 });
-    for (const d of [-1, 1]) {
-      let A = ARM[o.arm || 'rest'], shake = [0, 0]; if (o.arm === 'up') shake = [w(9, 2.5), w(9 + d, 3)]; else if (o.face === 'cry') { A = ARM.fist; shake = [w(15 + d, 2.2), w(13, 2.6)]; } else if (o.arm === 'toy') { A = d > 0 ? ARM.up : ARM.rest; if (d > 0) shake = [w(13, 4), w(13, 2)]; } else if (o.arm === 'mouth') A = d > 0 ? ARM.mouth : ARM.up; else if (!o.arm && sit) A = ARM.down;
-      if (!o.arm && o.face !== 'cry') shake = [w(1.1 + d * .2, 1.2), w(1.7 + d * .3, 1.6)];
-      const S = [NX + d * 18 * s, NY + 12 * s], E = [S[0] + d * A[0][0] * s + shake[0] * .4, S[1] + A[0][1] * s + shake[1] * .4], H = [S[0] + d * A[1][0] * s + shake[0], S[1] + A[1][1] * s + shake[1]], up = o.arm === 'hold' || (o.arm === 'mouth' && d > 0) ? 26 : 9, G = d > 0 ? 10 : 20; if (d > 0) o.hand = H;
-      P.push({ a: S, b: E, ra: 10 * s, rb: 9 * s, z: up - 2, m: C, g: G, gap: 3 }, { a: E, b: H, ra: 9 * s, rb: 7 * s, z: up, m: C, g: G, gap: 3 });
-      const v = [H[0] - E[0], H[1] - E[1]], l = Math.hypot(...v) || 1, h = [H[0] + v[0] / l * 5 * s, H[1] + v[1] / l * 5 * s]; P.push({ a: H, b: h, ra: 6 * s, rb: 6.4 * s, z: up + 1, m: BABY.skin, g: G + 1, gap: 1 }); if (o.face !== 'cry') for (let i = -1; i <= 1; i++) P.push({ a: h, b: [h[0] + v[0] / l * 5 * s + v[1] / l * i * 4, h[1] + v[1] / l * 5 * s - v[0] / l * i * 4], ra: 2.6 * s, rb: 1.9 * s, z: up + 3, m: BABY.skin, g: G + 3 + i, gap: .5 });
-      // 다리
-      const kick = o.kick ? w(8 + d, 5) : sit ? 0 : w(1.9 + d * .5, 1.8), L = sit ? [[22, 6], [25, 24]] : [[17, 14], [8, 33]], h0 = [NX + d * 12 * s, by - 1], k0 = [h0[0] + d * L[0][0] * s, h0[1] + L[0][1] * s - Math.max(0, kick)], a0 = [h0[0] + d * L[1][0] * s, h0[1] + L[1][1] * s - kick];
-      P.push({ a: h0, b: k0, ra: 14 * s, rb: 11.5 * s, z: 7, m: C, g: G + 6, gap: 4 }, { a: k0, b: a0, ra: 11 * s, rb: 8 * s, z: 9, m: C, g: G + 6, gap: 4 }, sit ? { a: a0, b: [a0[0] + d * 3, a0[1] + 3], ra: 9 * s, rb: 9.5 * s, z: 12, m: CLOTH.sock, g: G + 7 } : { a: a0, b: [a0[0] - d * 1, a0[1] + 8 * s], ra: 7.5 * s, rb: 7 * s, z: 10, m: CLOTH.sock, g: G + 7, gap: 1 });
-    }
-  }
-  // 머리: 이마 위쪽은 머리카락 색으로 칠한다
-  const line = x => hy - r * .54 + (x - hx + 4) ** 2 * .0105 - Math.abs(((x - hx + 41) / 8.5 % 1) - .5) * 6, mh = (v, b, x, y) => { const dx = Math.abs(x - hx), ex = (x - hx) / (r + 1), ey = (y - hy - 1) / (r * 1.06), ez = Math.sqrt(Math.max(0, 1 - ex * ex - ey * ey)); v = .3 + (ex * LX + ey * LY + ez * LZ) * .62; return y < line(x) || (dx > r * .87 && y < hy + 3) ? hair(v * .9 + (Math.sin(x * .55 + y * .3 + Math.sin(y * .4)) * .06), b) : sk(Math.max(v, .47) + .1, b); };
-  for (const d of [-1, 1]) P.push({ a: [hx + d * (r + 1.5), hy + 5], b: [hx + d * (r + 1), hy + 10], ra: 5, rb: 4, z: 8, m: sk, g: 40, d: -.04 });
-  P.push({ a: [hx - 3, hy - 2], b: [hx + 3, hy - 2], ra: r, rb: r, z: 14, m: mh, g: 0, gap: 6 }, { a: [hx - 8, hy + 8], b: [hx + 8, hy + 8], ra: r * .76, rb: r * .76, z: 22, m: mh, g: 0, gap: 6 }, { a: [hx + 2, hy - r + 1], b: [hx + 7, hy - r - 5], ra: 4, rb: 1.6, z: 30, m: hair, g: 0 }, { a: [hx - 2, hy - r + 1], b: [hx - 4, hy - r - 4], ra: 4, rb: 1.4, z: 30, m: hair, g: 0 });
-  blobs(q, IW, IH, P);
-  infantFace(q, hx + (o.look || 0) * 1.5, hy + 5, o, F, T);
-  if (o.wrap) { for (let i = 0; i < 44 * s; i++) { const x = NX - 23 * s + i * .95, y = NY + 13 + i * .95 + Math.sin(i * .12) * 2; R(x, y, 2, 1, '#7f9fb3', q); } for (let i = 0; i < 26 * s; i++) R(NX + 24 * s - i * 1.1, NY + 20 + i * 1.2, 1, 1, '#9dbccb', q); }
-  else { R(NX, NY + 17, 1, 30 * s, 'rgba(40,40,80,.22)', q); for (let i = 0; i < 3; i++) R(NX - 1, NY + 20 + i * 10 * s, 3, 3, '#fff4dc', q); for (let i = -9; i <= 9; i++) R(NX + i, NY + 7 + Math.round(Math.sqrt(100 - i * i) * .42), 1, 2, '#fff4dc', q); }
-  o.at = [hx, hy]; return o;
-}
-function infantFace(k, x, y, o, F, T) {
-  const D = '#4a231f', br = o.sex === 'm' ? '#4b4058' : '#8f533d', r = (a, b, w, h, c) => R(x + a, y + b, w, h, c, k), blink = o.blink && (F.e === 'open' || F.e === 'wide'), tw = Math.sin(T * 9) > 0;
-  for (const d of [-1, 1]) {
-    const f = (a, b, w, h, c) => r(d > 0 ? a : -a - w + 1, b, w, h, c), X = 8;                                                                  // f: 바깥쪽으로 가는 좌표
-    if (F.c) { const c = F.c > 1 ? '#ee6a5c' : '#f2917e'; f(X + 1, 9, 10, 4, c); f(X + 3, 8, 6, 6, c); } else { f(X + 3, 9, 7, 3, '#f7b19b'); }
-    if (blink || F.e === 'closed') { f(X, 5, 9, 1, D); f(X + 1, 6, 7, 1, D); f(X + 8, 4, 1, 1, D); }
-    else if (F.e === 'smile') { f(X, 4, 2, 2, D); f(X + 1, 2, 7, 2, D); f(X + 7, 4, 2, 2, D); f(X + 2, 4, 5, 1, '#f3b196'); }
-    else if (F.e === 'shut') { f(X, 2, 3, 2, D); f(X + 2, 4, 4, 2, D); f(X + 5, 3, 4, 1, D); f(X + 1, 7, 6, 1, '#d98a70'); }
-    else {
-      const l = Math.round((o.look || 0) * d), half = F.e === 'half'; if (F.e === 'wide') { f(X, 0, 9, 9, '#fffaf2'); f(X + 1, -1, 7, 11, '#fffaf2'); f(X + 1, -2, 7, 1, D); f(X + 2 + l, 2, 5, 5, '#2f1a1c'); r((d > 0 ? X + 3 : -X - 5) + (d > 0 ? l : -l), 2, 2, 2, '#ffffff'); }
-      else { f(X + 1 + l, 0, 6, 9, '#2f1a1c'); f(X + l, 1, 8, 7, '#2f1a1c'); f(X + 1 + l, 5, 6, 3, '#6b3f34'); f(X + 2 + l, 7, 4, 1, '#a5664d'); r((d > 0 ? X + 1 : -X - 6) + (d > 0 ? l : -l), 1, 3, 3, '#ffffff'); r((d > 0 ? X + 5 : -X - 2) + (d > 0 ? l : -l), 6, 1, 1, '#ffe9da'); f(X + 8 + l, 1, 1, 1, D); if (half) { f(X - 1 + l, -1, 11, 5, '#fbd0b3'); f(X + l, 4, 9, 1, D); } }
-    }
-    const b = F.b, by = b === 1 ? -9 : -7; for (let i = 0; i < 6; i++) f(X + 1 + i, by + (b === 1 ? Math.abs(i - 3) >> 1 : b < 0 ? Math.round((i - 1) * (b === -3 ? -.1 : .55)) + (b === -3 && i < 3 ? 3 - i : 0) : i > 4 ? 1 : 0), 1, b < -1 ? 2 : 1, br);
-    if (F.tear) { const u = (T * 1.4 + (d > 0 ? .5 : 0)) % 1; f(X + 6, 8, 2, 7, '#a9dcf5'); f(X + 6, 8 + Math.round(u * 13), 3, 3, '#dff4ff'); }
-  }
-  r(-1, 9, 3, 1, '#e39a7f'); r(-2, 10, 1, 1, '#c9755c'); r(2, 10, 1, 1, '#c9755c');
-  const m = F.m, M = '#8c322e', G = '#ee8a84';
-  if (m === 'small') { r(-2, 16, 5, 1, M); r(-4, 15, 2, 1, M); r(3, 15, 2, 1, M); r(-1, 18, 3, 1, '#e79a86'); }
-  else if (m === 'laugh') { r(-6, 13, 13, 2, M); r(-5, 15, 11, 3, M); r(-3, 18, 7, 2, M); r(-3, 16, 7, 3, G); r(-1, 13, 3, 1, '#fff4ea'); }
-  else if (m === 'talk') { if (tw) { r(-3, 13, 7, 5, M); r(-2, 15, 5, 2, G); } else { r(-4, 14, 9, 2, M); r(-2, 15, 5, 1, G); } }
-  else if (m === 'suck') { const u = Math.sin(T * 6) > 0 ? 1 : 0; r(-3, 14, 7, 3 + u, M); r(-2, 15, 5, 2, G); r(4, 17, 2, 3 + u * 2, '#dff4ff'); }
-  else if (m === 'yawn') { const u = Math.sin(T * 1.1) > .2; if (u) { r(-3, 12, 7, 8, M); r(-4, 13, 9, 6, M); r(-2, 16, 5, 3, G); } else { r(-3, 15, 7, 1, M); } }
-  else if (m === 'wave') { r(-5, 16, 2, 1, M); r(-3, 15, 2, 1, M); r(-1, 16, 3, 1, M); r(2, 15, 2, 1, M); r(4, 16, 2, 1, M); r(-2, 18, 5, 1, '#e79a86'); }
-  else if (m === 'o') { r(-2, 13, 5, 6, M); r(-3, 14, 7, 4, M); r(-1, 15, 3, 3, '#5a1a1c'); }
-  else if (m === 'cry') { const u = tw ? 1 : 0; r(-6, 12, 13, 7 + u, M); r(-4, 11, 9, 9 + u, M); r(-3, 15, 7, 4 + u, G); r(-4, 12, 9, 1, '#fff4ea'); }
-  if (F.ice) { r(-13, -18, 27, 7, '#8fc7e6'); r(-13, -18, 27, 2, '#d8f0fb'); r(-13, -12, 27, 1, '#5f9ac0'); r(12, -4, 2, 5, '#a9dcf5'); }
+  const q = c.getContext('2d'), M = IMAP[o.sex], im = IMG['infant-' + o.sex], T = o.t, w = (f, a) => calmMotion ? 0 : Math.round(Math.sin(T * f) * a), two = f => calmMotion ? 0 : Math.sin(T * f) > 0 ? 1 : 0, p = o.pose, put = (n, x, y) => { const b = M[n + '.' + o.i]; q.drawImage(im, b[0], b[1], b[2], b[3], x - b[4], y - b[5], b[2], b[3]); };
+  q.clearRect(0, 0, IW, IH); const k = ISIZE[o.i], dx = p === 'cry' || o.face === 'cry' ? w(19, 1) : p === 'crawl' ? w(3.4, 2) : p === 'walk' ? w(4, 1.4) : 0, dy = p === 'up' ? w(9, 1) : p === 'mouth' ? w(7, 1) : p === 'walk' || p === 'stand' ? -Math.abs(w(4, 1.4)) : p === 'tummy' || p === 'crawl' ? w(2.6, 1) : 0, x = NX + dx + (p === 'wrap' ? Math.round(k * .42) : 0), y = NY + dy, n = p === 'base' ? 'base' + two(3.1) : p === 'up' ? 'up' + two(9) : p === 'toy' ? 'toy' + two(13) : p === 'cry' ? 'cry' + two(11) : p;
+  put(n, x, y); if (!OWNFACE[p]) put('h_' + (o.blink && (o.face === 'calm' || o.face === 'babble') ? 'blink' : o.face === 'babble' && two(8) ? 'calm' : FACES[o.face]), x, y); o.k = k; o.at = [x, y - Math.round(k * (p === 'wrap' ? .5 : .52))]; return o;
 }
 
 // ---- 침대와 방: 위에서 내려다본 모습

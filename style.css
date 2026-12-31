@@ -108,6 +108,8 @@ body.inside #modal{background:rgba(24,6,6,.62)}
 #hud[data-s=birth] #mom u{display:block;height:8px;margin-top:3px}
 #hud[data-s=birth] #mom s{background:var(--c)}
 .st.hot{color:#ffb4a0}
+.st.neg{color:#ff8f86}
+#hud[data-s=birth] #mom .neg s{background:#c22f45}
 #st-w{display:flex;align-items:center;gap:8px}
 #hud #st-w>div{display:contents}
 #hud[data-s=birth] #mom #st-w u{flex:1;order:1;margin:0}
@@ -182,6 +184,7 @@ body.nursery #st-w{flex:1.25 0 52%;gap:8px}
 #meal{flex:1 0 34%;display:flex;align-items:center;gap:6px}
 #hud #meal u{flex:1;height:5px;background:#ff9bb5;margin:0}
 #hud #meal s{display:block;height:100%;background:#7ec4ee}
+#hud #love{display:inline-block;width:14px;height:12px;margin-left:5px;vertical-align:-1px;image-rendering:pixelated}
 #meal .on{color:var(--gold)}
 #meal .no{opacity:.45;text-decoration:line-through}
 body.nursery #hud #st-w u{flex:1;order:1;margin:0}

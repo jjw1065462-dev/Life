@@ -11,6 +11,45 @@ const STEPS = ['집', '진통실', '분만실', '탄생'];
 const AID = [{ k: 'walk', n: '걷기', s: '빨리 열림' }, { k: 'rub', n: '허리 마사지', s: '고통 줄어듦' }, { k: 'epi', n: '무통주사', s: '한 번만' }];
 const CRY = ['으윽!', '아아악!', '흐읍!', '아악!'];
 const glove = softRamp(['#3c6f8f', '#5c9ab8', '#8cc3d8', '#bfe3ee', '#e6f7fb']), scrub = softRamp(['#1f4b4a', '#2f6b67', '#468c84', '#6fb0a4']);
+// 분만실에서 엄마가 하는 말. yes 바라던 자연분만, no 강요받은 자연분만, hate 한 번이라도 저항한 뒤
+const TALK = {
+  yes: { back: ['조금 들어갔네. 괜찮아, 또 밀면 돼.', '아가, 도로 가지 말고 엄마한테 와.', '후우… 다음 진통에 더 힘낼게.', '그래도 조금씩 나오고 있는 거지?'], near: ['여기만 넘기면 돼. 한 번 더!', '뜨거워… 그래도 다 왔어!', '아가, 같이 힘내자. 하나, 둘!', '걸린 것 같아. 더 세게 해 볼게!'],
+    long: ['생각보다 오래 걸리네… 그래도 할래.', '포기 안 해. 조금만 더 해 볼게.', '아기는 괜찮아요? 그럼 더 할 수 있어요.'], out: '나왔어…? 우리 아가 머리야?' },
+  no: { back: ['또 들어갔다고요…? 그럼 처음부터잖아요.', '이래서 수술해 달라고 했잖아요.', '쉬기만 하면 들어가는데 어떻게 해요.', '무서워요… 그만하고 싶어요.'], near: ['찢어질 것 같아요. 못 해요!', '안 나와요! 안 나온다고요!', '여기서 더는 못 밀겠어요…', '너무 아파요. 누가 좀 꺼내 줘요!'],
+    long: ['몇 시간째예요. 지금이라도 수술해 줘요.', '하기 싫다고 했잖아요. 왜 안 들어 줘요?', '아무도 제 말을 안 듣네요…', '이러다 저 죽겠어요.'], out: '……이제 끝난 거예요?' },
+  hate: { back: ['……들어가든 말든 모르겠어.', '마음대로 하세요. 전 몰라요.', '왜 나만 이렇게 아파야 해…'], near: ['싫어, 싫다고! 건드리지 마!', '다 미워… 빨리 끝내 줘.', '내가 왜 이걸 하고 있지…'],
+    long: ['이제 대답하기도 싫어요.', '그렇게 하고 싶으면 대신 낳아 보든가!', '다시는 안 해. 절대로.'], out: '……끝났네요.' }
+};
+// 분만실에서 정신력이 바닥났을 때 주고받는 말. 이미 수술실로 갈 수 없다. after 는 그 뒤로 이어지는 혼잣말
+const BROKEN = {
+  no: { ask: [['이제 진짜 못 해요. 수술실로 보내 주세요!', '지금은 옮길 수 없어요. 아기가 이미 내려왔어요.', '……그럼 저는 어떡하라고요.'], ['그만할래요. 제발 수술해 주세요…', '여기까지 왔으면 낳는 수밖에 없어요.', '처음부터 싫다고 했잖아요. 왜 이제 와서…'], ['저 좀 여기서 내보내 주세요!', '산모분, 지금 나가시면 둘 다 위험해요.', '……아무도 내 편이 아니네요.']], after: ['못 간다면서요. 그럼 나 좀 어떻게 해 줘요…', '여기서 끝까지 하라는 거잖아요…', '이제 아무 느낌도 없어요.'] },
+  macro: { ask: [['너무 커서 안 나온다고요! 지금이라도 수술해요!', '머리가 골반에 들어와서 이제는 못 옮겨요.', '……이렇게 될 줄 알았잖아요. 다들 알고 있었잖아요.'], ['더는 못 밀어요. 배를 열어서 꺼내 줘요!', '늦었어요. 크지만 나올 수 있어요. 밀어야 해요.', '큰 아기라고 할 때 왜 안 들어 줬어요…']], after: ['이 큰 아기를 무슨 힘으로 더 밀어요…', '못 간다면서요. 그럼 대신 꺼내 줘요…'] },
+  breech: { ask: [['거꾸로잖아요! 지금이라도 수술해 주세요!', '아기가 내려와서 이제는 옮길 수 없어요.', '……우리 아기 잘못되면 평생 원망할 거예요.'], ['무서워서 더는 못 해요. 수술실로 가요, 네?', '지금 멈추면 아기가 더 위험해요.', '그러니까 처음부터 수술하자고 했잖아요…']], after: ['아기 숨은 쉬고 있어요? 대답 좀 해 줘요…', '못 간다면서요. 그럼 아기만이라도 살려 줘요…'] },
+  yes: { ask: [['힘이 하나도 없어요… 어떡하죠.', '이제 옮길 수는 없어요. 저희가 옆에서 도울게요.', '네… 내가 하겠다고 한 거니까, 해 볼게요.']], after: ['힘은 없지만… 그래도 만나야지.', '아가, 엄마 좀 도와줘.'] }
+};
+// 우량아나 역아인데 강요받은 엄마의 말. again 은 저항한 뒤
+const WORSE = {
+  macro: {
+    ask: ['"아기가 이렇게 큰데, 꼭 자연분만을 해야 해요?"', '"의사 선생님도 크다고 했잖아요. 수술해 주세요."', '"이렇게 큰 아기를 어떻게 낳아요. 제발 수술해 줘요!"'],
+    back: ['이렇게 큰데 나올 리가 없잖아요.', '너무 커서 도로 들어가는 거잖아요!', '4킬로가 넘는다면서요. 그런데 왜요…'], near: ['너무 커요! 안 들어맞는다고요!', '머리가 이렇게 큰데 어떻게 나와요!', '몸이 갈라질 것 같아요. 살려 주세요!'], long: ['아기가 커서 안 나오는 거예요. 수술하라니까요!', '큰 아기라고 미리 말했으면 말렸어야죠.'],
+    say: ['이렇게 큰 아기를 어떻게 낳아요! 수술해요!', '안 나와요! 너무 크다고 몇 번을 말해요!', '이러다 저도 아기도 큰일 나요! 수술해 줘요!'], out: '……이렇게 큰데, 정말 나온 거예요?',
+    again: { back: ['큰 거 알면서 시킨 거잖아요. 용서 안 해요.', '……어차피 안 나와요. 너무 커요.'], near: ['그만! 이제 몸에 감각이 없어요…', '당신들이 시켰으니 당신들이 꺼내요!'], long: ['……처음부터 수술했으면 벌써 끝났어요.'], out: '……이 큰 아기를, 결국 혼자 낳게 했네요.' }
+  },
+  breech: {
+    ask: ['"아기가 거꾸로 있다면서요. 그런데 왜 수술을 안 해요?"', '"역아는 위험하대요. 무서우니까 수술해 주세요."', '"거꾸로 나오다 잘못되면 어떡해요. 제발 수술해 줘요!"'],
+    back: ['발이 또 들어갔다고요…? 거꾸로라서 그런 거죠?', '거꾸로 있는데 어떻게 낳으라는 거예요.', '역아면 수술하는 거 아니었어요?'], near: ['머리가 걸렸어요? 우리 아기 어떡해요!', '몸은 나왔는데 왜 머리가 안 나와요!', '빨리 꺼내 줘요! 아기가 위험하잖아요!'], long: ['거꾸로라서 안 나오는 거예요. 수술하라니까요!', '아기가 잘못되면 책임질 거예요?'],
+    say: ['거꾸로 있는데 어떻게 밀어요! 수술해요!', '아기 잘못되면 어떡해요! 안 밀 거예요!', '역아라고 했잖아요! 왜 제 말을 안 들어요!'], out: '……숨은 쉬어요? 우리 아기 괜찮아요?',
+    again: { back: ['위험한 거 알면서 시킨 거잖아요. 용서 안 해요.', '……거꾸로인데, 될 리가 없죠.'], near: ['그만! 더는 무서워서 못 해요…', '당신들이 시켰으니 당신들이 꺼내요!'], long: ['……처음부터 수술했으면 벌써 안고 있었어요.'], out: '……운이 좋았던 거예요. 다들 잊지 마세요.' }
+  }
+};
+// 강요받은 엄마가 분만실에서 버티는 모습. back: 아기가 도로 들어가는 정도, need: 진정시키는 데 드는 횟수
+const FIGHTS = {
+  twist: { n: '엄마가 몸을 비틉니다', t: 5.2, back: 1, need: 8, will: -13, say: ['수술해 줘요! 더는 못 해요!', '안 밀어요! 수술시켜 달라고요!'], w: ['싫어!', '못 해!', '수술해 줘!'] },
+  shut: { n: '엄마가 다리를 오므립니다', t: 4.4, back: .7, need: 6, will: -9, say: ['만지지 마세요! 안 할 거예요!', '저리 가요! 다 싫어요!'], w: ['하지 마!', '놔요!', '싫다고!'] },
+  rise: { n: '엄마가 일어나려 합니다', t: 5.6, back: .85, need: 9, will: -12, mst: -8, say: ['저 집에 갈래요. 비켜 주세요!', '일어날 거예요. 이거 놔요!'], w: ['비켜요!', '갈 거야!', '놔요!'] },
+  mute: { n: '엄마가 대답하지 않습니다', t: 4.8, back: .5, need: 7, will: -8, quiet: 1, say: ['…….'], w: ['……', '…'] }
+};
+const LONG = 90;                                         // 밀어내기가 이만큼(분) 지나도 머리가 안 나오면 오래 걸린 것으로 본다
 let lieReady;
 function loadLie() {
   return lieReady ||= Promise.all(LIE.map(l => new Promise(r => { const i = new Image(); i.onerror = r; i.onload = () => { l.im = i; try { const c = document.createElement('canvas'); c.width = LIE_W; c.height = LIE_H; const q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(i, 0, 0); l.px = new Uint32Array(q.getImageData(0, 0, LIE_W, LIE_H).data.buffer); } catch (e) { } r(); }; i.src = l.u; })));
@@ -23,9 +62,9 @@ const Birth = {
     const P = G.P, B = P.birth; P.stage = 'birth'; P.clock = DUE; if (B.start) [P.hp, P.stress] = B.start; else B.start = [P.hp, P.stress]; P.immuneB = 0; P.maxHp = 100; B.type = 'natural'; delete B.cs; delete B.sure; play(''); document.body.classList.add('inside'); const h = $('hud'); h.hidden = false; h.dataset.s = 'birth'; $('hint').hidden = true;
     buildStats(['hp', 'stress', 'immune']); $('st-hp').querySelector('span').textContent = '아기 체력'; $('route').innerHTML = STEPS.map(n => `<li><i><s></s></i>${n}</li>`).join('');
     $('mom').innerHTML = [['m', '엄마 체력', '#ff9d5c'], ['w', '엄마 정신력', '#8fd0ff'], ['a', '진통', '#ff5a4a'], ['b', '참는 통증', '#e58ad8']].map(([k, n, c]) => `<div class="st" id="g-${k}" style="--c:${c}"><div><span>${n}</span><span></span></div><u><s></s></u></div>`).join('');
-    Object.assign(this, { where: 'home', mode: 'open', t: 0, ph: .12, per: 5, c: 0, hold: 0, after: null, veil: null, jd: {}, nc: 0, mins: 0, pushMins: 0, dil: 0, d0: rand(2.4, 3.6), known: 0, exam: 0, broke: false, early: Math.random() < .12, ready: 0, A: 0, B: 0, spike: 0, pu: 0, bu: 0, mst: 100, will: rand(80, 98) - (against('natural') ? WISH.cost : 0), spent: 0, zero: 0, ex: null, pan: 0, wetT: 0, askN: 0, mutter: 6, last: 0, sore: 0, epi: 0, cared: -1, told: {}, lock: 0, p: 0, pk: 0, turned: 0, inset: 0, insetOn: 0, n: 0, end: 0, drops: [], words: [], face: 0, hp0: P.hp, st0: P.stress, hard: B.comp === 'none' ? 1 : 1.3, dirty: 1, paint: 0, fr: -1, cut: 0, cry: 0, rooms: {}, asked: 0, wet: 0 });
-    this.S1 = this.S = 77 * (B.comp === 'macro' ? 1.13 : 1); this.breech = B.comp === 'breech'; this.sEnd = S_OUT + this.S * (this.breech ? 1.16 : 1.13); this.s0 = nearS(this.breech ? 258 : 260, this.breech ? 74 : 76) + (this.breech ? 6 : 4); this.pc = (S_OUT + this.S * (this.breech ? .8 : .08) - this.s0) / (this.sEnd - this.s0);
-    this.baby = document.createElement('canvas'); this.baby.width = 240; this.baby.height = 216; this.out = document.createElement('canvas'); this.out.width = LIE_W + 8; this.out.height = LIE_H; this.wide = new Float32Array(CANAL.length); this.fa = this.faceC = this.gx = null; this.tw = 0; this.tp = undefined; this.jt = null; this.pk0 = ''; this.low = 100;   // 창의 아기 그림은 판마다 새로 만든다(앞 판의 역아, 성별이 남지 않게)
+    Object.assign(this, { where: 'home', mode: 'open', t: 0, ph: .12, per: 5, c: 0, hold: 0, after: null, veil: null, jd: {}, nc: 0, mins: 0, pushMins: 0, dil: 0, d0: rand(2.4, 3.6), known: 0, exam: 0, broke: false, early: Math.random() < .12, ready: 0, A: 0, B: 0, spike: 0, bu: 0, mst: 100, will: rand(80, 98) - (against('natural') ? WISH.cost : 0), spent: 0, zero: 0, ex: null, pan: 0, wetT: 0, askN: 0, mutter: 6, last: 0, sore: 0, epi: 0, cared: -1, told: {}, lock: 0, p: 0, pk: 0, turned: 0, inset: 0, insetOn: 0, n: 0, end: 0, drops: [], words: [], face: 0, hp0: P.hp, st0: P.stress, hard: B.comp === 'none' ? 1 : 1.3, dirty: 1, paint: 0, fr: -1, cut: 0, cry: 0, rooms: {}, asked: 0, wet: 0 });
+    this.S1 = this.S = 77 * (B.comp === 'macro' ? 1.3 : 1); this.breech = B.comp === 'breech'; this.sEnd = S_OUT + this.S * (this.breech ? 1.16 : 1.13); this.s0 = nearS(this.breech ? 258 : 260, this.breech ? 74 : 76) + (this.breech ? 6 : 4); this.pc = (S_OUT + this.S * (this.breech ? .8 : .08) - this.s0) / (this.sEnd - this.s0);
+    this.baby = document.createElement('canvas'); this.baby.width = 240; this.baby.height = 216; this.out = document.createElement('canvas'); this.out.width = LIE_W + 8; this.out.height = LIE_H; this.wide = new Float32Array(CANAL.length); this.fa = this.faceC = this.gx = null; this.tw = 0; this.tp = undefined; this.jt = null; this.pk0 = ''; this.low = 100; this.made = against('natural'); this.fight = null; this.fought = 0; this.fn = -9; this.was = false; this.lastAsk = 0; this.pb = (S_OUT + this.S * .08 - this.s0) / (this.sEnd - this.s0); this.nn = -9; this.held = 0; this.idle = 0; this.hs = -1; this.gone = 0; this.lines = null;   // 창의 아기 그림은 판마다 새로 만든다(앞 판의 역아, 성별이 남지 않게)
     save(); this.pads(); await Promise.all([loadLie(), loadBaby()]); this.field(); say('진통이 오면 기록기의 점이 가운데 줄에 닿을 때 호흡하세요', 5);
   },
   exit() { document.body.classList.remove('inside'); $('hud').hidden = true; $('stats').innerHTML = ''; $('mom').innerHTML = ''; $('route').innerHTML = ''; pad(); say(''); },
@@ -48,7 +87,7 @@ const Birth = {
   label() {
     const set = (id, n, s, cls, off) => { const b = $(id); if (!b) return; const a = b.querySelector('span'), q = b.querySelector('small'); if (a && n && a.textContent !== n) a.textContent = n; if (q && q.textContent !== s) q.textContent = s; const k = cls ? 'go' : ''; if (b.className !== k) b.className = k; if (b.disabled !== !!off) b.disabled = !!off; };
     const con = this.c > .2, W = this.where, M = this.mode, z = this.busy();
-    if (W === 'room') { M === 'push' ? set('push', this.lock ? '힘이 풀렸습니다' : z ? '잠깐 힘 빼기' : con ? '밀어내기' : '숨 고르기', this.lock ? '이번 진통이 지나가야 합니다' : z ? '어깨를 돌리는 중입니다' : con ? (this.spent ? '정신력이 바닥나 힘이 약합니다' : '게이지가 가득 차기 전에 멈추세요') : '지금은 쉬어야 고통이 내려갑니다', con && !this.lock && !z, this.lock || z) : M === 'out' ? set('push', '탯줄 자르기', '아기가 나왔습니다', 1) : set('push', '잠시만요', '아기가 첫 숨을 쉽니다', 0, 1); return; }
+    if (W === 'room') { M === 'push' ? this.fight ? set('push', '달래기', FIGHTS[this.fight.k].n, 1) : set('push', this.lock ? '힘이 풀렸습니다' : z ? '잠깐 힘 빼기' : con ? '밀어내기' : '숨 고르기', this.lock ? '이번 진통이 지나가야 합니다' : z ? '어깨를 돌리는 중입니다' : con ? (this.spent ? '정신력이 바닥나 힘이 약합니다' : this.A > 84 && this.B < 80 ? '진통이 쌓입니다. 지금 미세요' : this.near() ? '여기서는 훨씬 많이 밀어야 합니다' : '산도 통증이 가득 차기 전에 멈추세요') : '지금은 쉬어야 통증이 내려갑니다', con && !this.lock && !z, this.lock || z) : M === 'out' ? set('push', '탯줄 자르기', '아기가 나왔습니다', 1) : set('push', '잠시만요', '아기가 첫 숨을 쉽니다', 0, 1); return; }
     if (this.ex) set('breath', '', '내쉬면 덜 아픕니다', this.ex.t > 1.2 && this.ex.t < 5 && this.ex.br < 3, this.ex.t > 5); else set('breath', '', this.lock ? '호흡을 놓쳤습니다' : con ? '점이 가운데 올 때' : '진통을 기다립니다', con && !this.lock && !z, this.lock || z);
     if (W === 'home') set('leave', '', this.ready ? '지금 가야 합니다' : '아직 이릅니다', this.ready, !this.ready || z);
     if (W === 'ward') { set('early', '', this.B > 40 ? '참기 힘듭니다' : '아직 다 안 열림', 0, z || this.lock); for (const a of AID) { const no = this.aidNo(a.k), b = $('c-' + a.k), off = !!no || con || z || this.cared === Math.floor(this.ph + .1); b.disabled = off; const s = no || a.s; if (b.lastChild.textContent !== s) b.lastChild.textContent = s; } }
@@ -61,9 +100,10 @@ const Birth = {
     if (best < 0 || this.c <= .02 && Math.abs(bd) > .3) return; if (Math.abs(bd) < .27) { this.jd[n * 3 + best] = 1; this.hit(); } else if (bd < 0 && bd > -.62) { this.jd[n * 3 + best] = -1; this.miss('너무 빨랐습니다'); }
   },
   hit() { this.spike = Math.max(-22, this.spike - 11); this.B = Math.max(0, this.B - 7); this.heart(1.2); if (this.where === 'ward') this.dil = Math.min(10, this.dil + .15 * this.eff()); this.mst = Math.min(100, this.mst + .8); sfx('breath'); this.words.push({ w: '후우', t: 0, x: rand(-6, 6), c: '#dff6ff' }); this.dirty = 1; },
-  heart(v) { this.will = clamp(this.will + v, 0, 100); if (this.will <= 0) this.zero = 1; else if (this.will > 22) this.zero = this.spent = 0; },
+  heart(v) { this.will = clamp(this.will + v, this.fought ? -100 : 0, 100);   // 한 번 저항하고 나면 0 아래로도 떨어진다
+    if (this.will <= 0) this.zero = 1; else if (this.will > 22) this.zero = this.spent = 0; },
   limit() { return against('natural') ? [101, 46, 24] : [50, 34, 18]; },   // 수술 이야기를 꺼내는 정신력. 무서워하는 엄마는 첫 내진 뒤 꼭 한 번 말하고, 바라는 엄마는 더 오래 버틴다
-  eff() { return this.spent ? .65 : 1; },                 // 정신력이 바닥나면 열리는 것도 미는 것도 더디다
+  eff() { return this.spent ? lerp(.65, .5, clamp(-this.will / 80, 0, 1)) : 1; },                 // 정신력이 바닥나면 열리는 것도 미는 것도 더디다
   miss(w) { this.heart(this.where === 'home' ? -.8 : -2); this.spike = Math.min(38, this.spike + (this.where === 'home' ? 5 : 11)); if (w) this.words.push({ w, t: 0, x: 0, c: '#ffc2a8' }); },
   strain() {                                             // 다 열리기 전에 힘을 주면 체력만 빠진다
     if (G.modal || this.busy() || this.lock || this.where !== 'ward') return; this.mst = Math.max(0, this.mst - 9); this.heart(-2); this.B = Math.max(0, this.B - 34); this.face = Math.max(this.face, .5); sfx('push'); if (!calmMotion) G.shake = 1.4; $('g-m').classList.remove('up'); void $('g-m').offsetWidth; $('g-m').classList.add('up'); say('아직 다 열리지 않아 엄마 체력만 빠집니다', 2.4);
@@ -76,12 +116,34 @@ const Birth = {
   },
   leave() { if (!this.ready || this.busy() || this.where !== 'home') return; sfx('good'); this.mins += 30; this.cutTo('병원으로 갑니다', () => { this.where = 'ward'; this.dil = this.d0; this.ph = Math.floor(this.ph) + 1.02; this.spike = 0; this.lock = 0; this.inset = 0; this.pads(); say(this.broke ? '진통실에 누웠습니다. 양수가 터져 걸을 수는 없습니다' : '진통실에 누웠습니다. 먼저 내진을 받습니다', 3); }, 2); },
   zone() {                                               // 어디가 느리고 어디가 빠른지
-    const p = this.p, c = this.pc; return this.breech ? (p > c - .2 && p < c + .03 ? .5 : p > c ? 2.2 : 1.05) : (p > c - .16 && p < c + .03 ? .55 : p > c ? 2 : 1.05);
+    const p = this.p, c = this.pc; return this.breech ? (p > c - .2 && p < c + .03 ? .5 : p > c ? 2.2 : 1.05) : (p > c - .16 && p < c + .03 ? .57 : p > c ? 2 : 1.12);
   },
   push() {
-    if (this.mode === 'out') { if (this.end > .7) { this.mode = 'cut'; this.end = 0; sfx('click'); this.label(); } return; } if (this.mode !== 'push' || this.busy()) return; if (this.lock) { sfx('bad'); return; }
+    if (this.mode === 'out') { if (this.end > .7) { this.mode = 'cut'; this.end = 0; sfx('click'); this.label(); } return; } if (this.mode !== 'push' || this.busy()) return; if (this.fight) return this.soothe(); if (this.lock) { sfx('bad'); return; }
     const con = this.c > .2, tired = this.mst < 30 ? 1.35 : 1, e = this.epi ? .6 : 1; sfx('push'); if (!calmMotion) G.shake = 1.3; this.mst = Math.max(0, this.mst - .28);
-    if (con) { this.p += .0044 * this.zone() * this.eff() * (this.epi ? .76 : 1) / Math.sqrt(this.hard); this.pu += 2.05 * this.hard * tired * e; this.bu += 1.5 * e; } else { this.pu = Math.min(Math.max(this.pu, 12), this.pu + 4); this.bu = Math.min(Math.max(this.bu, 6), this.bu + 2); if (!this.told.rest) { this.told.rest = 1; say('진통이 없을 때 밀면 고통만 쌓입니다. 쉬었다가 진통이 올 때 미세요', 3.4); } }
+    if (con) { this.p += .0062 * this.zone() * this.eff() * (this.epi ? .76 : 1) / Math.sqrt(this.hard); this.bu += 2.7 * Math.sqrt(this.hard) * tired * e; this.idle = 0; this.held = Math.max(0, this.held - 2.6); } else { this.bu = Math.min(Math.max(this.bu, 26), this.bu + 5); if (!this.told.rest) { this.told.rest = 1; say('진통이 없을 때 밀면 산도만 아픕니다. 쉬었다가 진통이 올 때 미세요', 3.4); } }
+  },
+  // ---- 저항: 강요받은 엄마가 지치면 수술을 요구하며 버티고, 그동안 아기가 도로 들어간다
+  broken() { return BROKEN[this.made ? this.worse() ? G.P.birth.comp : 'no' : 'yes']; },
+  tell(dt) { const q = this.lines; if (!q) return; if (this.turned) { this.lines = null; return; } if (this.fight) { q.t = Math.max(q.t, .8); return; } if (q.i && q.t > .3 && q.again < 3 && !q.hid && $('cap').textContent !== q.L[q.i - 1]) { q.again++; q.i--; q.t = 1.8; q.hid = 1; } if ((q.t -= dt) > 0) return; q.hid = 0; if (q.i >= q.L.length) { this.lines = null; return; } say(q.L[q.i++], 3); q.t = 2.7; },   // 주고받는 말을 차례로 띄운다
+  worse() { return this.made && WORSE[G.P.birth.comp] || null; },   // 우량아나 역아인데 강요받으면 말도 저항도 더 심하다
+  inside() { return !this.turned && this.p < (this.breech ? this.pb : this.pc + .04); },
+  near() { return !this.turned && this.p > this.pc - .17 && this.p < this.pc + .04; },
+  resist() {                                             // 진통이 시작될 때마다 살핀다
+    if (!this.made || this.lines || !this.inside() || this.p < .1 || this.fought > (this.worse() && this.breech ? 5 : 3) || this.nc - this.fn < 3) return; const long = this.pushMins > LONG, low = (this.will < 36) + (this.mst < 30), q = (low ? .1 + .16 * low : 0) + (long ? .22 : 0) + (this.worse() ? (low ? .2 : .1) * (this.breech ? 1 : .55) : 0); if (Math.random() >= q) return;
+    this.startFight(!this.fought ? 'twist' : pick(long ? ['twist', 'shut', 'rise', 'mute'] : ['twist', 'twist', 'shut']));
+  },
+  startFight(k) {
+    const F = FIGHTS[k], X = this.worse(), z = X ? this.breech ? 1.35 : 1.1 : 1; this.fought++; this.fn = this.nc; this.fight = { k, t: 0, calm: 0, last: -1, w: .2, from: this.p, back: (.05 + .34 * this.p) * F.back * (X ? this.breech ? 1.3 : 1.12 : 1), need: F.need + (X ? 3 : 0) }; this.lock = 0; this.bu = Math.min(this.bu, 12); this.heart(F.will * z); if (F.mst) this.mst = Math.max(0, this.mst + F.mst); vit('stress', 3 * z); if (!F.quiet) { sfx('bad'); if (!calmMotion) G.shake = 2.4; } this.mutter = 6; say(`엄마 "${pick(X && !F.quiet ? X.say : F.say)}"`, 3); this.label();
+  },
+  soothe() { const f = this.fight; if (f.t - f.last < .28 || f.t < .5) return; f.last = f.t; f.calm++; sfx('breath'); this.words.push({ w: pick(['괜찮아요', '숨 쉬세요', '여기 있어요']), t: 0, x: rand(-14, 14), c: '#c9f2d8' }); },
+  fightRun(dt) {
+    const f = this.fight, F = FIGHTS[f.k], u = clamp(f.t / F.t, 0, 1); f.t += dt; const v = clamp(f.t / F.t, 0, 1); this.p = Math.max(.02, this.p - f.back * ((1 - (1 - v) ** 2) - (1 - (1 - u) ** 2))); vit('hp', -.25 * dt); if (!F.quiet) this.face = Math.max(this.face, Math.sin(f.t * 5) > -.2 ? .7 : .4);
+    if ((f.w -= dt) < 0) { f.w = F.quiet ? 1.3 : .75; this.words.push({ w: pick(F.w), t: 0, x: rand(-16, 16), c: F.quiet ? '#cfd6e6' : '#ffb09a' }); } const ok = f.calm >= f.need; if (!ok && f.t < F.t) return;
+    this.fight = null; this.face = 0; this.lock = this.c > .2 ? 1 : 0; this.heart(ok ? 8 : this.worse() ? this.breech ? -10 : -8 : -6); this.fn = this.nc + (ok ? 1 : 0); say(ok ? pick(['엄마 "……알았어요. 조금만 더 해 볼게요."', '엄마 "……소리 질러서 미안해요. 할게요."']) : this.will < 0 ? '엄마 "……다들 정말 너무해."' : '의사 "산모분, 아기가 도로 들어갔어요. 다시 해 볼게요."', 3); this.label();
+  },
+  talk(k, q = 1) {                                       // 마음에 따라 다른 말을 한다. 안내문이 떠 있으면 기다린다
+    if (capTimer > .5 || this.fight || this.lines || Math.random() > q) return; if (this.spent && k !== 'out' && Math.random() < .5) { say(`엄마 "${pick(this.broken().after)}"`, 2.8); return; } const hate = this.fought || this.will < 0, X = Math.random() < .7 && this.worse(), T = X ? (hate ? X.again : X) : TALK[hate ? 'hate' : this.made ? 'no' : 'yes'], v = T[k]; let w = Array.isArray(v) ? pick(v) : v; if (w === this.said && Array.isArray(v)) w = v[(v.indexOf(w) + 1) % v.length]; this.said = w; say(`엄마 "${w}"`, 2.8);
   },
   splash(n, s0) { for (let i = 0; i < n; i++) this.drops.push({ s: s0 + rand(-6, 10), o: rand(-5, 5), v: rand(26, 62), t: -rand(.9), l: rand(1.1, 1.9), z: pick([1, 1, 2]) }); },
   scream(why) {
@@ -117,28 +179,28 @@ const Birth = {
       if (W === 'home') { if (this.t > 7.4 && !this.told.pref) { this.told.pref = 1; say(against('natural') ? '엄마 "수술로 낳고 싶었는데… 무서워요." 정신력이 낮게 시작합니다' : '엄마 "내 힘으로 낳을 거야. 할 수 있어."', 3.4); } if (this.nc >= 1 && !this.told.gap && this.t < 7) { this.told.gap = 1; say('진통 간격이 점점 짧아집니다', 2.6); } if (this.early && this.nc >= 1 && c > .7 && !this.broke) { this.broke = true; this.ready = 1; sfx('swim'); this.puddle = 1; say('진통보다 양수가 먼저 터졌습니다. 바로 병원으로 가야 합니다', 4); } if (this.ready && !this.told.go) { this.told.go = 1; sfx('level'); if (!this.broke) say('5분 간격이 됐습니다. 이제 병원에 갈 때입니다', 4); } if (this.nc >= 4 && !con) this.leave(); }
       if (W === 'ward') this.ward(dt, c, con); if (W === 'move' && (this.moved += dt) > 4.4) this.toRoom();
     } else this.room2(dt, c, con);
-    this.sore = Math.max(this.sore, this.A, this.B); const pain = Math.max(this.A, this.B) / 100; this.heart((con ? -(W === 'home' ? 1.2 : W === 'room' ? 2.6 : 8.5) * pain * pain : W === 'room' ? .8 : .3) * dt); this.plead(dt, W, con);
+    this.sore = Math.max(this.sore, this.A, this.B); const pain = Math.max(this.A, this.B) / 100; this.heart((con ? -(W === 'home' ? 1.2 : W === 'room' ? (this.worse() ? this.breech ? 3 : 2.6 : 2.5) : 8.5) * pain * pain * (this.will < 0 ? .6 : 1) : W === 'room' ? (this.made ? .5 : .8) : .3) * dt); this.plead(dt, W, con);
   },
   plead(dt, W, con) {                                    // 정신력이 떨어질수록 수술을 바란다
-    if (this.zero && !this.spent && W !== 'home') { if (this.broke || W !== 'ward') { this.spent = 1; sfx('bad'); say('정신력이 바닥났습니다. 양수가 터져 이대로 자연분만을 이어 갑니다', 4); } else if (!con && !this.busy()) this.collapse(); }
-    if (W !== 'home' && !con && (this.mutter -= dt) < 0 && this.will < 72) { this.mutter = rand(5, 8); this.words.push({ w: pick(this.will < 30 ? ['더는 못 하겠어', '수술해 주세요', '제발 그만'] : against('natural') ? (this.will < 52 ? ['수술하면 안 돼요?', '너무 아파', '무서워요'] : ['무서워요', '수술하고 싶었는데', '아프다']) : this.will < 52 ? ['너무 아파', '버틸 수 있어', '언제 끝나요'] : ['할 수 있어', '조금만 더', '아프다']), t: 0, x: 14, c: '#cfe6ff' }); }
+    if (this.zero && !this.spent && W !== 'home') { if (W === 'room') { this.spent = 1; sfx('bad'); const L = pick(this.broken().ask); this.lines = { t: 0, i: 0, again: 0, hid: 0, L: ['정신력이 바닥났지만, 분만실에서는 수술로 바꿀 수 없습니다', `엄마 "${L[0]}"`, `의사 "${L[1]}"`, `엄마 "${L[2]}"`] }; } else if (!con && !this.busy()) this.collapse(); }
+    if (W !== 'home' && !con && (this.mutter -= dt) < 0 && this.will < 72) { this.mutter = rand(5, 8); if (!this.fight) this.words.push({ w: pick(this.fought ? ['……', '다 싫어', '말 걸지 마', '언제 끝나'] : this.will < 30 ? ['더는 못 하겠어', '수술해 주세요', '제발 그만'] : against('natural') ? (this.will < 52 ? ['수술하면 안 돼요?', '너무 아파', '무서워요'] : ['무서워요', '수술하고 싶었는데', '아프다']) : this.will < 52 ? ['너무 아파', '버틸 수 있어', '언제 끝나요'] : ['할 수 있어', '조금만 더', '아프다']), t: 0, x: 14, c: '#cfe6ff' }); }
   },
   face2(n) { const c = document.createElement('canvas'), f = { r1: 0, r2: 1, c2: 1, c3: 2, c4: 3, r5: 4, r6: 5 }[n || this.look()]; c.width = 62; c.height = 62; const k = c.getContext('2d'); R(0, 0, 62, 62, '#8fb5aa', k); k.drawImage(IMG['mom-face'], f * 62, 38, 62, 62, 0, 0, 62, 62); return c; },
-  async want(n) {                                        // 파수 전: 들어줄지, 계속할지
+  async want(n, last) {                                  // 분만실로 들어가기 전: 들어줄지, 계속할지
     const no = against('natural'), T = (no ? [['"역시 무서워요. 지금이라도 수술하면 안 될까요?"', '처음부터 자연분만을 바라지 않았습니다. 계속하자고 하면 정신력이 떨어집니다.'], ['"더는 못 버티겠어요. 수술해 주세요."', '많이 지쳤습니다. 계속하려면 고통을 줄여 줘야 합니다.'], ['"제발요. 지금 바로 수술해 주세요!"', '한계가 가깝습니다. 정신력이 바닥나면 바로 수술로 넘어갑니다.']]
-      : [['"내 힘으로 낳고 싶었는데… 수술해야 할까요?"', '흔들리고 있지만, 응원해 주면 버틸 수 있습니다.'], ['"정말 하고 싶은데, 몸이 안 따라 줘요."', '많이 지쳤습니다. 계속하려면 고통을 줄여 줘야 합니다.'], ['"이제 못 하겠어요. 미안해, 아가…"', '한계가 가깝습니다. 정신력이 바닥나면 바로 수술로 넘어갑니다.']])[n], up = no ? -WISH.go : [7, 0, -5][n]; sfx('bad');
-    const i = await ask({ title: no ? '엄마가 수술을 원합니다' : '엄마가 흔들리고 있습니다', art: this.face2(), scale: 2, text: [T[0], T[1], '양수가 터지기 전까지만 바꿀 수 있습니다.'], choices: [{ t: '자연분만 계속하기', sub: no ? `그만하고 싶은 뜻을 꺾어 정신력이 ${WISH.go} 줄어듦` : ['정신력이 조금 회복됨', '정신력 변화 없음', '정신력이 더 떨어짐'][n] }, { t: '제왕절개로 바꾸기', sub: `아기 체력은 그대로, 면역력 보너스 없음, 스트레스 증가. ${wishSub('csec')}` }] });
-    if (G.scene !== this) return; if (i) this.surgery(0); else { this.heart(up); say(no ? ['"……알았어요."', '"왜 제 말은 안 들어 줘요…"', '"……."'][n] : ['"그래, 조금만 더 해 볼게."', '"알았어요. 조금만, 조금만 더."', '"……."'][n], 2.6); }
+      : [['"내 힘으로 낳고 싶었는데… 수술해야 할까요?"', '흔들리고 있지만, 응원해 주면 버틸 수 있습니다.'], ['"정말 하고 싶은데, 몸이 안 따라 줘요."', '많이 지쳤습니다. 계속하려면 고통을 줄여 줘야 합니다.'], ['"이제 못 하겠어요. 미안해, 아가…"', '한계가 가깝습니다. 정신력이 바닥나면 바로 수술로 넘어갑니다.']])[n], X = no && WORSE[G.P.birth.comp], go1 = WISH.go + (X ? 6 : 0), up = no ? -go1 : [7, 0, -5][n]; sfx('bad');
+    const i = await ask({ title: no ? '엄마가 수술을 원합니다' : '엄마가 흔들리고 있습니다', art: this.face2(), scale: 2, text: [X ? X.ask[n] : T[0], T[1], last ? '이제 분만실로 갑니다. 들어가고 나면 수술로 바꿀 수 없습니다.' : '분만실로 들어가기 전까지만 바꿀 수 있습니다.'], choices: [{ t: '자연분만 계속하기', sub: no ? `그만하고 싶은 뜻을 꺾어 정신력이 ${go1} 줄어듦` : ['정신력이 조금 회복됨', '정신력 변화 없음', '정신력이 더 떨어짐'][n] }, { t: '제왕절개로 바꾸기', sub: `아기 체력은 그대로, 면역력 보너스 없음, 스트레스 증가. ${wishSub('csec')}` }] });
+    if (G.scene !== this) return; if (i) this.surgery(0); else { this.heart(up); if (n > 1) this.made = true; say(no ? ['"……알았어요."', '"왜 제 말은 안 들어 줘요…"', '"……."'][n] : ['"그래, 조금만 더 해 볼게."', '"알았어요. 조금만, 조금만 더."', '"……."'][n], 2.6); }
   },
-  async collapse() { if (this.gone) return; this.gone = 1; sfx('bad'); await ask({ title: '엄마가 더는 버티지 못합니다', art: this.face2('r5'), scale: 2, text: ['정신력이 바닥났습니다.', '아직 양수가 터지지 않아 바로 제왕절개를 하기로 합니다.'], choices: [{ t: '수술실로 옮기기', cls: 'go' }] }); if (G.scene === this) this.surgery(1); },
+  async collapse() { if (this.gone) return; this.gone = 1; sfx('bad'); await ask({ title: '엄마가 더는 버티지 못합니다', art: this.face2('r5'), scale: 2, text: ['정신력이 바닥났습니다.', '아직 분만실로 들어가기 전이라 바로 제왕절개를 하기로 합니다.'], choices: [{ t: '수술실로 옮기기', cls: 'go' }] }); if (G.scene === this) this.surgery(1); },
   surgery(forced) { this.gone = 1; this.lock = 0; this.insetOn = 0; this.forced = forced; this.cutTo('수술실로 옮깁니다', () => { this.mode = 'gone'; this.c = 0; }, 2.2); this.wait(2.3, () => this.finishCut()); },
   finishCut() {                                          // 진통하던 만큼의 스트레스와 시간을 가지고 수술실로 간다
-    const P = G.P, f = this.forced ? 6 : 0; vit('stress', f); go(Csec, { will: Math.max(0, this.will - (against('csec') ? WISH.cost : 0)), st: P.stress, st0: this.st0, forced: f, mins: this.mins, n: this.n });
+    const P = G.P, f = this.forced ? 6 : 0; vit('stress', f); go(Csec, { will: Math.max(0, this.will - (against('csec') ? WISH.cost : 0)), st: P.stress, st0: this.st0, forced: f, mins: this.mins, n: this.n, broke: this.broke });
   },
   ward(dt, c, con) {
     if (con) { this.dil = Math.min(10, this.dil + .17 * c * dt * this.eff()); this.dirty = 1; }
     if (!this.broke && this.dil >= 7 && c > .6) { this.dil = Math.max(7, this.dil); this.insetOn = 2; this.wait(3.2, () => { this.insetOn = 0; }); this.broke = true; this.splash(80, S_CX); this.wetT = 3; sfx('swim'); say('양막이 터지고 양수가 쏟아집니다', 3); this.dirty = 1; return; }
-    if (con || c > 0) return; if (!this.broke && this.exam && this.askN < 3 && !this.zero && this.will < this.limit()[this.askN]) { const L = this.limit(), n = this.will < L[2] ? 2 : this.will < L[1] ? Math.max(1, this.askN) : this.askN; this.askN = n + 1; this.want(n); return; } const next = this.exam === 0 || (this.exam === 1 && this.dil >= 5.2) || this.dil >= 9.95; if (!next || (this.exam === 1 && this.broke && this.dil < 9.95)) { if (this.exam === 1 && this.broke && !this.told.few) { this.told.few = 1; say('양수가 터진 뒤에는 감염 위험이 있어 내진을 줄입니다', 3); } return; }
+    if (con || c > 0) return; if (this.made && this.dil >= 9.95 && this.exam && !this.lastAsk && this.askN < 3 && !this.zero) { this.lastAsk = 1; const n = Math.max(1, this.askN); this.askN = 3; this.want(n, 1); return; } if (this.exam && this.askN < 3 && !this.zero && this.will < this.limit()[this.askN]) { const L = this.limit(), n = this.will < L[2] ? 2 : this.will < L[1] ? Math.max(1, this.askN) : this.askN; this.askN = n + 1; this.want(n); return; } const next = this.exam === 0 || (this.exam === 1 && this.dil >= 5.2) || this.dil >= 9.95; if (!next || (this.exam === 1 && this.broke && this.dil < 9.95)) { if (this.exam === 1 && this.broke && !this.told.few) { this.told.few = 1; say('양수가 터진 뒤에는 감염 위험이 있어 내진을 줄입니다', 3); } return; }
     if (this.exam === 0 && this.t - (this.wt ||= this.t) < 1.2) return; const all = this.dil >= 9.95; if (all) this.dil = 10; this.exam++; this.mins += 5; this.dirty = 1; const cm = Math.floor(this.dil + .05);
     this.startExam(cm, all);
   },
@@ -156,14 +218,19 @@ const Birth = {
     if (t > 7.6) { this.ex = null; this.hold = 0; if (x.all) this.cutTo('', () => { this.where = 'move'; this.moved = 0; this.B = Math.max(this.B, 38); this.pads(); say('간호사 "힘주지 말고 호흡하세요. 거의 다 왔어요."', 3.4); }, .9); }
   },
   toRoom() { this.cutTo('분만실', () => { this.where = 'room'; this.mode = 'push'; this.ph = Math.floor(this.ph) + 1.12; this.c = 0; this.spike = 0; this.lock = 0; this.B = 14; this.jd = {}; $('g-b').querySelector('span').textContent = '산도 통증'; this.pads(); this.dirty = 1; say(this.breech ? '"다리부터 내려와요. 진통이 올 때 힘주세요!"' : '"진통이 올 때만 힘주세요!"', 3.6); }, 1.6); },
-  stretch() { const d = (this.p - this.pc) / (this.p < this.pc ? .24 : .1), k = 14 + 14 * clamp(this.p / .2, 0, 1); let v = k + (84 - k) * Math.exp(-d * d); if (!this.breech && this.p > this.pc + .1) v = Math.max(v, 52 * Math.exp(-(((this.p - this.pc - .2) / .13) ** 2))); return Math.min(92, v * (this.S1 > 80 ? 1.06 : 1)); },
-  room2(dt, c, con) {
-    const P = G.P, e = this.epi ? .6 : 1, late = 1 + clamp((this.pushMins - 85) / 45, 0, 2); if (late > 1 && !this.told.late) { this.told.late = 1; say('의사 "오래 걸리네요. 진통에 맞춰 저희도 같이 도울게요."', 3); } this.p = Math.min(1, this.p + .026 * late * c * dt * this.zone() * Math.sqrt(this.eff())); this.pk = Math.max(this.pk, this.p); if (!con) this.p = Math.max(this.pk - .02, this.p - .012 * dt);
-    this.pu = Math.max(0, this.pu - (con ? 1.5 : 26) * dt); this.bu = Math.max(0, this.bu - (con ? 3 : 12) * dt); const goal = (26 + 48 * Math.min(1, c * 1.7)) * e + this.pu, g2 = this.stretch() * (con ? 1 : .72) * (this.epi ? .8 : 1) + this.bu; this.A += (goal - this.A) * Math.min(1, dt * 7); this.B += (g2 - this.B) * Math.min(1, dt * 6);
+  stretch() { const d = (this.p - this.pc) / (this.p < this.pc ? .24 : .1), k = 16 + 12 * clamp(this.p / .2, 0, 1); let v = k + (66 - k) * Math.exp(-d * d); if (!this.breech && this.p > this.pc + .1) v = Math.max(v, 46 * Math.exp(-(((this.p - this.pc - .2) / .13) ** 2))); return Math.min(76, v * (this.S1 > 80 ? 1.06 : 1)); },
+  room2(dt, c, con) {                                    // 진통은 물결대로 오르내리고, 밀면 산도가 아프다. 쉬는 동안 아기는 도로 들어간다
+    const P = G.P, e = this.epi ? .6 : 1, late = 1 + clamp((this.pushMins - 95) / 25, 0, 2.6), inn = this.inside(), near = this.near(); if (late > 1 && !this.told.late) { this.told.late = 1; say('의사 "오래 걸리네요. 진통에 맞춰 저희도 같이 도울게요."', 3); }
+    if (con && !this.was) { this.resist(); if (!this.fight) { if (near && this.nn !== this.nc) { this.nn = this.nc; this.talk('near', .75); } } } else if (!con && this.was && this.p > .08 && inn) { if (!this.told.back) { this.told.back = 1; say('머리가 나오기 전에는 쉬는 동안 아기가 조금씩 도로 들어갑니다', 3.2); } else this.talk(this.pushMins > LONG ? 'long' : 'back', .7); } this.was = con;
+    this.tell(dt); if (this.fight) this.fightRun(dt); else if (con) this.p = Math.min(1, this.p + .02 * late * c * dt * this.zone() * Math.sqrt(this.eff())); else this.p = inn ? Math.max(.02, this.p - (near ? .021 : .034) / late * Math.min(1, this.p * 8) * dt) : Math.max(this.pk - .02, this.p - .012 * dt); this.pk = inn ? this.p : Math.max(this.pk, this.p);
+    this.idle += dt; if (!con) this.held = Math.max(0, this.held - 24 * dt); else if (this.idle > .5) this.held += (this.lock || this.fight ? 5 : 13) * e * dt;   // 진통이 왔는데 힘을 주지 않으면 진통이 쌓이고, 밀면 풀린다
+    if (con && this.A >= 99.5 && this.hs !== this.nc) { this.hs = this.nc; this.held = 10; if (!this.fight) this.scream(this.told.hold ? '' : '진통이 왔을 때 힘을 주지 않으면 진통이 쌓입니다'); this.told.hold = 1; } this.held = Math.min(this.held, 34);
+    this.bu = Math.max(0, this.bu - (con ? 5 : 16) * dt); const goal = (28 + 46 * Math.min(1, c * 1.7)) * e + this.held, g2 = this.stretch() * (con ? 1 : .72) * (this.epi ? .8 : 1) + this.bu; this.A += (goal - this.A) * Math.min(1, dt * 7); this.B += (g2 - this.B) * Math.min(1, dt * 8);
     this.mst = clamp(this.mst + (con ? -.35 : 1.6) * dt, 0, 100); vit('hp', -.2 * this.hard * dt); vit('stress', .06 * dt); if (P.hp < 5) P.hp = 5; this.dirty = 1;
-    if (!this.lock && con && (this.A >= 99.5 || this.B >= 99.5)) { const a = this.A >= 99.5; this.lock = 1; this.pu = Math.min(this.pu, 26); this.bu = 0; this.p = Math.max(0, this.p - .006); this.scream(a ? '고통이 가득 차 힘이 풀렸습니다' : '산도가 찢어질 듯 아파 힘이 풀렸습니다'); this.label(); }
-    if (this.p > this.pc - .13 && !this.told.crown) { this.told.crown = 1; this.heart(12); say(this.breech ? '몸이 나왔습니다. 마지막으로 머리가 남았습니다' : '머리가 보입니다! 산도 통증을 보며 천천히 미세요', 3.4); }
-    if (this.p > this.pc + .04 && !this.turned) { this.turned = 1; sfx('good'); if (!this.breech) { this.wait(1.5); say('"머리가 나왔어요! 힘 빼세요, 어깨 돌릴게요."', 3); } else say('"머리까지 나왔어요!"', 2.4); this.label(); }
+    if (!this.lock && !this.fight && con && this.B >= 99.5) { this.lock = 1; this.bu = 0; this.p = Math.max(0, this.p - .006); this.scream('산도가 찢어질 듯 아파 힘이 풀렸습니다'); this.label(); }
+    if (this.p > this.pc - .13 && !this.told.crown) { this.told.crown = 1; this.heart(this.made ? 5 : 12); say(this.breech ? '몸이 나왔습니다. 마지막 머리는 훨씬 많이 밀어야 합니다' : '머리가 보입니다! 여기서부터는 훨씬 많이 밀어야 합니다', 3.4); }
+    if (this.p > this.pc + .04 && !this.turned) { this.turned = 1; sfx('good'); if (!this.breech) { this.wait(1.5); say('"머리가 나왔어요! 힘 빼세요, 어깨 돌릴게요."', 2.6); } else say('"머리까지 나왔어요!"', 2.2); this.label(); }
+    if (this.turned && !this.told.out && capTimer <= .5) { this.told.out = 1; this.talk('out'); }
     if (this.p > .28 && this.p - this.wet > .1) { this.wet = this.p; this.splash(7, S_OUT - 6); }
     if (this.p >= 1) { this.mode = 'out'; this.end = 0; this.c = 0; sfx('good'); say('아기가 나왔습니다', 2.6); this.face = 0; this.label(); }
   },
@@ -175,15 +242,15 @@ const Birth = {
   hudPaint() {
     if (G.scene !== this) return;                        // 수술실로 넘어간 뒤에는 그리지 않는다
     const W = this.where, M = this.mode, st = W === 'home' ? 0 : W !== 'room' ? 1 : M === 'push' ? 2 : 3, v = [this.ready ? 1 : clamp((this.ph) / 2, 0, 1), W === 'home' ? 0 : W === 'ward' ? this.known / 10 : 1, W === 'room' ? this.p : 0, M === 'cut' ? 1 : M === 'out' ? .4 : 0]; $('stname').textContent = '분만'; $('age').textContent = '진통 ' + this.clock(this.mins); paintStats();
-    for (const [k, x] of [['m', this.mst], ['w', this.will], ['a', this.A], ['b', this.B]]) { const e = $('g-' + k); e.firstChild.lastChild.textContent = Math.round(clamp(x, 0, 100)); e.lastChild.firstChild.style.width = clamp(x, 0, 100) + '%'; e.classList.toggle('hot', k === 'm' || k === 'w' ? x < 25 : x > 84); }
+    for (const [k, x] of [['m', this.mst], ['w', this.will], ['a', this.A], ['b', this.B]]) { const e = $('g-' + k); e.firstChild.lastChild.textContent = Math.round(clamp(x, -100, 100)); e.lastChild.firstChild.style.width = clamp(Math.abs(x), 0, 100) + '%'; e.classList.toggle('neg', x < 0); e.classList.toggle('hot', k === 'm' || k === 'w' ? x >= 0 && x < 25 : x > 84); }
     const g = $('g-a').querySelector('span'), t = this.ex ? '내진 통증' : this.epi ? '진통(무통)' : '진통'; if (g.textContent !== t) g.textContent = t; [...$('route').children].forEach((l, i) => { l.className = i === st ? 'on' : i < st ? 'ok' : ''; l.querySelector('s').style.width = v[i] * 100 + '%'; }); this.label();
   },
   hurt() { return clamp((1 - this.low / 100) * .5 + clamp((this.mins - 420) / 900, 0, 1) * .25 + clamp((this.pushMins - 30) / 120, 0, 1) * .15 + Math.min(.2, this.n * .025) + (G.P.birth.comp !== 'none' ? .12 : 0), 0, 1); },   // 분만으로 엄마 몸이 상한 정도: 가장 지쳤을 때의 체력, 걸린 시간, 비명
   async finish() {
-    const P = G.P, B = P.birth, m = P.sex === 'm'; B.hpLoss = Math.max(0, Math.round((this.hp0 - P.hp) * 10) / 10); B.stressGain = Math.max(0, Math.round((P.stress - this.st0) * 10) / 10); P.immuneB = 30; P.momWill = Math.round(this.will); delete P.milk; delete P.know; delete P.special; delete P.meal; delete P.fed; P.momHurt = this.hurt(); if (B.comp === 'macro') P.maxHp = 125; P.stage = 'infant'; P.clock = 0; save(); this.hudPaint(); sfx('win');
+    const P = G.P, B = P.birth, m = P.sex === 'm'; B.hpLoss = Math.max(0, Math.round((this.hp0 - P.hp) * 10) / 10); B.stressGain = Math.max(0, Math.round((P.stress - this.st0) * 10) / 10); P.immuneB = 30; P.momWill = Math.round(this.will); delete P.milk; delete P.know; delete P.special; delete P.meal; delete P.fed; P.momHurt = this.hurt(); { const n = -this.will; P.cold = P.cold0 = n > 3 ? Math.round(clamp((.12 + n / 70) * rand(.7, 1.15) * (this.worse() ? 1.25 : 1), .12, 1) * 100) / 100 : 0; } if (B.comp === 'macro') P.maxHp = 125; P.stage = 'infant'; P.clock = 0; save(); this.hudPaint(); sfx('win');
     const row = (n, v) => `<li><span>${n}</span><b>${v}</b></li>`, i = await ask({
       title: m ? '남자아이가 태어났습니다' : '여자아이가 태어났습니다', art: this.portrait(), scale: 2,
-      html: '<ul class="sum">' + row('몸무게', (P.kg0 || 3.3).toFixed(2) + 'kg') + row('키', (P.cm0 || 50).toFixed(1) + 'cm') + row('진통', this.clock(this.mins - this.pushMins)) + row('밀어내기', this.clock(this.pushMins)) + row('비명', this.n + '번') + row('아기 체력', '-' + Math.round(B.hpLoss)) + row('스트레스', '+' + Math.round(B.stressGain)) + row('엄마 정신력', P.momWill) + row('엄마 몸', hurtWord(P.momHurt)) + '</ul>' + `<p>총 ${this.clock(this.mins)} 걸렸습니다. ${against('natural') ? '엄마는 무서워하던 자연분만을 끝까지 해냈습니다.' : '엄마는 바라던 대로 자기 힘으로 낳았습니다.'}</p><p>영아 단계가 끝날 때까지 면역력이 30 높습니다. 잃은 체력과 스트레스는 영아 단계 중반까지 사라집니다. ${hurtNote(P.momHurt)}${B.comp === 'macro' ? ' 크게 태어나 유아기까지 최대 체력이 125입니다.' : ''}</p>`,
+      html: '<ul class="sum">' + row('몸무게', (P.kg0 || 3.3).toFixed(2) + 'kg') + row('키', (P.cm0 || 50).toFixed(1) + 'cm') + row('진통', this.clock(this.mins - this.pushMins)) + row('밀어내기', this.clock(this.pushMins)) + row('비명', this.n + '번') + (this.fought ? row('엄마의 저항', this.fought + '번') : '') + row('아기 체력', '-' + Math.round(B.hpLoss)) + row('스트레스', '+' + Math.round(B.stressGain)) + row('엄마 정신력', P.momWill) + row('엄마 몸', hurtWord(P.momHurt)) + '</ul>' + `<p>총 ${this.clock(this.mins)} 걸렸습니다. ${this.fought ? '엄마는 수술을 원하며 버텼지만, 끝내 자연분만으로 낳았습니다.' : against('natural') ? '엄마는 무서워하던 자연분만을 끝까지 해냈습니다.' : '엄마는 바라던 대로 자기 힘으로 낳았습니다.'}${P.cold ? ' 마음이 많이 상해, 한동안 모성애가 낮아집니다.' : ''}</p><p>영아 단계가 끝날 때까지 면역력이 30 높습니다. 잃은 체력과 스트레스는 영아 단계 중반까지 사라집니다. ${hurtNote(P.momHurt)}${B.comp === 'macro' ? ' 크게 태어나 유아기까지 최대 체력이 125입니다.' : ''}</p>`,
       choices: [{ t: '영아 단계로', cls: 'go' }, '분만 다시 하기', '로비로 나가기']
     });
     go([Infant, Birth, Lobby][i]);
@@ -349,7 +416,7 @@ const Birth = {
   drawRoom(L, x, y) {
     const T = this.t, M = this.mode; this.S = this.S1 * lerp(1.07, 1, sm(clamp(this.p * 3, 0, 1))); this.sL = lerp(this.s0, this.sEnd, this.p) + (M === 'cut' ? 5 : M === 'out' ? 5 * sm(clamp(this.end / .8, 0, 1)) : 0);
     cx.drawImage(this.room(L), L.narrow ? Math.round(L.x * .35) - 20 : 0, 0); if (!L.narrow) { const a = x + 262, b = y - 66; R(a - 2, 0, 4, b, '#6a8783'); for (let j = -9; j <= 9; j++) { const w = Math.sqrt(1 - (j / 9.5) ** 2) * 40 | 0; R(a - w - 1, b + j, w * 2 + 2, 1, '#2c3d4a'); R(a - w, b + j, w * 2, 1, j < 0 ? '#dfe9e6' : '#b5cad0'); } for (const i of [-22, 0, 22]) R(a + i - 6, b + 3, 12, 5, '#fff6c8'); }
-    this.piece('back', x, y); const j = this.c > .3 && !calmMotion ? Math.round(Math.sin(T * 30) * .5) : 0; this.piece('legb', x + j, y); this.mother(x, y);
+    this.piece('back', x, y); const f = this.fight && !FIGHTS[this.fight.k].quiet && !calmMotion, j = f ? Math.round(Math.sin(T * 15) * 2) : this.c > .3 && !calmMotion ? Math.round(Math.sin(T * 30) * .5) : 0; this.piece('legb', x + j, y); this.mother(x + (f ? Math.round(Math.sin(T * 11) * 1.6) : 0), y);
     const fr = Math.floor(T * 15); if (fr !== this.fr) { this.fr = fr; this.tube(); if (this.dirty) { this.flesh(); this.dirty = 0; } this.drawBody(); }
     if (this.p > .45) this.towel(x, y, 1 - clamp((this.p - .45) / .25, 0, 1)); if (this.p > .3) { const q = canalAt(Math.max(S_OUT + 20, this.sL - 2)), e = clamp((this.p - .3) / .16, 0, 1), r = this.S * .2 + 5 + (1 - e) * 70; this.hand(x + q.x - q.ty * r + 10, y + q.y + q.tx * r + 6); }
     this.section(x, y); if (M === 'cut' && this.mid && this.end < 1) this.scissors(this.mid[0], this.mid[1], this.end); this.bed(x, y); this.piece('arm', x - j, y);
