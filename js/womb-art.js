@@ -10,7 +10,7 @@ const curve = K => {                                     // 부드러운 곡선 
 const LINE2 = px('#210a0a');
 
 // ---- 둥근 덩어리로 입체를 만든다: 아기와 손
-const BM = 218, bId = new Int16Array(BM * BM), bZ = new Float32Array(BM * BM), bV = new Float32Array(BM * BM);
+const BM = 310, bId = new Int16Array(BM * BM), bZ = new Float32Array(BM * BM), bV = new Float32Array(BM * BM);
 const LX = .42, LY = -.66, LZ = .62;
 function blobs(q, w, h, P, line = LINE2) {
   bId.fill(-1); bZ.fill(-1e9); const im = q.createImageData(w, h), D = new Uint32Array(im.data.buffer);
