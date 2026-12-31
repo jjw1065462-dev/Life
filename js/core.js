@@ -58,7 +58,7 @@ function newLife(sex, name) {
     v: 1, sex, name: name || pick(NAMES), stage: 'sperm', clock: 0, tries: 0,
     hp: 80, maxHp: 100, stress: 10, immune: 12, immuneB: 0, create: 0, think: 0, lang: 0, move: 0, power: 0, rebel: 0, fat: rand(-6, 6), grow: .5,
     mom, fav, bornFav: fav, birth: { type: csec ? 'csec' : 'natural', comp: csec ? 'none' : r < .2 ? 'macro' : r < .4 ? 'breech' : 'none', known: false, pref, hpLoss: 0, stressGain: 0 },
-    gene: { h: rand(.972, 1.03), looks: rand(48, 74), late: Math.random() < .82, men: 10.95 + Math.random() * 2 },
+    gene: { h: rand(.972, 1.03), looks: rand(48, 74), late: Math.random() < .82, men: 10.2 + Math.random() * 1.7 },
     kg0: 3.3, cm0: 50, love: null, close: 0, log: [], done: {}, bored: {}, walked: 0
   };
 }
@@ -89,11 +89,11 @@ function buildStats(keys) {
 }
 function flashStat(k) { const e = $('st-' + k); if (e) { e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); } }
 function paintStats() {
-  const P = G.P; if (!P) return;
+  const P = G.P, tight = statKeys.length > 7 && G.land && innerWidth < 620; if (!P) return;   // 좁은 가로 화면에서는 Lv를 뺀다
   for (const k of statKeys) {
     const e = $('st-' + k); if (!e) continue;
     let txt, w;
-    if (SKILL[k]) { txt = 'Lv' + Math.floor(P[k]); w = (P[k] % 1) * 100; }
+    if (SKILL[k]) { txt = (tight ? '' : 'Lv') + Math.floor(P[k]); w = (P[k] % 1) * 100; }
     else if (k === 'hp') { txt = Math.round(P.hp) + (P.maxHp > 100 ? '/' + P.maxHp : ''); w = P.hp / P.maxHp * 100; }
     else if (k === 'immune') { txt = Math.round(P.immune + P.immuneB); w = P.immune + P.immuneB; }
     else if (k === 'fat') { txt = (P.fat >= 0 ? '+' : '') + Math.round(P.fat) + '%'; w = clamp((P.fat + 30) * 1.1, 2, 100); }
