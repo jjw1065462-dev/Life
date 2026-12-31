@@ -15,7 +15,7 @@ const Lobby = {
     more('저장 불러오기', () => loadBox()); $('more').lastChild.id = 'b-load'; $('cont').onclick = () => { audioOn(); sfx('good'); openLife('auto'); }; this.saves();
     more('태아부터', () => { G.P = newLife(this.sex); go(Womb); });
     for (const [n, kind] of [['자연분만부터', 'natural'], ['제왕절개부터', 'csec']]) more(n, () => { const P = G.P = newLife(this.sex), r = Math.random(); P.hp = rand(68, 92); P.stress = rand(12, 26); P.immune = rand(22, 34); P.birth.type = kind; P.birth.comp = r < .2 ? 'macro' : r < .4 ? 'breech' : 'none'; P.kg0 = Math.round((P.birth.comp === 'macro' ? rand(4.1, 4.5) : rand(2.9, 3.6)) * 100) / 100; P.cm0 = Math.round((49.5 + (P.kg0 - 3.3) * 2.6) * 10) / 10; go(kind === 'csec' ? Csec : Birth); });
-    more('영아부터', () => { G.P = bornLife(this.sex); go(Infant); }); more('유아부터', () => { G.P = bornToddler(this.sex); go(Toddler); }); more('어린이부터', () => { G.P = bornChild(this.sex); go(Child); }); more('청소년부터', () => { G.P = bornTeen(this.sex); go(Teen); });
+    more('영아부터', () => { G.P = bornLife(this.sex); go(Infant); }); more('유아부터', () => { G.P = bornToddler(this.sex); go(Toddler); }); more('어린이부터', () => { G.P = bornChild(this.sex); go(Child); }); more('청소년부터', () => { G.P = bornTeen(this.sex); go(Teen); }); more('청년부터', () => { G.P = bornYoung(this.sex); go(Young); });
     for (const s of ['m', 'f']) { const b = $('sex-' + s); b.prepend(face(s)); b.onclick = () => { audioOn(); sfx('click'); this.choose(s); }; }
     $('start').onclick = () => { audioOn(); sfx('good'); G.P = newLife(this.sex); go(Sperm); };
     this.leaves = Array.from({ length: 16 }, () => ({ x: rand(1), y: rand(1), s: rand(8, 16), p: rand(6), c: pick(['#c46268', '#d67a70', '#ec987e']) }));

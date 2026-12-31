@@ -81,7 +81,7 @@ const LABEL = {
 };
 const KIDLABEL = { think: '추론', lang: '사교성', move: '운동신경' };
 const COLOR = { hp: '#ff6b6b', stress: '#b79cf0', immune: '#7fd6a2', create: '#ffb14a', think: '#6fc3f0', lang: '#f59ac0', move: '#c8e06a', fat: '#e8c48a', power: '#ff8c5a', rebel: '#e0574f' };
-const labelOf = k => ((G.P.stage === 'child' || G.P.stage === 'teen') && KIDLABEL[k]) || LABEL[k];
+const labelOf = k => (['child', 'teen', 'young'].includes(G.P.stage) && KIDLABEL[k]) || LABEL[k];
 function addSk(k, a) {
   const P = G.P, before = Math.floor(P[k]); P[k] = Math.max(0, P[k] + a / (5 + P[k] * .9));
   if (Math.floor(P[k]) > before) { sfx('level'); flashStat(k); if (G.scene.levelUp) G.scene.levelUp(k); }
