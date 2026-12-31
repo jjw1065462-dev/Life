@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>도트 인생게임</title>
+<meta name="description" content="정자에서 노년까지 한 사람의 인생을 사는 도트 게임. 지금은 정자, 태아, 분만까지 할 수 있습니다.">
+<meta property="og:title" content="도트 인생게임">
+<meta property="og:description" content="정자에서 노년까지, 한 사람의 인생">
+<link rel="icon" href="img/child_m.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="game">
+  <main id="stage"><canvas id="cv"></canvas>
+    <div id="title" hidden><h1>도트 인생게임</h1><p>정자에서 노년까지, 한 사람의 인생</p></div>
+    <header id="hud" hidden>
+      <div id="hudtop"><b id="stname"></b><span id="age"></span><canvas id="hearts" width="38" height="11" role="img" aria-label="체력"></canvas><span class="sp"></span>
+        <button id="b-speed" class="mini" hidden>1배속</button><button id="b-sound" class="mini">소리 끄기</button><button id="b-menu" class="mini">메뉴</button></div>
+      <div id="prog"><s></s></div>
+      <div id="stats"></div>
+      <div id="mom"></div>
+      <ol id="route"></ol>
+      <div id="left"><span>남은 정자</span><b id="count"></b></div>
+    </header>
+    <div id="hint" hidden></div>
+    <div id="cap" role="status" aria-live="polite"></div>
+  </main>
+  <footer id="pad"></footer>
+  <div id="modal" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/s-lobby.js"></script>
+<script src="js/body.js"></script>
+<script src="js/s-sperm.js"></script>
+<script src="js/mom-data.js"></script>
+<script src="js/womb-art.js"></script>
+<script src="js/s-womb.js"></script>
+<script src="js/birth-data.js"></script>
+<script src="js/s-birth.js"></script>
+<script src="js/main.js"></script>
+</body></html>
