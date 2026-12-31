@@ -233,3 +233,43 @@ body.playroom #hud #mom{display:grid;grid-template-columns:auto 1fr auto;gap:10p
 .land #more:has(:nth-child(5)) button:last-child{grid-column:auto}
 @media(min-width:481px){#more:has(:nth-child(6)){display:grid;grid-template-columns:repeat(3,1fr)}#more button{white-space:nowrap}}
 @media(max-width:800px){.land #more:has(:nth-child(5)){grid-template-columns:repeat(6,1fr)}.land #more:has(:nth-child(5)) button,.land #more:has(:nth-child(5)) button:last-child{grid-column:span 2}.land #more:has(:nth-child(5)) button:nth-last-child(4),.land #more:has(:nth-child(5)) button:nth-last-child(3){grid-column:span 3;order:2}.land #more:has(:nth-child(6)) button:first-child{grid-column:1/-1}}
+
+/* 가족의 돈과 살림 사기 */
+#cash{position:absolute;right:12px;top:12px;min-height:44px;padding:4px 12px 6px;background:var(--ink);box-shadow:0 0 0 3px var(--cream),0 0 0 6px var(--ink);text-align:right;line-height:1.2}
+#cash b{display:block;font:20px/1.2 G11B,sans-serif;color:var(--gold);white-space:nowrap}
+#cash small{display:block;font:12px/1.2 G11,sans-serif}
+#cash i{position:absolute;right:12px;top:100%;margin-top:8px;font:20px/1 G11B,sans-serif;color:#c8f0a0;text-shadow:2px 2px var(--ink),-2px 2px var(--ink),2px -2px var(--ink),-2px -2px var(--ink);opacity:0;pointer-events:none}
+#cash i.pop{animation:payin 1.6s steps(8)}
+@keyframes payin{0%{opacity:1;transform:translateY(12px)}60%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+#box .ch.shop{grid-template-columns:1fr 1fr}
+#box .shop button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:6px 6px 10px;line-height:1.3}
+#box .shop button.go{justify-content:center;padding-bottom:12px}
+#box .shop.few button.go{grid-column:1/-1}
+#box .shop button canvas{width:100%;height:auto;margin:0 0 4px}
+#box .shop button small{white-space:pre-line}
+#box .shop button.dim{background:#6b6478}
+#box .shop button.dim canvas{opacity:.8}
+.flat #box .ch.shop{grid-template-columns:repeat(4,1fr)}
+.flat #box .ch.shop.few{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.flat #box .shop.few button.go{grid-column:auto}
+.flat #box:has(.shop){width:min(760px,100%)}
+.flat .sum b{line-height:1.35}
+.flat #box>div>p{margin-bottom:6px}
+@media(max-width:360px){#box .sum{grid-template-columns:1fr}}
+@media(max-width:360px){#cash b{font-size:15px}#cash{padding:3px 9px 5px}}
+@media(prefers-reduced-motion:reduce){#cash i.pop{animation:none}}
+
+/* 프로필 */
+#me{position:absolute;right:12px;bottom:12px;width:58px;min-height:62px;padding:4px 4px 6px;background:var(--ink);box-shadow:0 0 0 3px var(--cream),0 0 0 6px var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px}
+#me canvas{width:50px;height:41px;image-rendering:pixelated}
+#me small{font:12px/1 G11,sans-serif}
+.playroom #cap{right:84px}
+#box .cmp{width:100%;border-collapse:collapse;margin:0 0 10px}
+.cmp th{font:12px/1.4 G11,sans-serif;text-align:right}
+.cmp td{text-align:right;border-bottom:2px solid #e2cda6;padding:2px 0}
+.cmp td:first-child{text-align:left}
+.cmp tr:first-child td{border:0}
+.sum .wide{grid-column:1/-1}
+.flat #box>div:has(.cmp){display:flow-root}
+.cmp td b{font:20px/1.4 G11B,sans-serif}
+@media(max-width:360px){.playroom #cap span{font:12px/1.5 G11,sans-serif;padding:6px 10px}}
