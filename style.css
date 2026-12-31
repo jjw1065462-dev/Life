@@ -346,6 +346,7 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 .land .teen button canvas{width:28px;height:28px}
 .land body.playroom #hud[data-s=teen] #mom,.playroom .land #hud[data-s=teen] #mom{flex-wrap:wrap;gap:6px 10px}
 .land #where{margin-left:0}
+.land #hud #y-hp{flex:1 0 88px}
 .flat #box.phone{width:min(560px,100%)}
 .flat #box .pmap{grid-template-columns:repeat(5,1fr);gap:8px}
 .flat #box .pmap button{min-height:78px;padding:5px 2px 6px}
@@ -594,3 +595,17 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 .flat #box.yplan .fore li{grid-template-columns:auto 1fr auto;gap:6px}
 .flat #box.yplan .fore em{display:none}
 .flat #box.yplan .fore li b{grid-column:3}
+/* 훈련소의 짧은 놀이 */
+#box.agame canvas{display:block;width:100%;height:auto;margin:0 0 8px;image-rendering:pixelated;touch-action:none;box-shadow:0 0 0 2px #17101f}
+#box.agame .gm{min-height:38px;margin:0 0 10px;color:#fff4dc}
+#box.agame .gb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+#box.agame .gb.n4{grid-template-columns:1fr 1fr}
+#box.agame .gb.n1{grid-template-columns:1fr}
+#box.agame .gb button{min-height:52px;padding:6px 4px;background:#4a5c92;color:#fff4dc;touch-action:none}
+#box.agame .gb.n1 button{background:#b8323e}
+#box.agame .gb small{display:block;margin-top:3px;color:#c9d3f0}
+#box.agame .gb .off{opacity:.4}
+.flat #box.agame{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:14px;width:min(640px,100%);align-content:start}
+.flat #box.agame .pbar{grid-column:1/-1}
+.flat #box.agame>canvas{grid-column:1;grid-row:2/6;align-self:start;float:none;width:100%;max-width:none;max-height:none;margin:0}
+.flat #box.agame :is(.gm,.gb,.ch){grid-column:2}

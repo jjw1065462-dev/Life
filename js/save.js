@@ -41,10 +41,10 @@ function save() {
 }
 // ---- 이어하기
 function lifeText(p) {
-  const s = p.stage; return s === 'sperm' ? '정자' : s === 'womb' ? `태아 ${Math.floor(p.clock / 7)}주` : s === 'birth' ? '분만' : s === 'infant' ? p.clock < 28 ? '신생아' : `영아 ${Math.floor(p.clock / 30.4)}개월` : s === 'toddler' ? `유아 만 ${Math.floor((p.clock + 365) / 365)}세` : s === 'child' ? `어린이 ${Math.min(6, Math.floor(p.clock / 365) + 1)}학년` : s === 'young' ? p.yg ? p.yg.end ? '청년 1단계 끝' : `청년 ${p.yg.d ? `${p.yg.yr}학년` : `만 ${12 + Math.floor(p.tm / 12)}세`} ${ycal(p.tm)}월` : '청년 시작' : (p.tm || 0) >= YMONTHS ? '청소년 졸업' : `청소년 ${ygrade(p.tm || 0)} ${ycal(p.tm || 0)}월`;
+  const s = p.stage; return s === 'sperm' ? '정자' : s === 'womb' ? `태아 ${Math.floor(p.clock / 7)}주` : s === 'birth' ? '분만' : s === 'infant' ? p.clock < 28 ? '신생아' : `영아 ${Math.floor(p.clock / 30.4)}개월` : s === 'toddler' ? `유아 만 ${Math.floor((p.clock + 365) / 365)}세` : s === 'child' ? `어린이 ${Math.min(6, Math.floor(p.clock / 365) + 1)}학년` : s === 'young' ? p.mil && p.mil.on ? `${AFORCE[p.mil.f]} ${ARANK[p.mil.role][p.mil.rk || 0][0]} ${ycal(p.tm)}월` : p.yg ? p.yg.end ? p.mil && p.mil.done ? '청년 2단계 끝' : '청년 1단계 끝' : `청년 ${p.yg.d && !p.yg.done ? p.yg.off ? '휴학' : `${p.yg.yr}학년` : `만 ${12 + Math.floor(p.tm / 12)}세`} ${ycal(p.tm)}월` : '청년 시작' : (p.tm || 0) >= YMONTHS ? '청소년 졸업' : `청소년 ${ygrade(p.tm || 0)} ${ycal(p.tm || 0)}월`;
 }
 function whenText(at) { if (at < 1e6) return '예전에 저장'; const m = (Date.now() - at) / 60000, d = new Date(at), h = d.getHours(); return m < 1 ? '방금' : m < 60 ? `${Math.floor(m)}분 전` : `${d.getMonth() + 1}월 ${d.getDate()}일 ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; }
-function lifeScene(p) { return { sperm: Sperm, womb: Womb, birth: p.birth.type === 'csec' ? Csec : Birth, infant: Infant, toddler: Toddler, child: Child, teen: Teen, young: Young }[p.stage]; }
+function lifeScene(p) { return { sperm: Sperm, womb: Womb, birth: p.birth.type === 'csec' ? Csec : Birth, infant: Infant, toddler: Toddler, child: Child, teen: Teen, young: p.mil && p.mil.on ? Army : Young }[p.stage]; }
 function openLife(k) {
   const P = Saves.get(k); if (!P) return; if (k !== 'auto') { const a = Saves.R.auto; if (a && a.json && a.at !== P.at) { const j = Saves.R[k]; Saves.keep(); if (k === 'prev') Saves.put('auto', j.json, j.at, j.id); } }
   P.id ||= Math.random().toString(36).slice(2, 10); Saves.R.auto = { at: P.at || 1, json: JSON.stringify(P), id: P.id }; Lobby.sex = P.sex; G.P = P; go(lifeScene(P), P.stage === 'sperm' ? P.reg || 0 : undefined);

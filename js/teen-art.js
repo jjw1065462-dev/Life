@@ -5,11 +5,11 @@ function yfine(w, h, old) { const c = old || document.createElement('canvas'); c
 // 사람: 발바닥 가운데 (x, y)는 화면 도트. face: d 앞, u 뒤, l 왼쪽, r 오른쪽. ph 걸음(서 있으면 null), cut 다리에서 덜어 낼 줄 수(키), hd 마지막으로 본 좌우
 const YCUT = {}, YLEG = 40;
 function ycell(i, cut) {
-  const [x, y, w, h] = TEENCELL[i], im = IMG[TEENCELL[i][6] ? 'young-cast' : 'teen-cast']; if (!cut) return [im, x, y, w, h]; const key = i + ':' + cut; if (YCUT[key]) return YCUT[key]; const c = document.createElement('canvas'); c.width = w; c.height = h - cut; const k = c.getContext('2d'), a = h - YLEG, n = YLEG - 8; k.drawImage(im, x, y, w, a, 0, 0, w, a);
+  const [x, y, w, h] = TEENCELL[i], im = IMG[['teen-cast', 'young-cast', 'army-cast'][TEENCELL[i][6] | 0]]; if (!cut) return [im, x, y, w, h]; const key = i + ':' + cut; if (YCUT[key]) return YCUT[key]; const c = document.createElement('canvas'); c.width = w; c.height = h - cut; const k = c.getContext('2d'), a = h - YLEG, n = YLEG - 8; k.drawImage(im, x, y, w, a, 0, 0, w, a);
   for (let j = 0; j < n - cut; j++) k.drawImage(im, x, y + a + Math.floor((j + .5) * n / (n - cut)), w, 1, 0, a + j, w, 1); k.drawImage(im, x, y + h - 8, w, 8, 0, h - cut - 8, w, 8); return YCUT[key] = [c, 0, 0, w, h - cut];
 }
 function drawDoll(n, x, y, face, ph, k = cx, cut = 0, hd = 'r') {
-  const L = TEENLOOK[n], grown = TEENLOOK[n].length <= 8 && !/^([bg]\d[123]|u\d)$/.test(n), side = face === 'l' || face === 'r', f = ph === null ? 0 : [1, 2, 3, 2][Math.floor(ph) & 3]; let r = side ? 4 : face === 'u' && L.length > 8 ? 8 : 0; if (!r && ph !== null && (grown || face === 'u')) r = 4; if (r === 4 && !side) face = hd;
+  const L = TEENLOOK[n], grown = TEENLOOK[n].length <= 8 && !/^([bg]\d[123]|u\d|a\dc?)$/.test(n), side = face === 'l' || face === 'r', f = ph === null ? 0 : [1, 2, 3, 2][Math.floor(ph) & 3]; let r = side ? 4 : face === 'u' && L.length > 8 ? 8 : 0; if (!r && ph !== null && (grown || face === 'u')) r = 4; if (r === 4 && !side) face = hd;
   const i = L[r + f], C = TEENCELL[i], [im, a, b, w, h] = ycell(i, cut), X = Math.round(x), Y = Math.round(y) - C[5] + cut; if (r === 4 && face === 'l') { k.save(); k.translate(X, 0); k.scale(-1, 1); k.drawImage(im, a, b, w, h, -C[4], Y, w, h); k.restore(); } else k.drawImage(im, a, b, w, h, X - C[4], Y, w, h);
 }
 
