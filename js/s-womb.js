@@ -124,11 +124,11 @@ const Womb = {
   async labor() {
     const P = G.P; this.busy = 1; this.care = null; say(''); P.kg0 = Math.round(this.weight() * 100) / 100; P.cm0 = Math.round((49.5 + (P.kg0 - 3.3) * 2.6) * 10) / 10; P.stage = 'birth'; P.clock = DUE; save(); this.hudPaint(); sfx('win');
     const cs = P.birth.type === 'csec', f = this.top(), row = (n, v) => `<li><span>${n}</span><b>${v}</b></li>`, i = await ask({
-      title: '280일, 진통이 시작됐습니다', text: `${P.name}, 이제 세상으로 나갈 시간입니다.`,
-      html: '<ul class="sum">' + row('몸무게', P.kg0.toFixed(2) + 'kg') + row('키', P.cm0.toFixed(1) + 'cm') + row('체력', Math.round(P.hp)) + row('스트레스', Math.round(P.stress)) + row('면역력', Math.round(P.immune)) + row('사고력', 'Lv' + Math.floor(P.think)) + row('창의력', 'Lv' + Math.floor(P.create)) + row('언어', 'Lv' + Math.floor(P.lang)) + `</ul><p>엄마가 가장 자주 한 태교는 ${CARE[f].n}입니다${f !== P.bornFav ? `. 처음에는 ${CARE[P.bornFav].n}였지만 반응을 보고 바뀌었습니다` : ''}.</p>${cs ? '<p>이 아이는 제왕절개로 태어날 차례인데, 제왕절개는 아직 만드는 중입니다. 지금은 자연분만으로 이어서 할 수 있습니다.</p>' : ''}`,
-      choices: [{ t: cs ? '자연분만으로 하기' : '분만 시작', cls: 'go' }, '태아 단계 다시 하기', '로비로 나가기']
+      title: cs ? '280일, 수술하는 날입니다' : '280일, 진통이 시작됐습니다', text: `${P.name}, 이제 세상으로 나갈 시간입니다.`,
+      html: '<ul class="sum">' + row('몸무게', P.kg0.toFixed(2) + 'kg') + row('키', P.cm0.toFixed(1) + 'cm') + row('체력', Math.round(P.hp)) + row('스트레스', Math.round(P.stress)) + row('면역력', Math.round(P.immune)) + row('사고력', 'Lv' + Math.floor(P.think)) + row('창의력', 'Lv' + Math.floor(P.create)) + row('언어', 'Lv' + Math.floor(P.lang)) + `</ul><p>엄마가 가장 자주 한 태교는 ${CARE[f].n}입니다${f !== P.bornFav ? `. 처음에는 ${CARE[P.bornFav].n}였지만 반응을 보고 바뀌었습니다` : ''}.</p>${cs ? '<p>엄마는 제왕절개로 아기를 만나기로 했습니다.</p>' : ''}`,
+      choices: [{ t: cs ? '제왕절개 시작' : '분만 시작', cls: 'go' }, '태아 단계 다시 하기', '로비로 나가기']
     });
-    if (i === 2) go(Lobby); else if (i) { G.P = newLife(P.sex); go(Womb); } else { P.birth.type = 'natural'; go(Birth); }
+    if (i === 2) go(Lobby); else if (i) { G.P = newLife(P.sex); go(Womb); } else go(cs ? Csec : Birth);
   },
   frame() { const w = this.day / 7; let n = 0; for (let i = 1; i < MOM.length; i++) if (w >= (MOM[i - 1].w + MOM[i].w) / 2) n = i; return n; },
   spot() {                                               // 아기 크기와 자리

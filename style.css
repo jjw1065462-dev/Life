@@ -61,8 +61,10 @@ button.go{background:var(--gold);color:var(--ink);box-shadow:inset 0 -4px #d99a2
 /* 태아 단계 */
 #more{display:flex;gap:10px;margin-top:10px}
 #more button{flex:1}
+@media(max-width:480px){#more{gap:8px}#more button{padding:0 4px;white-space:nowrap}#more:has(:nth-child(4)){display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:340px){#more button{font:12px/1.2 G11,sans-serif}.sexes canvas{display:none}}
 #age{font:12px/1.3 G11,sans-serif;white-space:nowrap}
-#prog,#stats,#mom{display:none}
+#prog,#stats,#mom,#hud #mom:empty{display:none}
 #hud[data-s=womb] #hearts,#hud[data-s=womb] #route,#hud[data-s=womb] #left,#hud[data-s=birth] #hearts,#hud[data-s=birth] #left{display:none}
 #hud[data-s=womb] #prog{display:block;height:6px;background:var(--deep);margin:7px 0 8px}
 #prog s{display:block;height:100%;width:0;background:var(--gold)}
@@ -93,7 +95,7 @@ button.go{background:var(--gold);color:var(--ink);box-shadow:inset 0 -4px #d99a2
 .sum li{display:flex;justify-content:space-between;border-bottom:2px solid #e2cda6}
 .sum b{font:15px/1.6 G14,sans-serif}
 @media(min-width:760px){#pad.acts{grid-template-columns:repeat(6,1fr);padding-inline:max(14px,calc(50% - 480px))}#hud[data-s=womb]{right:auto;margin:0;width:380px}#hud[data-s=womb] #hudtop{flex-wrap:wrap}#hud[data-s=womb] #hudtop .sp{display:none}#hud[data-s=womb] #age{flex:1 0 60%;text-align:right}#hud[data-s=womb] .mini{flex:1 1 90px;order:2}}
-@media(max-width:420px){#hud[data-s=womb] .mini{padding:0 7px}#hud[data-s=womb] #hudtop{gap:5px}#hud[data-s=womb] #stname{font-size:12px}}
+@media(max-width:420px){#hud[data-s=birth] .mini{padding:0 7px;white-space:nowrap}#hud[data-s=birth] #hudtop{gap:6px}#hud[data-s=womb] .mini{padding:0 7px}#hud[data-s=womb] #hudtop{gap:5px}#hud[data-s=womb] #stname{font-size:12px}}
 @media(max-height:620px){#pad.acts{grid-template-columns:repeat(6,1fr);gap:6px}.acts button{min-height:46px;flex-direction:column;gap:0}.acts canvas{display:none}#more{margin:0;grid-column:1/-1}}
 
 body.inside{--ink:#2c0f0f;--deep:#160606}
@@ -154,7 +156,7 @@ body.inside #modal{background:rgba(24,6,6,.62)}
 .land .sexes button{flex-direction:column;gap:4px;min-height:84px}
 .land #start{margin:0;min-height:54px;flex:none}
 .land #more{margin:0;flex-wrap:wrap}
-.land #more button{padding:0 6px}
+.land #more button{padding:0 4px;flex:1 1 40%;white-space:nowrap}
 .land .two button{min-height:52px;padding:0 4px 3px}
 .land .care{gap:6px;margin:0}
 .land .care button{min-height:44px;padding:3px 2px 6px;font:12px/1.3 G11B,sans-serif}
@@ -163,4 +165,4 @@ body.inside #modal{background:rgba(24,6,6,.62)}
 .land .two small{white-space:nowrap}
 @media(max-width:780px){.land .two span{font:15px/1.3 G14,sans-serif}.land #hud[data-s=womb] .mini{font:12px/1 G11,sans-serif;white-space:nowrap}.land .two small{font-size:12px;letter-spacing:-.5px}.land #hud[data-s] #stats{grid-template-columns:1.35fr 1.25fr 1fr;gap:4px 8px}.land #hud[data-s] #age{flex-basis:62%}.land .care button{letter-spacing:-.5px}}
 @media(max-width:700px){.flat #hud[data-s=sperm] #route li:not(.on){font-size:0}}
-@media(max-height:350px){.land #hud[data-s] #stname{font-size:12px;line-height:1.3}.land #hud[data-s] .mini{min-height:36px}.land #pad.acts{grid-template-columns:repeat(3,1fr);gap:5px}.land .acts button{font:12px/1.2 G11,sans-serif}.land .two button{min-height:46px}.land .care button{min-height:40px}.land .care small{display:none}.land #hud[data-s=birth] #mom u{height:5px}.land #hud[data-s=birth] #route{display:none}}
+@media(max-height:350px){.land #more{gap:6px}.land #more button{font:12px/1.2 G11,sans-serif;min-height:36px}.land .sexes button{min-height:70px}.land #start{min-height:46px}.land #hud[data-s] #stname{font-size:12px;line-height:1.3}.land #hud[data-s] .mini{min-height:36px}.land #pad.acts{grid-template-columns:repeat(3,1fr);gap:5px}.land .acts button{font:12px/1.2 G11,sans-serif}.land .two button{min-height:46px}.land .care button{min-height:40px}.land .care small{display:none}.land #hud[data-s=birth] #mom u{height:5px}.land #hud[data-s=birth] #route{display:none}}

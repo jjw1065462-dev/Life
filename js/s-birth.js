@@ -20,7 +20,7 @@ const inCav = v => (v & 255) < 150 && ((v >> 8) & 255) < 30 && ((v >> 16) & 255)
 const Birth = {
   minH: 325, mute: 1,                                    // 분만 중에는 효과음을 내지 않는다
   async enter() {
-    const P = G.P, B = P.birth; P.stage = 'birth'; P.clock = DUE; if (B.start) [P.hp, P.stress] = B.start; else B.start = [P.hp, P.stress]; P.immuneB = 0; P.maxHp = 100; B.type = 'natural'; play(''); document.body.classList.add('inside'); const h = $('hud'); h.hidden = false; h.dataset.s = 'birth'; $('hint').hidden = true;
+    const P = G.P, B = P.birth; P.stage = 'birth'; P.clock = DUE; if (B.start) [P.hp, P.stress] = B.start; else B.start = [P.hp, P.stress]; P.immuneB = 0; P.maxHp = 100; B.type = 'natural'; delete B.cs; play(''); document.body.classList.add('inside'); const h = $('hud'); h.hidden = false; h.dataset.s = 'birth'; $('hint').hidden = true;
     buildStats(['hp', 'stress', 'immune']); $('st-hp').querySelector('span').textContent = '아기 체력'; $('route').innerHTML = STEPS.map(n => `<li><i><s></s></i>${n}</li>`).join('');
     $('mom').innerHTML = [['m', '엄마 체력', '#ff9d5c'], ['w', '엄마 정신력', '#8fd0ff'], ['a', '진통', '#ff5a4a'], ['b', '참는 통증', '#e58ad8']].map(([k, n, c]) => `<div class="st" id="g-${k}" style="--c:${c}"><div><span>${n}</span><span></span></div><u><s></s></u></div>`).join('');
     Object.assign(this, { where: 'home', mode: 'open', t: 0, ph: .12, per: 5, c: 0, hold: 0, after: null, veil: null, jd: {}, nc: 0, mins: 0, pushMins: 0, dil: 0, d0: rand(2.4, 3.6), known: 0, exam: 0, broke: false, early: Math.random() < .12, ready: 0, A: 0, B: 0, spike: 0, pu: 0, bu: 0, mst: 100, will: rand(80, 98), spent: 0, zero: 0, ex: null, pan: 0, wetT: 0, askN: 0, mutter: 6, last: 0, sore: 0, epi: 0, cared: -1, told: {}, lock: 0, p: 0, pk: 0, turned: 0, inset: 0, insetOn: 0, n: 0, end: 0, drops: [], words: [], face: 0, hp0: P.hp, st0: P.stress, hard: B.comp === 'none' ? 1 : 1.3, dirty: 1, paint: 0, fr: -1, cut: 0, cry: 0, rooms: {}, asked: 0, wet: 0 });
@@ -130,10 +130,8 @@ const Birth = {
   },
   async collapse() { if (this.gone) return; this.gone = 1; sfx('bad'); await ask({ title: '엄마가 더는 버티지 못합니다', art: this.face2('r5'), scale: 2, text: ['정신력이 바닥났습니다.', '아직 양수가 터지지 않아 바로 제왕절개를 하기로 합니다.'], choices: [{ t: '수술실로 옮기기', cls: 'go' }] }); if (G.scene === this) this.surgery(1); },
   surgery(forced) { this.gone = 1; this.lock = 0; this.insetOn = 0; this.forced = forced; this.cutTo('수술실로 옮깁니다', () => { this.mode = 'gone'; this.c = 0; }, 2.2); this.wait(2.3, () => this.finishCut()); },
-  async finishCut() {                                    // 제왕절개 장면이 생기기 전까지는 결과만 보여 준다
-    const P = G.P, B = P.birth, s = 16 + (this.forced ? 6 : 0); P.hp = this.hp0; vit('stress', s); B.type = 'csec'; B.hpLoss = 0; B.stressGain = Math.max(0, Math.round((P.stress - this.st0) * 10) / 10); P.immuneB = 0; if (B.comp === 'macro') P.maxHp = 125; P.stage = 'infant'; P.clock = 0; save(); this.hudPaint(); sfx('cry'); const row = (n, v) => `<li><span>${n}</span><b>${v}</b></li>`, i = await ask({
-      title: P.sex === 'm' ? '남자아이가 태어났습니다' : '여자아이가 태어났습니다', art: this.portrait(), scale: 2, html: '<ul class="sum">' + row('몸무게', (P.kg0 || 3.3).toFixed(2) + 'kg') + row('키', (P.cm0 || 50).toFixed(1) + 'cm') + row('진통', this.clock(this.mins)) + row('비명', this.n + '번') + row('아기 체력', '그대로') + row('스트레스', '+' + Math.round(B.stressGain)) + '</ul>' + `<p>${this.forced ? '정신력이 바닥나' : '엄마의 뜻을 들어 주어'} 제왕절개로 태어났습니다. 면역력 보너스는 없고, 늘어난 스트레스는 영아 단계 중반까지 사라집니다.</p><p>수술 장면과 다음 영아 단계는 아직 만드는 중입니다.</p>`,
-      choices: [{ t: '분만 다시 하기', cls: 'go' }, '로비로 나가기'] }); go(i ? Lobby : Birth);
+  finishCut() {                                          // 진통하던 만큼의 스트레스와 시간을 가지고 수술실로 간다
+    const P = G.P, f = this.forced ? 6 : 0; vit('stress', f); go(Csec, { st: P.stress, st0: this.st0, forced: f, mins: this.mins, n: this.n });
   },
   ward(dt, c, con) {
     if (con) { this.dil = Math.min(10, this.dil + .17 * c * dt * this.eff()); this.dirty = 1; }
@@ -173,6 +171,7 @@ const Birth = {
   },
   clock(m) { const h = Math.floor(m / 60), q = Math.floor(m % 60 / 10) * 10; return h ? `${h}시간${q ? ' ' + q + '분' : ''}` : `${Math.max(1, Math.floor(m))}분`; },
   hudPaint() {
+    if (G.scene !== this) return;                        // 수술실로 넘어간 뒤에는 그리지 않는다
     const W = this.where, M = this.mode, st = W === 'home' ? 0 : W !== 'room' ? 1 : M === 'push' ? 2 : 3, v = [this.ready ? 1 : clamp((this.ph) / 2, 0, 1), W === 'home' ? 0 : W === 'ward' ? this.known / 10 : 1, W === 'room' ? this.p : 0, M === 'cut' ? 1 : M === 'out' ? .4 : 0]; $('stname').textContent = '분만'; $('age').textContent = '진통 ' + this.clock(this.mins); paintStats();
     for (const [k, x] of [['m', this.mst], ['w', this.will], ['a', this.A], ['b', this.B]]) { const e = $('g-' + k); e.firstChild.lastChild.textContent = Math.round(clamp(x, 0, 100)); e.lastChild.firstChild.style.width = clamp(x, 0, 100) + '%'; e.classList.toggle('hot', k === 'm' || k === 'w' ? x < 25 : x > 84); }
     const g = $('g-a').querySelector('span'), t = this.ex ? '내진 통증' : this.epi ? '진통(무통)' : '진통'; if (g.textContent !== t) g.textContent = t; [...$('route').children].forEach((l, i) => { l.className = i === st ? 'on' : i < st ? 'ok' : ''; l.querySelector('s').style.width = v[i] * 100 + '%'; }); this.label();

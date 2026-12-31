@@ -13,9 +13,9 @@ const Lobby = {
     const p = pad('', `<div class="sexes"><button id="sex-m">남자</button><button id="sex-f">여자</button></div><button id="start" class="go">인생 시작</button><div id="more"></div>`);
     const old = load(), more = (t, fn) => { const b = document.createElement('button'); b.className = 'mini'; b.textContent = t; b.onclick = () => { audioOn(); sfx('good'); fn(); }; $('more').append(b); };
     if (old && old.stage === 'womb') more(`태아 ${Math.floor(old.clock / 7)}주 이어하기`, () => { this.sex = old.sex; G.P = old; go(Womb); });
-    if (old && old.stage === 'birth') more('이어하기', () => { this.sex = old.sex; G.P = old; old.birth.type = 'natural'; go(Birth); });
+    if (old && old.stage === 'birth') more('이어하기', () => { this.sex = old.sex; G.P = old; go(old.birth.type === 'csec' ? Csec : Birth); });
     more('태아부터', () => { G.P = newLife(this.sex); go(Womb); });
-    more('분만부터', () => { const P = G.P = newLife(this.sex), r = Math.random(); P.hp = rand(68, 92); P.stress = rand(12, 26); P.immune = rand(22, 34); P.birth.type = 'natural'; P.birth.comp = r < .2 ? 'macro' : r < .4 ? 'breech' : 'none'; P.kg0 = Math.round((P.birth.comp === 'macro' ? rand(4.1, 4.5) : rand(2.9, 3.6)) * 100) / 100; P.cm0 = Math.round((49.5 + (P.kg0 - 3.3) * 2.6) * 10) / 10; go(Birth); });
+    for (const [n, kind] of [['자연분만부터', 'natural'], ['제왕절개부터', 'csec']]) more(n, () => { const P = G.P = newLife(this.sex), r = Math.random(); P.hp = rand(68, 92); P.stress = rand(12, 26); P.immune = rand(22, 34); P.birth.type = kind; P.birth.comp = r < .2 ? 'macro' : r < .4 ? 'breech' : 'none'; P.kg0 = Math.round((P.birth.comp === 'macro' ? rand(4.1, 4.5) : rand(2.9, 3.6)) * 100) / 100; P.cm0 = Math.round((49.5 + (P.kg0 - 3.3) * 2.6) * 10) / 10; go(kind === 'csec' ? Csec : Birth); });
     for (const s of ['m', 'f']) { const b = $('sex-' + s); b.prepend(face(s)); b.onclick = () => { audioOn(); sfx('click'); this.choose(s); }; }
     $('start').onclick = () => { audioOn(); sfx('good'); G.P = newLife(this.sex); go(Sperm); };
     this.leaves = Array.from({ length: 16 }, () => ({ x: rand(1), y: rand(1), s: rand(8, 16), p: rand(6), c: pick(['#c46268', '#d67a70', '#ec987e']) }));
