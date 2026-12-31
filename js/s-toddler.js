@@ -136,7 +136,7 @@ const Toddler = {
   tall() { return lerp(46, 64, this.grow()); },
   // ---- 시간
   update(dt) {
-    const P = G.P; this.t += dt; this.veil = clamp(this.veil + this.vd * dt / .3, 0, 1); for (const b of this.bits) b.t += dt; this.bits = this.bits.filter(b => b.t < b.l); if ((this.paint -= dt) < 0) { this.paint = .1; this.hudPaint(); } this.camera(dt); this.scenery(dt); this.people(dt); if (this.busy) return;
+    const P = G.P; this.t += dt; for (const b of this.bits) b.t += dt; this.bits = this.bits.filter(b => b.t < b.l); if ((this.paint -= dt) < 0) { this.paint = .1; this.hudPaint(); } this.camera(dt); this.scenery(dt); this.people(dt); if (this.busy) return;
     const p0 = this.day, D = this.day = Math.min(TDAYS, p0 + TPACE * dt); P.clock = D; this.payday(p0, D); P.tx = Math.round(this.x); for (const k in this.cd) this.cd[k] -= dt; for (const k in P.bored) P.bored[k] = Math.max(0, P.bored[k] - dt * .022); this.mood -= dt; if ((this.blink -= dt) < -.13) this.blink = rand(2, 4.5); this.sum += P.hp / P.maxHp * 100 * dt; this.dur += dt; P.momWill = clamp(P.momWill + .12 * dt, 0, 100);
     this.walk(dt); if (this.do) this.doing(dt); else this.near = this.down > 0 ? null : this.find();
     vit('hp', -.42 * dt); vit('stress', (P.hp < 20 ? .75 : .3) * dt); vit('immune', .03 * dt); if (this.sick > 0 && (this.sick -= dt) <= 0) { vit('immune', 4); say('열이 내렸습니다. 앓고 나서 면역력이 조금 올랐습니다', 3); }
@@ -183,7 +183,7 @@ const Toddler = {
   },
   pairArt(id) { const c = document.createElement('canvas'); c.width = 110; c.height = 84; const k = c.getContext('2d'); R(0, 0, 110, 84, '#ffd9de', k); for (let i = 0; i < 30; i++) R(hash(i, 4) * 110, hash(i, 8) * 74, 2, 2, ['#fff4dc', '#ffc3cc', '#ff9bb5'][i % 3], k); R(0, 78, 110, 6, '#d9ab74', k); [[G.P.sex, 36, 1], [id, 76, -1]].forEach(([w, x, d]) => { drawKid(x, 81, { who: w, u: 1, pose: w.length > 1 ? 'stand' : 'wave', dir: d, mood: 'happy' }, k); }); return c; },
   // ---- 그리기
-  draw() {
+  draw(dt) {
     const T = this.t, P = G.P, narrow = V.w < 330, Y = V.h - (G.land ? 44 : narrow ? 70 : 56), oy = Y - GR, cam = Math.round(this.cam), s = this.season ?? 0, S = SEASON[s], sx = x => Math.round(x - cam); R(0, 0, V.w, V.h, S.sky[0]); const H = [[this.bg[this.hkey(s)], 0], [this.bg['o' + s], DOOR], [this.bg['k' + s], GATE]]; for (const [c, x] of H) if (c && sx(x) < V.w && sx(x) + c.width > 0) cx.drawImage(c, sx(x), oy);
     if (S.fall && sx(DOOR) < V.w && sx(GATE) > 0) for (let i = 0; i < 26; i++) { const y = (hash(i, 1) * 220 + T * (14 + hash(i, 5) * 10)) % 220, x = DOOR + 8 + (hash(i, 3) * 820 + Math.sin(T + i) * 10) % 820; R(sx(x), Y - 220 + y, 2, 2, S.fall); }
     const door = (x, open) => { if (sx(x) < -60 || sx(x) > V.w + 20) return; if (open) { R(sx(x) - 1, Y - 78, 6, 78, ink); R(sx(x), Y - 77, 4, 77, '#c98f5e'); } else { R(sx(x) - 5, Y - 142, 9, 142, ink); R(sx(x) - 4, Y - 142, 7, 142, '#e9d8b8'); R(sx(x) - 4, Y - 78, 7, 78, '#c98f5e'); R(sx(x) - 3, Y - 40, 2, 4, '#ffcf4a'); } }; door(DOOR, this.day >= 183);
@@ -194,7 +194,7 @@ const Toddler = {
     // 주인공
     let X = this.x, Z = 0, pose = 'stand', ph = T * .45, dir = this.dir, lie = 0; if (this.down > 0) { pose = 'fall'; ph = T * 1.6; } else if (d) { pose = d.A.pose; ph = T * (pose === 'sing' ? 1 : pose === 'swing' ? .9 : 1.3); if (d.k === 'swing') { const a = Math.sin(T * 2.6) * .62; X = 1251 + Math.sin(a) * 60; Z = -82 + Math.cos(a) * 62 + 9; dir = 1; } else if (d.k === 'slide') { dir = 1; if (u < .36) { X = 1370; Z = -62 * u / .36; pose = 'walk'; ph = u * 9; } else if (u < .46) { X = lerp(1374, 1392, (u - .36) / .1); Z = -62; pose = 'walk'; } else if (u < .82) { const w = ((u - .46) / .36) ** 1.5; X = lerp(1394, 1452, w); Z = lerp(-60, -5, w); pose = 'swing'; } else { X = lerp(1458, 1470, (u - .82) / .18); pose = 'wave'; } } else if (d.k === 'bed') { lie = 1; X = 103; Z = -29; dir = 1; } else if (d.k === 'dad') { if (d.A.by === 'up') Z = -Math.round(Math.min(1, u / .12, (1 - u) / .1) * (lerp(58, 50, g01) + (T * .8 % 1 < .5 ? 0 : 5))); } else if (d.k === 'pee') Z = -13; } else if (this.v) { pose = g === 0 ? 'waddle' : g < 3 ? 'walk' : 'run'; ph = this.ph; if (g === 1 && this.wob > .55) pose = 'waddle'; }
     const f = drawKid(sx(X), Y + Z + (d && !d.A.lie && !['swing', 'slide'].includes(d.k) ? 1 : 0), { who: P.sex, u: g01, pose, ph, dir, mood: this.face(), t: T, blink: this.blink < 0, lie }), top = Z + f.top; if (d) this.prop(d, sx, Y, X, dir, u, T);
-    this.over(sx, Y, X, top, d, T); this.drawBits(sx, Y); if (this.veil > 0) { cx.globalAlpha = Math.ceil(this.veil * 5) / 5; R(0, 0, V.w, V.h, '#fff4dc'); cx.globalAlpha = 1; }
+    this.over(sx, Y, X, top, d, T); this.drawBits(sx, Y); this.veil = clamp(this.veil + (G.modal ? -1 : this.vd) * dt / .3, 0, 1); if (this.veil > 0) { cx.globalAlpha = Math.ceil(this.veil * 5) / 5; R(0, 0, V.w, V.h, '#fff4dc'); cx.globalAlpha = 1; }
   },
   swing(sx, Y, T, on) { const a = calmMotion && !on ? 0 : Math.sin(T * 2.6) * (on ? .62 : .05), x = 1251 + Math.sin(a) * 60, y = Y - 82 + Math.cos(a) * 62; if (sx(x) < -60 || sx(x) > V.w + 60) return; for (const o of [-9, 9]) for (let i = 0; i < 62; i += 2) R(sx(lerp(1251 + o, x + o, i / 62)), lerp(Y - 81, y, i / 62), 1, 2, i % 4 ? '#8f8aa0' : '#d8d5e2'); R(sx(x) - 13, y - 1, 26, 5, ink); R(sx(x) - 12, y, 24, 3, '#ffb14a'); },
   prop(d, sx, Y, X, dir, u, T) {

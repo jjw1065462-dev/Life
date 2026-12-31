@@ -26,9 +26,10 @@ addEventListener('keyup', e => { if (MOVEKEY[e.code]) G.keys[MOVEKEY[e.code]] = 
 addEventListener('blur', () => { G.keys = {}; });
 let last = 0;
 function frame(now) {
+  requestAnimationFrame(frame);                         // 먼저 예약해 두어, 한 장면에서 오류가 나도 화면이 멈추지 않는다
   const dt = Math.min(.04, (now - last) / 1000 || 0); last = now; G.t += dt;
   if (!G.modal) { G.scene.update(dt); if (capTimer > 0 && (capTimer -= dt) <= 0) say(''); }
-  G.scene.draw(dt); tickAudio(); requestAnimationFrame(frame);
+  G.scene.draw(dt); tickAudio();
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ sex: Lobby.sex, at: G.scene === Sperm ? Sperm.reg : -1, P: G.scene === Womb || G.scene === Birth || G.scene === Csec || (G.scene === Infant && G.P.stage === 'infant') || (G.scene === Toddler && G.P.stage === 'toddler') || (G.scene === Child && G.P.stage === 'child') || G.scene === Teen ? G.P : null }));

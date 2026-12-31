@@ -11,7 +11,7 @@ Object.assign(Teen, {
   palFill(force) {
     const P = G.P; if (P.pals && !force) return; P.pals = {};
     for (const id in YPAL) { const same = id !== 'x' && !YPAL[id].bad && this.psex(id) === P.sex, f = P.friends && P.friends[id]; P.pals[id] = { c: same ? clamp(20 + (f ? f.c : rand(0, 2.5)) * 9 + (P.pal && P.pal.id === id ? 14 : 0), 12, 76) : YPAL[id].bad ? 4 : 6 + (P.love && P.love.id === id ? 12 : 0), l: 0, met: same ? 1 : 0, t: P.tm, no: -9 }; }
-    P.mind = clamp((30 - P.rebel) * .5, -10, 12); P.smoke = { n: 0, habit: 0 }; Object.assign(P, { viol: 0, hide: 0, record: null, hurt: 0, sorry: 0, vol: 0, lover: null, exes: [], firstKiss: null, safe: 1, touch: {}, card: 0, evTm: -1 }); for (const k in P.seenHome) if (k[0] === '_') delete P.seenHome[k];
+    P.mind = clamp((30 - P.rebel) * .5, -10, 12); P.smoke = { n: 0, habit: 0 }; Object.assign(P, { viol: 0, hide: 0, record: null, hurt: 0, sorry: 0, vol: 0, lover: null, exes: [], firstKiss: null, touch: {}, card: 0, evTm: -1 }); for (const k in P.seenHome) if (k[0] === '_') delete P.seenHome[k];
   },
   psex(id) { return id === 'x' ? (G.P.sex === 'm' ? 'f' : 'm') : id[0] === 'b' ? 'm' : 'f'; }, pn(id) { return id === 'x' ? YXNAME[this.psex('x')] : YPAL[id].n; }, opp(id) { return this.psex(id) !== G.P.sex && !YPAL[id].bad; },
   plook(id) { return id === 'x' ? this.psex('x') + [1, 3, 2, 4][this.grow4()] : id + (G.P.tm < 36 ? 1 : 2); }, isLove(id) { const L = G.P.lover; return !!L && L.id === id; },
@@ -76,9 +76,8 @@ Object.assign(Teen, {
     const P = G.P, L = P.lover; if (!L) return; const id = L.id, q = P.pals[id], nm = this.pn(id), d = P.tm - L.since, fk = P.firstKiss; this.busy = 1; this.joy = null;
     const v = await ymodal('phone kin lovebox', (b, done) => {
       b.innerHTML = `<div class="pbar"><b>${this.clock()}</b><span>${this.title(id)} ${nm}</span></div>`; const t = document.createElement('div'); t.className = 'lvt'; const c = this.pairY(id, 'hand'); t.append(c); b.append(t); const i = document.createElement('div'); i.innerHTML = `<ul class="pb"><li><span>호감도</span><u><s style="width:${q.l}%;background:${YLAV}"></s></u><i>${Math.round(q.l)}</i></li><li><span>친밀도</span><u><s style="width:${q.c}%;background:${YGRN}"></s></u><i>${Math.round(q.c)}</i></li></ul><p>${d ? `사귄 지 ${d}달째입니다.` : '이번 달부터 사귀고 있습니다.'} ${fk ? fk.id === id ? `첫 키스는 만 ${fk.age}세 ${ycal(fk.tm)}월이었습니다.` : '' : ''}<br>한 달 동안 연락이 없으면 호감도가 많이 줄어듭니다.</p>`; b.append(i);
-      const s = document.createElement('button'); s.className = 'sw'; s.id = 'lv-safe'; const paint = () => { s.innerHTML = `<span>건전한 연애 생활 보내기</span><b>${P.safe ? '켜짐' : '꺼짐'}</b><small>켜 두면 고2 이후의 무거운 이야기가 어떤 경우에도 생기지 않습니다</small>`; s.classList.toggle('on', !!P.safe); }; paint(); s.onclick = () => { sfx('click'); if (P.safe) return done('safe'); P.safe = 1; paint(); save(); }; b.append(s);
       const h = document.createElement('div'); h.className = 'ch'; for (const [t, k, cls] of [['닫기', null, 'go'], ['헤어지자고 말하기', 'bye', '']]) { const e = Object.assign(document.createElement('button'), { textContent: t, className: cls, id: 'lv-' + (k || 'x') }); e.onclick = () => { sfx('click'); done(k); }; h.append(e); } b.append(h);
-    }); if (G.scene !== this) return; if (v === 'safe') { const i = await ask({ title: '설정을 끌까요?', text: ['끄면 고2 이후 오래 사귄 연인과의 사이에서 임신을 다루는 무거운 이야기가 생길 수 있습니다. 언제든 다시 켤 수 있습니다.', '이 이야기는 아직 만드는 중이라 지금은 꺼도 달라지는 것이 없습니다.'], choices: [{ t: '켜 둔다', cls: 'go' }, '끈다'] }); if (G.scene !== this) return; if (i) P.safe = 0; this.busy = 0; save(); return this.loveBox(); }
+    }); if (G.scene !== this) return;
     if (v === 'bye') { const i = await ask({ title: `${J(nm, '과', '와')} 헤어질까요?`, art: ybust([this.plook(id)], '#cfdbe8'), scale: 3, text: '헤어지면 호감도와 친밀도가 많이 줄어듭니다.', choices: [{ t: '조금 더 생각한다', cls: 'go' }, '헤어지자고 말한다'] }); if (G.scene !== this) return; if (i) { await this.bye(id, 1); if (G.scene === this) save(); return; } } this.busy = 0;
   },
   // ---- 핸드폰의 친구 창

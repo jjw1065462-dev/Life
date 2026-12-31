@@ -148,7 +148,7 @@ const Child = Object.assign(Object.create(Toddler), {
   },
   // ---- 시간
   update(dt) {
-    const P = G.P; this.t += dt; this.veil = clamp(this.veil + this.vd * dt / .3, 0, 1); for (const b of this.bits) b.t += dt; this.bits = this.bits.filter(b => b.t < b.l); if ((this.paint -= dt) < 0) { this.paint = .1; this.hudPaint(); } this.camera(dt); this.scenery(dt); this.people(dt); if (this.busy) return;
+    const P = G.P; this.t += dt; for (const b of this.bits) b.t += dt; this.bits = this.bits.filter(b => b.t < b.l); if ((this.paint -= dt) < 0) { this.paint = .1; this.hudPaint(); } this.camera(dt); this.scenery(dt); this.people(dt); if (this.busy) return;
     const p0 = this.day, D = this.day = Math.min(CDAYS, p0 + CPACE * dt), dy = (D - p0) / 365; P.clock = D; this.payday(p0, D); P.tx = Math.round(this.x); for (const k in this.cd) this.cd[k] -= dt; for (const k in P.bored) P.bored[k] = Math.max(0, P.bored[k] - dt * .022); this.mood -= dt; if ((this.blink -= dt) < -.13) this.blink = rand(2, 4.5); P.momWill = clamp(P.momWill + .1 * dt, 0, 100);
     this.walk(dt); if (this.do) this.doing(dt); else this.near = this.down > 0 ? null : this.find();
     vit('hp', -.4 * dt); vit('stress', (P.hp < 20 ? .85 : .52) * dt); vit('immune', (58 - P.immune) * .0016 * dt); P.clean = clamp((P.clean ?? 50) - .9 * dt, 0, 100); P.hpA = lerp(P.hpA ?? P.hp, P.hp, Math.min(1, dt * .02)); P.cm += this.rate() * dy; { const i = Math.min(5, Math.floor(this.year())), L = CTPW[P.sex]; P.power = Math.min(30, P.power + (L[i + 1] - L[i]) * dy); }
@@ -196,7 +196,7 @@ const Child = Object.assign(Object.create(Toddler), {
   // ---- 그리기
   arrowY(k, f) { return f ? this.nameY(f) - 10 : { mom: this.call ? 86 : 111, dad: this.dad.hug > 0 ? 88 : 114, bed: 60, shelf: 94, table: 96, desk: 80, bus1: 98, bus2: 98, shop: 86, snack: 86, lib: 60, sir: 114, board: 72, class: 62, sci: 66, lunch: 62, bar: 106, ball: 70, duck: 48, fort: 76, bug: 40, bench: 48, bike: 56, tkd: 60, scale: 112, swim: 60 }[k] || 52; },
   nameY(f) { const u = this.peer01(f.id), b = FRIENDS[f.id].body; return lerp(70, 92, u) + (b === '큰 키' ? 4 : b === '작은 키' ? -6 : 0); },
-  draw() {
+  draw(dt) {
     const T = this.t, P = G.P, narrow = V.w < 330, Y = V.h - (G.land ? 44 : narrow ? 70 : 56), oy = Y - GR, cam = Math.round(this.cam), s = this.season ?? 0, S = SEASON[s], sx = x => Math.round(x - cam), vis = (x, m = 60) => sx(x) > -m && sx(x) < V.w + m, r = (x, y, w, h, c) => R(sx(x), y, w, h, c); R(0, 0, V.w, V.h, S.sky[0]);
     for (const [k, x] of this.zones(s)) { const c = this.bg[k]; if (c && sx(x) < V.w && sx(x) + c.width > 0) cx.drawImage(c, sx(x), oy); }
     if (S.fall) for (const [a, w] of [[CD, CT - CD], [CT + 726, CS - CT - 726], [CS, CP - CS]]) if (sx(a) < V.w && sx(a + w) > 0) for (let i = 0; i < 24; i++) { const y = (hash(i, 1) * 220 + T * (14 + hash(i, 5) * 10)) % 220, x = a + 8 + (hash(i, 3) * w + Math.sin(T + i) * 10) % (w - 10); R(sx(x), Y - 220 + y, 2, 2, S.fall); }
@@ -211,7 +211,7 @@ const Child = Object.assign(Object.create(Toddler), {
       else if (k === 'bike') { const a = u * Math.PI * 2; X = 3410 + Math.cos(a) * 90; dir = Math.sin(a) > 0 ? -1 : 1; Z = -8; this.spin = u * 40; } else if (k === 'swim') { const a = u * Math.PI * 2; X = 4078 - Math.cos(a) * 88; dir = Math.sin(a) > 0 ? 1 : -1; Z = Math.round(H - 26 + Math.sin(T * 5)); cut = Y + 8; }
     } else if (this.v) { pose = Math.abs(this.v) > 70 ? 'run' : 'walk'; ph = this.ph; } else if (['sad', 'sick'].includes(this.face())) pose = 'tired';
     if (k === 'bike') bikeArt(sx(X), Y, T, dir, this.spin * dir); if (k !== 'class' && vis(CT + 235)) schairArt((x, y, w, h, c) => r(x, Y - GR + y, w, h, c), CT + 235); if (cut) { cx.save(); cx.beginPath(); cx.rect(0, 0, V.w, cut); cx.clip(); } const f = drawKid(sx(X), Y + Z + (d && !lie && !cut && Z === 0 ? 1 : 0), { who: P.sex, u: KU, pose, ph, dir, mood: this.face(), t: T, blink: this.blink < 0, lie }), top = Z + f.top; if (cut) cx.restore(); if (d) this.prop(d, sx, Y, X, dir, u, T, r);
-    this.over(sx, Y, X, top, d, T); this.drawBits(sx, Y); if (this.veil > 0) { cx.globalAlpha = Math.ceil(this.veil * 5) / 5; R(0, 0, V.w, V.h, '#fff4dc'); cx.globalAlpha = 1; }
+    this.over(sx, Y, X, top, d, T); this.drawBits(sx, Y); this.veil = clamp(this.veil + (G.modal ? -1 : this.vd) * dt / .3, 0, 1); if (this.veil > 0) { cx.globalAlpha = Math.ceil(this.veil * 5) / 5; R(0, 0, V.w, V.h, '#fff4dc'); cx.globalAlpha = 1; }
   },
   prop(d, sx, Y, X, dir, u, T, r) {
     const k = d.k; if (k === 'bed') Toddler.prop.call(this, d, sx, Y, X, dir, u, T);

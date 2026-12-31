@@ -429,12 +429,8 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 #box .fam.pal .two{grid-column:1/-1}
 #box .fam.pal .two button{white-space:nowrap}
 #box .lvt canvas{margin:0 auto 10px}
-#box .sw{width:100%;display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:left;padding:10px 12px;background:#2e3654;color:#fff4dc;margin-bottom:12px;font:14px/1.3 G14,sans-serif}
-#box .sw.on{background:#5d4a86}
-#box .sw small{grid-column:1/-1;color:#d9d3f0}
 .land #box.lovebox{display:grid;grid-template-columns:auto 1fr;column-gap:14px}
 .land #box.lovebox .lvt canvas{width:132px!important;height:auto}
-.land #box.lovebox .sw{grid-column:1/-1}
 .land #box.talk{width:min(660px,100%);display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:start}
 .land #box .th{grid-row:1/3;margin:0;grid-template-columns:76px 1fr}
 .land #box .th canvas{width:76px;height:73px}
