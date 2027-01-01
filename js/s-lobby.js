@@ -1,6 +1,6 @@
 // 로비: 해 질 녘 학교 앞. 고른 성별의 어린이, 청소년, 청년이 나란히 선다
 const IMG = {};
-const loadImages = names => Promise.all(names.map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = 'img/' + n + '.png'; IMG[n] = i; })));
+const loadImages = names => Promise.all(names.map(n => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = 'img/' + n + '.png'; IMG[n] = i; }))).then(r => { if (typeof stImgs === 'function' && G.P) stImgs(names); return r; });   // 뒤늦게 불러온 그림도 꾸민 모습으로
 const AGES = ['child', 'teen', 'adult'];
 function face(sex) {                                   // 단추에 넣을 얼굴
   const c = document.createElement('canvas'); c.width = c.height = 32; const s = IMG['teen_' + sex], w = sex === 'm' ? 24 : 30;
