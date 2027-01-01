@@ -308,7 +308,7 @@ const Birth = {
   },
   layout() {
     const W = this.where, narrow = slim(), mid = !narrow && V.w < 490, cam = narrow || mid, hb = hudEnd(); if (W === 'home') return { narrow, mid, cam, hb, x: narrow ? Math.round((V.w - 178) / 2) - 16 : Math.round(V.w * .5 - (mid ? 104 : 60)), y: Math.round(Math.max(V.h - 398, Math.min(narrow ? hb + 4 : 8, V.h - (G.land ? 345 : 290)))) };
-    const y = Math.round(Math.min(V.h - 172, Math.max(V.h * .74 - 150, narrow ? hb + (W === 'room' ? 116 : 104) : V.w > 420 || G.land ? 119 : hb + 34))), f = this.mode === 'open' ? 0 : sm(clamp(this.p * 1.6, 0, 1)); return { narrow, mid, cam, hb, y, x: mid ? Math.round(lerp(18, V.w - 492, W === 'room' ? f : W === 'ward' ? sm(this.pan) : 0)) : narrow ? (W === 'room' ? Math.round(lerp(-(296 - V.w * .62), -(422 - V.w), f)) : Math.round(lerp(2, V.w * .5 - 318, sm(this.pan)))) : Math.round(Math.max(18, V.w * .5 - 240)) };
+    const y = Math.round(Math.min(V.h - 172, Math.max(V.h * .74 - (bwOn() && !G.land ? 134 : 150), narrow ? hb + (W === 'room' ? 116 : 104) : V.w > 420 || G.land ? 119 : hb + 34))), f = this.mode === 'open' ? 0 : sm(clamp(this.p * 1.6, 0, 1)); return { narrow, mid, cam, hb, y, x: mid ? Math.round(lerp(18, V.w - 492, W === 'room' ? f : W === 'ward' ? sm(this.pan) : 0)) : narrow ? (W === 'room' ? Math.round(lerp(-(296 - V.w * .62), -(422 - V.w), f)) : Math.round(lerp(2, V.w * .5 - 318, sm(this.pan)))) : Math.round(Math.max(18, V.w * .5 - 240)) };
   },
   resize() { this.rooms = {}; },
   piece(n, x, y) { const z = this.storm && HBP[n] && IMG['birth-home'], q = bwOn(), m = q && (this.storm && n === 'arm' ? BWP[q].armh : BWP[q][n]), [a, b, w, h, u, v] = m || (z ? HBP[n] : BP[n]); cx.drawImage(m ? IMG['bw-' + q] : z || IMG.birth, a, b, w, h, x + u, y + v, w, h); },
