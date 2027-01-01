@@ -147,7 +147,7 @@ const Womb = {
     const up = IMG[this.upk || 'mom-up'], body = IMG['mom' + n], pose = this.care && !this.still ? CARE[this.care.k].pose : 0, X = x0 + sx, U = this.ux | 0, W = UPW + U;
     if (pose === 1 || pose === 2) cx.drawImage(up, pose * W, MOM_ROWS * UPH, W, UPH - SEAM + 2, X - U + (pose === 2 ? M.d : 0), y0 + SEAM - 2, W, UPH - SEAM + 2);
     if (pose !== 1) cx.drawImage(up, U, MOM_ROWS * UPH, 172, 100, X, y0 + SEAM, 172, 100);
-    cx.drawImage(body, X, y0 + SEAM);
+    { const [b, o] = this.key ? wbody(this.key, n) : [body, 0]; cx.drawImage(b, X - o, y0 + SEAM); }
     this.inside(M, X, y0, T);
     cx.drawImage(up, pose * W, M.u * UPH, W, UPH, X - U, y0, W, UPH);
     this.mimic(pose, X, y0, T);

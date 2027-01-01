@@ -24,6 +24,14 @@ const WVIEW = Object.assign(Object.create(Womb), {
     const a = cx, vw = V.w, vh = V.h, sh = G.shake; cx = k; V.w = w; V.h = h; G.shake = 0; try { Womb.draw.call(this); if (this.echo) this.echo.forEach((e, i) => { const x = w - 92, y = 6 + i * 74; R(x - 3, y - 3, 92, 74, '#17101f', k); R(x - 1, y - 1, 88, 70, '#8fb5aa', k); k.drawImage(e, 23, 13, 86, 68, x, y, 86, 68); }); } finally { cx = a; V.w = vw; V.h = vh; G.shake = sh; }
   }
 });
+// 사람마다 다른 아랫몸: 줄마다 바깥선을 WUP.b 만큼 옮겨 그려 둔다 (art/tools/wife_shape.py 와 같은 셈)
+const WBODC = {};
+function wbody(key, n) {
+  const im = IMG['mom' + n], W = WUP[key]; if (!W || !W.b || !im || !im.width) return [im, 0]; const id = key + n; if (WBODC[id]) return [WBODC[id], 8];
+  const c = document.createElement('canvas'), k = c.getContext('2d'), w = im.width; c.width = w + 8; c.height = im.height; let y = 0;
+  for (const [d, h] of W.b) for (let i = 0; i < h && y < im.height; i++, y++) { const a = WAX[y], g = Math.abs(d); if (!d) { k.drawImage(im, 0, y, w, 1, 8, y, w, 1); continue; } k.drawImage(im, a, y, w - a, 1, 8 + a, y, w - a, 1); if (d > 0) { k.drawImage(im, 0, y, a, 1, 8 - d, y, a, 1); k.drawImage(im, a, y, 1, 1, 8 + a - d, y, d, 1); } else k.drawImage(im, 0, y, a - g, 1, 8 + g, y, a - g, 1); }
+  return [WBODC[id] = c, 8];
+}
 const wkey = id => id === 'me' || id[0] === 'x' ? 'me' : WUP[id] ? id : WLOVE[id] && WUP[WLOVE[id].b] ? WLOVE[id].b : 'me';
 const wday = mo => clamp(mo * 30 + 8, 36, 276), wgrow = d => { const w = d / 7; return Math.exp(.578 + .332 * w - .00354 * w * w) / 3619; };   // 태어날 때의 몸무게에 견준 지금
 const WLEN = keyed([[35, .2], [63, 2.4], [98, 9], [128, 20], [158, 28], [188, 36], [218, 41], [248, 46], [280, 50]]);
