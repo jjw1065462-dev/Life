@@ -5,9 +5,10 @@ const Sperm = {
   enter(reg = 0) {
     makeArt(); makeCrown(); play('sperm'); $('hud').hidden = false; $('hud').dataset.s = 'sperm'; document.body.classList.add('inside'); $('stname').textContent = '정자'; $('route').innerHTML = REG.map(r => `<li><i><s></s></i>${r.n}</li>`).join('');
     this.took = 0; this.time = 0; this.pals = []; this.motes = Array.from({ length: 34 }, () => ({ x: rand(2000), y: rand(-110, 110), s: pick([1, 1, 2]), p: rand(6) }));
-    this.bub = []; this.start(typeof reg === 'number' ? reg : 0); this.camY = this.y;
+    this.bub = []; this.asked = 0; this.start(typeof reg === 'number' ? reg : 0); this.camY = this.y; if (!G.alt) return;   // 청년기에 아기를 기다릴 때: 나팔관 앞에서 짧게
+    pad('one', '<button id="sp-skip"><span>건너뛰기</span><small>하지 않고 결과만 보기</small></button>'); $('sp-skip').onclick = () => { if (G.modal || this.asked || this.mode === 'fert') return; audioOn(); sfx('click'); this.asked = 1; G.alt.done({ skip: 1 }); };
   },
-  exit() { document.body.classList.remove('inside'); $('hud').hidden = true; $('hint').hidden = true; say(''); },
+  exit() { document.body.classList.remove('inside'); $('hud').hidden = true; $('hint').hidden = true; pad(); say(''); },
   start(reg) {
     this.reg = reg; this.shown = -1; this.x = REG[reg].x + (reg ? 30 : 0); this.y = at(MID, this.x); this.vy = 0; this.hp = 3; this.inv = 0; this.beat = 0; this.mode = 'ready'; this.end = 0; this.drill = 0; this.hist = []; this.wait = 0;
     this.obs = this.build(); $('hint').style.top = ''; this.hint('화면을 탭하면 헤엄칩니다'); this.hearts();
@@ -33,7 +34,7 @@ const Sperm = {
   },
   hurt(n = 1) {
     if (this.inv > 0 || this.mode !== 'swim') return; this.hp -= n; this.inv = 1.4; this.hearts(); sfx('hit'); if (!calmMotion) G.shake = 5;
-    if (this.hp <= 0) { this.mode = 'lost'; this.wait = 1.9; this.took++; say('힘이 다했습니다. 다음 정자가 이어받습니다'); }
+    if (this.hp <= 0) { this.mode = 'lost'; this.wait = 1.9; this.took++; say(G.alt && this.took > 1 ? '이번 달은 여기까지입니다' : '힘이 다했습니다. 다음 정자가 이어받습니다'); }
   },
   update(dt) {
     const T = this.time += dt; this.beat = Math.max(0, this.beat - dt * 2.6); this.inv -= dt; this.wait -= dt; G.shake = Math.max(0, G.shake - dt * 14);
@@ -45,7 +46,7 @@ const Sperm = {
       this.vy = clamp(this.vy + g * dt, -120, 135); this.y += this.vy * dt;
       const a = at(TOP, this.x) + 7, b = at(BOT, this.x) - 7; if (this.y < a) { this.y = a; this.vy = 40; this.hurt(); } else if (this.y > b) { this.y = b; this.vy = -92; this.hurt(); }
       if (this.x > EX - 250) { this.mode = 'egg'; this.dock = 0; this.inv = 0; say(''); }
-    } else if (this.mode === 'lost') { this.vy = lerp(this.vy, 16, dt * 3); this.y = Math.min(this.y + this.vy * dt, at(BOT, this.x) - 8); if (this.wait < 0) { this.start(this.reg); this.shown = this.reg; } }
+    } else if (this.mode === 'lost') { this.vy = lerp(this.vy, 16, dt * 3); this.y = Math.min(this.y + this.vy * dt, at(BOT, this.x) - 8); if (this.wait < 0) { if (G.alt && this.took > 1) { if (!this.asked) { this.asked = 1; G.alt.done({ win: 0 }); } return; } this.start(this.reg); this.shown = this.reg; } }
     else if (this.mode === 'egg') {
       const gx = EX - 88 + this.drill * 26; this.y = lerp(this.y, 0, 1 - Math.exp(-dt * 2.2)); this.vy = 0;
       if (!this.dock) { this.x = Math.min(gx, this.x + 52 * dt); if (this.x >= gx - .5) { this.dock = 1; this.hint('빠르게 연타하세요!'); $('hint').style.top = (Math.min(V.h - 44, V.h * .54 + 104) + 13) / V.h * 100 + '%'; } }
@@ -67,7 +68,7 @@ const Sperm = {
     const n = this.mode === 'fert' ? 0 : Math.round(Math.exp(left(this.x)) - (this.time * 37 % 97)); if ((this.ct = (this.ct || 0) - dt) < 0) { this.ct = .12; $('left').firstElementChild.textContent = this.mode === 'fert' ? '난자에 들어간 정자' : '남은 정자'; $('count').textContent = (this.mode === 'fert' ? 1 : n).toLocaleString('ko-KR') + '마리'; [...$('route').children].forEach((l, i) => { const a = REG[i].x, b = i < 4 ? REG[i + 1].x : EX - 80; l.className = i === reg ? 'on' : i < reg ? 'ok' : ''; l.querySelector('s').style.width = clamp((this.x - a) / (b - a), 0, 1) * 100 + '%'; }); }
   },
   async finish() {
-    const P = G.P, m = P.sex === 'm', i = await ask({
+    if (G.alt) return G.alt.done({ win: 1, took: this.took }); const P = G.P, m = P.sex === 'm', i = await ask({
       title: m ? '남자아이가 생겼습니다' : '여자아이가 생겼습니다', art: egg(4, 1), scale: 1,
       text: [(m ? 'Y' : 'X') + ' 염색체를 가진 정자가 난자에 도착했습니다.', this.took ? `${this.took + 1}번째 정자가 해냈고, ${Math.round(this.time)}초 걸렸습니다.` : `한 번도 쓰러지지 않고 ${Math.round(this.time)}초 만에 해냈습니다.`],
       choices: [{ t: '태아 단계로', cls: 'go' }, '정자 단계 다시 하기', '로비로 나가기']

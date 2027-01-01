@@ -27,7 +27,7 @@ const Saves = {
   },
   meet(k, at, json) {                                     // 계정에 있던 것이 더 새것이면 받아들인다
     if (at <= (this.R[k] ? this.R[k].at : 0)) return; const p = json ? pack(json) : null; if (json && !p) return;
-    if (k === 'auto' && G.scene && G.scene !== Lobby && G.P) { if (p && p.id !== G.P.id && p.stage !== 'sperm' && at > (this.R.prev ? this.R.prev.at : 0)) this.put('prev', json, at, p.id); return; } this.put(k, json, at, p && p.id, 1);
+    if (k === 'auto' && G.scene && G.scene !== Lobby && G.P) { if (p && p.id !== lifeP().id && p.stage !== 'sperm' && at > (this.R.prev ? this.R.prev.at : 0)) this.put('prev', json, at, p.id); return; } this.put(k, json, at, p && p.id, 1);
   },
   async push() {
     if (this.busy || !this.ready || !this.col) return; this.busy = 1;
@@ -35,8 +35,9 @@ const Saves = {
   },
   where() { return this.ready && !this.bad ? '이 기기와 클로드 계정에 저장됩니다. 같은 계정이면 다른 기기에서도 이어 할 수 있습니다.' : this.wait ? '계정 저장을 연결하는 중입니다.' : this.local ? '이 기기의 브라우저에 저장됩니다.' : '이 화면에서는 저장이 막혀 있어 창을 닫으면 사라집니다.'; }
 };
+const lifeP = () => G.alt ? G.alt.P : G.P;                // 잠깐 다른 몸(아기)을 움직이는 동안에도 내 인생은 이것이다
 function save() {
-  const P = G.P; if (!P) return; if (G.scene === Sperm) P.reg = Sperm.reg; P.id ||= Math.random().toString(36).slice(2, 10); P.at = Date.now();
+  if (G.alt) return; const P = G.P; if (!P) return; if (G.scene === Sperm) P.reg = Sperm.reg; P.id ||= Math.random().toString(36).slice(2, 10); P.at = Date.now();
   const a = Saves.R.auto; if (a && a.json && a.id !== P.id) Saves.keep(); Saves.put('auto', JSON.stringify(P), P.at, P.id);
 }
 // ---- 이어하기
@@ -47,13 +48,13 @@ function whenText(at) { if (at < 1e6) return '예전에 저장'; const m = (Date
 function lifeScene(p) { return { sperm: Sperm, womb: Womb, birth: p.birth.type === 'csec' ? Csec : Birth, infant: Infant, toddler: Toddler, child: Child, teen: Teen, young: p.mil && p.mil.on ? Army : Young }[p.stage]; }
 function openLife(k) {
   const P = Saves.get(k); if (!P) return; if (k !== 'auto') { const a = Saves.R.auto; if (a && a.json && a.at !== P.at) { const j = Saves.R[k]; Saves.keep(); if (k === 'prev') Saves.put('auto', j.json, j.at, j.id); } }
-  P.id ||= Math.random().toString(36).slice(2, 10); Saves.R.auto = { at: P.at || 1, json: JSON.stringify(P), id: P.id }; Lobby.sex = P.sex; G.P = P; go(lifeScene(P), P.stage === 'sperm' ? P.reg || 0 : undefined);
+  P.id ||= Math.random().toString(36).slice(2, 10); Saves.R.auto = { at: P.at || 1, json: JSON.stringify(P), id: P.id }; Lobby.sex = P.sex; G.alt = null; G.P = P; go(lifeScene(P), P.stage === 'sperm' ? P.reg || 0 : undefined);
 }
 const slotFace = (b, L) => { b.classList.add('slots'); [...b.querySelectorAll('.ch button')].forEach((e, i) => { const p = L[i]; if (p) e.prepend(face(p.sex)); }); };
 async function saveBox() {
-  const K = ['s1', 's2', 's3'], L = K.map(k => Saves.get(k)), from = G.scene; const i = await ask({ title: '저장하기', text: [`지금: ${lifeText(G.P)}`, '하던 게임은 자동으로도 저장됩니다. 따로 남겨 두고 싶은 때를 칸에 저장하세요.'], choices: [...K.map((k, n) => L[n] ? { t: `${SLOTNAME[k]}: ${lifeText(L[n])}`, sub: `${whenText(L[n].at || 1)} 저장, 누르면 덮어쓰기` } : { t: `${SLOTNAME[k]}: 비어 있음`, sub: '여기에 저장' }), { t: '닫기', cls: 'go' }], onOpen: b => slotFace(b, L) }); if (i > 2 || G.scene !== from) return;
-  if (L[i]) { const y = await ask({ title: `${SLOTNAME[K[i]]}에 덮어쓸까요?`, text: `${lifeText(L[i])} 저장이 지워지고 ${lifeText(G.P)} 저장이 들어갑니다.`, choices: ['덮어쓰기', { t: '돌아가기', cls: 'go' }] }); if (G.scene !== from) return; if (y) return saveBox(); }
-  save(); Saves.put(K[i], JSON.stringify(G.P), G.P.at, G.P.id); await Promise.race([Saves.push(), new Promise(r => setTimeout(r, 2500))]); if (G.scene !== from) return; sfx('good'); await ask({ title: `${SLOTNAME[K[i]]}에 저장했습니다`, text: [lifeText(G.P), Saves.where()] });
+  const K = ['s1', 's2', 's3'], L = K.map(k => Saves.get(k)), from = G.scene; const i = await ask({ title: '저장하기', text: [`지금: ${lifeText(lifeP())}`, '하던 게임은 자동으로도 저장됩니다. 따로 남겨 두고 싶은 때를 칸에 저장하세요.'], choices: [...K.map((k, n) => L[n] ? { t: `${SLOTNAME[k]}: ${lifeText(L[n])}`, sub: `${whenText(L[n].at || 1)} 저장, 누르면 덮어쓰기` } : { t: `${SLOTNAME[k]}: 비어 있음`, sub: '여기에 저장' }), { t: '닫기', cls: 'go' }], onOpen: b => slotFace(b, L) }); if (i > 2 || G.scene !== from) return;
+  if (L[i]) { const y = await ask({ title: `${SLOTNAME[K[i]]}에 덮어쓸까요?`, text: `${lifeText(L[i])} 저장이 지워지고 ${lifeText(lifeP())} 저장이 들어갑니다.`, choices: ['덮어쓰기', { t: '돌아가기', cls: 'go' }] }); if (G.scene !== from) return; if (y) return saveBox(); }
+  save(); Saves.put(K[i], JSON.stringify(lifeP()), lifeP().at, lifeP().id); await Promise.race([Saves.push(), new Promise(r => setTimeout(r, 2500))]); if (G.scene !== from) return; sfx('good'); await ask({ title: `${SLOTNAME[K[i]]}에 저장했습니다`, text: [lifeText(lifeP()), Saves.where()] });
 }
 async function loadBox() {
   const from = G.scene; if (from !== Lobby) save(); const K = Object.keys(SLOT).filter(k => Saves.has(k) && (from === Lobby || k !== 'auto')), L = K.map(k => Saves.get(k)); const i = await ask({ title: '이어하기', text: K.length ? Saves.where() : ['저장한 게임이 아직 없습니다.', Saves.where()], choices: [...K.map((k, n) => ({ t: lifeText(L[n]), sub: `${SLOTNAME[k]}, ${whenText(L[n].at || 1)}` })), { t: '닫기', cls: 'go' }], onOpen: b => slotFace(b, L) }); if (i >= K.length || G.scene !== from) return;

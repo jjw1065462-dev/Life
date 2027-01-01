@@ -1,6 +1,6 @@
 // 장면 전환과 화면 갱신
 const isY = () => G.scene === Teen || G.scene === Young || G.scene === Army;   // 청소년과 청년은 조작이 같다
-function go(s, arg) { G.scene && G.scene.exit && G.scene.exit(); $('stname').textContent = $('age').textContent = ''; $('mom').innerHTML = ''; G.scene = s;   // 앞 단계의 기록을 지운다
+function go(s, arg) { G.scene && G.scene.exit && G.scene.exit(); $('stname').textContent = $('age').textContent = ''; $('mom').innerHTML = ''; if (G.alt && ![Sperm, Birth, Csec].includes(s)) { G.P = G.alt.P; G.alt = null; } G.scene = s;   // 앞 단계의 기록을 지운다
   G.floats = []; G.shake = 0; s.enter(arg); resize(); }
 function paintSound() { $('b-sound').textContent = A.on ? '소리 끄기' : '소리 켜기'; }
 $('b-sound').onclick = () => { A.on = !A.on; if (A.on) audioOn(); paintSound(); };
@@ -8,7 +8,7 @@ $('b-speed').onclick = () => { G.speed = G.speed === 1 ? 2 : G.speed === 2 ? 4 :
 $('b-menu').onclick = async () => {
   if (G.modal || isY() && G.scene.busy) return; sfx('click');
   const i = await ask({ title: '잠시 멈춤', choices: [{ t: '계속하기', cls: 'go' }, { t: '저장하기', sub: '칸을 골라 따로 남기기' }, { t: '불러오기', sub: '저장한 게임 이어하기' }, '이 단계 처음부터', { t: '로비로 나가기', sub: '하던 게임은 자동 저장' }] });
-  if (i === 1) saveBox(); else if (i === 2) loadBox(); else if (i === 3) { save(); Saves.keep(); if (G.scene === Womb) G.P = newLife(G.P.sex); if (G.scene === Infant || G.scene === Toddler || G.scene === Child || isY()) G.scene.reset(); go(G.scene === Army ? Young : G.scene); } else if (i === 4) { save(); Saves.push(); go(Lobby); }
+  if (i === 1) saveBox(); else if (i === 2) loadBox(); else if (i === 3 && G.alt) { G.alt.life = 0; go(G.scene, G.scene === Sperm ? 3 : undefined); } else if (i === 3) { save(); Saves.keep(); if (G.scene === Womb) G.P = newLife(G.P.sex); if (G.scene === Infant || G.scene === Toddler || G.scene === Child || isY()) G.scene.reset(); go(G.scene === Army ? Young : G.scene); } else if (i === 4) { save(); Saves.push(); go(Lobby); }
 };
 const MOVEKEY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
 // 아이패드와 아이폰: 두 번 눌러 커지기, 두 손가락 확대, 화면 전체가 끌려 움직이는 것을 막는다
@@ -39,9 +39,9 @@ function frame(now) {
   G.scene.draw(dt); tickAudio();
 }
 const hot = window.claude && window.claude.hot;
-if (hot && hot.snapshot) hot.snapshot(() => ({ sex: Lobby.sex, at: G.scene === Sperm ? Sperm.reg : -1, P: G.scene === Womb || G.scene === Birth || G.scene === Csec || (G.scene === Infant && G.P.stage === 'infant') || (G.scene === Toddler && G.P.stage === 'toddler') || (G.scene === Child && G.P.stage === 'child') || isY() ? G.P : null }));
+if (hot && hot.snapshot) hot.snapshot(() => ({ sex: Lobby.sex, at: G.scene === Sperm ? Sperm.reg : -1, P: G.alt ? G.alt.P : G.scene === Womb || G.scene === Birth || G.scene === Csec || (G.scene === Infant && G.P.stage === 'infant') || (G.scene === Toddler && G.P.stage === 'toddler') || (G.scene === Child && G.P.stage === 'child') || isY() ? G.P : null }));
 async function boot(d) {
-  await Promise.all([loadBaby(), loadImages(['street', 'birth', 'front', 'mom-face', 'mom-up', 'infant-m', 'infant-f', 'feed', 'after', 'kid-m', 'kid-f', 'cast', 'prof-m', 'prof-f', 'child-m', 'child-f', 'pals', 'child-prof-m', 'child-prof-f', 'teen-cast', 'young-cast', 'army-cast', 'work-cast', 'wed-cast', 'teen-prof-m9', 'teen-prof-f9', 'teen-prof-m1', 'teen-prof-m2', 'teen-prof-m3', 'teen-prof-m4', 'teen-prof-f1', 'teen-prof-f2', 'teen-prof-f3', 'teen-prof-f4', ...MOM.map((m, i) => 'mom' + i), ...AGES.flatMap(a => [a + '_m', a + '_f'])]), Promise.race([document.fonts.load('12px G11'), new Promise(r => setTimeout(r, 2500))])]).catch(() => { });
+  await Promise.all([loadBaby(), loadImages(['street', 'birth', 'front', 'mom-face', 'mom-up', 'infant-m', 'infant-f', 'feed', 'after', 'kid-m', 'kid-f', 'cast', 'prof-m', 'prof-f', 'child-m', 'child-f', 'pals', 'child-prof-m', 'child-prof-f', 'teen-cast', 'young-cast', 'army-cast', 'work-cast', 'wed-cast', 'kid-cast', 'teen-prof-m9', 'teen-prof-f9', 'teen-prof-m1', 'teen-prof-m2', 'teen-prof-m3', 'teen-prof-m4', 'teen-prof-f1', 'teen-prof-f2', 'teen-prof-f3', 'teen-prof-f4', ...MOM.map((m, i) => 'mom' + i), ...AGES.flatMap(a => [a + '_m', a + '_f'])]), Promise.race([document.fonts.load('12px G11'), new Promise(r => setTimeout(r, 2500))])]).catch(() => { });
   G.fontReady = 1; G.live = 1; Saves.boot(); fit(); paintSound(); if (d && d.sex) Lobby.sex = d.sex;
   if (d && d.P) { G.P = d.P; go(lifeScene(d.P)); } else if (d && d.at >= 0) { G.P = newLife(Lobby.sex); go(Sperm, d.at); } else go(Lobby);
   requestAnimationFrame(frame);

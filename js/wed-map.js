@@ -55,7 +55,7 @@ function ptext0(r, t, x, y, c) { ptext(t, x, y, c, { k: r.k, align: 'center', li
 // dolls: [겉모습, x, 발 y, 방향, 다리 줄임]. hearts 는 [x, y]
 function wscene(bg, dolls, hearts = []) {
   const c = document.createElement('canvas'); c.width = 176; c.height = 128; const k = c.getContext('2d'), r = (x, y, w, h, q) => R(Math.round(x), Math.round(y), Math.round(w), Math.round(h), q, k); r.k = k; k.imageSmoothingEnabled = false; (WBG[bg] || WBG.home).call(WBG, r);
-  for (const [n, x, y, f = 'd', cut = 0] of [...dolls].sort((a, b) => a[2] - b[2])) { if (!TEENLOOK[n]) continue; const w = n.endsWith('h') && /^[fegu]|o3/.test(n) ? 46 : /^pt/.test(n) ? 20 : 26; r(x - w / 2, y - 2, w, 3, 'rgba(23,16,31,.25)'); drawDoll(n, x, y, f, null, k, cut); }
+  for (const [n, x, y, f = 'd', cut = 0, up = 0] of [...dolls].sort((a, b) => a[2] - b[2])) { if (!TEENLOOK[n]) continue; const w = n.endsWith('h') && /^[fegu]|o3/.test(n) ? 46 : /^pt/.test(n) ? 20 : 26; if (!up) r(x - w / 2, y - 2, w, 3, 'rgba(23,16,31,.25)'); drawDoll(n, x, y - up, f, null, k, cut); }
   for (const [x, y] of hearts) { for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) YHEART(r, x + a, y + b, YK); YHEART(r, x, y, '#ef6f95'); } return c;
 }
 Object.assign(YICON, {
