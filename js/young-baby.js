@@ -178,7 +178,7 @@ Object.assign(Young, {
       const fill = () => { i.innerHTML = `<ul class="sum">${this.wombRows(g, mo)}</ul>`; }; fill();
       const btn = (t, sub, cls, f) => { const e = Object.assign(document.createElement('button'), { textContent: t, className: cls }); if (sub) e.append(Object.assign(document.createElement('small'), { textContent: sub })); e.onclick = f; n.append(e); return e; }, T = [];
       if (!far) KTALK.forEach((a, q) => { T.push(btn(a[0], P.use.womb ? '이번 달에는 했음' : KIDLABEL[a[1]] || LABEL[a[1]], P.use.womb ? 'off' : '', () => { if (P.use.womb) return sfx('bad'); this.wombTalk(g, q); c.view.talk(['talk', 'song', 'walk', 'book'][q]); c.view.poke(D < 56 ? '' : q === 1 ? 'listen' : 'kick'); cap.textContent = KTALK[q][2]; T.forEach(e => { e.className = 'off'; e.lastChild.textContent = '이번 달에는 했음'; }); fill(); b.scrollTop = 0; })); });
-      if (from === 'me') btn('내 정보 보기', '키, 몸무게, 능력', 'wide', () => { sfx('click'); done('info'); }); if (from === 'sp') btn(`${J(nm, '과', '와')}의 사이 보기`, '데이트, 집안일', 'wide', () => { sfx('click'); done('pair'); }); btn('닫기', '', 'go wide', () => { sfx('click'); done('x'); }); n.lastChild.id = 'wv-x';
+      if (from === 'me') btn('내 모습 보기', '달라진 몸, 키, 몸무게, 능력', 'wide', () => { sfx('click'); done('info'); }); if (from === 'sp') btn(`${J(nm, '과', '와')}의 사이 보기`, '데이트, 집안일', 'wide', () => { sfx('click'); done('pair'); }); btn('닫기', '', 'go wide', () => { sfx('click'); done('x'); }); n.lastChild.id = 'wv-x';
       b.append(c, h, cap, i, n);
     }); if (G.scene !== this) return v; this.busy = 0; if (v === 'pair') return Y3.loveBox.call(this); if (v === 'info') return Y3.profile.call(this); return v;
   },
@@ -186,6 +186,13 @@ Object.assign(Young, {
   wombRows(g, mo) {
     const D = wday(mo), fin = g.s.includes('final'), two = g.seen && g.n > 1, me = g.by === 'me', kg = this.bornSize(g)[0].map(v => v * wgrow(D)), w = D < 84 ? D < 56 ? '1그램이 안 됨' : '3그램쯤' : kg.map(v => v < 1 ? Math.round(v * 200) * 5 + 'g' : v.toFixed(1) + 'kg').slice(0, two ? 2 : 1).join(', '), cm = WLEN(D), st = Object.keys(g.st).map(k => `${KIDLABEL[k] || LABEL[k]} ${g.st[k]}`).join(', '), seen = [g.seen && '첫 심장 소리', g.know && '성별 확인', fin && '마지막 검진'].filter(Boolean), left = g.due - G.P.tm;
     return wrow('임신', `${Math.floor(D / 7)}주, ${mo + 1}개월째`, 0) + wrow('태어날 달', left > 0 ? `${ycal(g.due)}월, ${left}달 뒤` : '이번 달', 0) + wrow('아기', two ? '쌍둥이' : g.seen ? '한 명' : '검진 전', 0) + wrow('성별', g.know ? g.sx.map(s => s === 'm' ? '아들' : '딸').join(', ') : '아직 모름', 0) + wrow('크기', `${cm < 1 ? '2mm' : cm.toFixed(cm < 10 ? 1 : 0) + 'cm'}, ${w}`) + wrow('자세', fin ? two ? this.cps(g).map((c, i) => `${this.nicks(g)[i] || (i ? '둘째' : '첫째')} ${c === 'breech' ? '역아' : c === 'macro' ? '우량아' : '바로 있음'}`).join(', ') : g.comp === 'breech' ? '머리가 위에 있음(역아)' : g.comp === 'macro' ? '머리가 아래에 있음. 우량아' : '머리가 아래에 있음' : mo < 7 ? '빙글빙글 바뀜' : '마지막 검진에서 확인') + wrow('요즘', WNOW[Math.max(0, mo - 1)]) + wrow(me ? '내 몸' : '엄마의 몸', WBODY[Math.max(0, mo - 1)]) + wrow('검진', seen.length ? seen.join(', ') : '아직 없음') + (g.rt === 'ex' ? '' : wrow('태교', st || '아직 없음'));
+  },
+  // 임신한 달에 따라 달라지는 프로필: 0 허리끈을 맨 초기, 1 조금 나온 배 … 4 막달. 쌍둥이는 한 단계 먼저 부른다
+  pgStep(g) { const m = G.P.tm - g.at, s = m < 3 ? 0 : m < 5 ? 1 : m < 7 ? 2 : m < 8 ? 3 : 4; return Math.min(4, s + (s && g.n > 1 ? 1 : 0)); },
+  profLook() { const g = this.preg(), s = g && g.by === 'me' && g.s.length ? this.pgStep(g) : -1; return s >= 0 && IMG['teen-prof-f9p' + s] ? 'f9p' + s : this.look(); },
+  async pgBody() {
+    const g = this.preg(); if (!g || g.by !== 'me' || !g.s.length) return null; const s = this.pgStep(g), D = wday(Math.min(9, G.P.tm - g.at)), up = clamp((D / 7 - 8) * .36, 0, 11.5) * (g.n > 1 ? 1.35 : 1); if (!IMG['teen-prof-f9p' + s]) await loadImages(['teen-prof-f9p' + s]);
+    return { g, rows: wrow('임신', `${this.nick(g)}, ${Math.floor(D / 7)}주`) + (up > .4 ? wrow('임신으로 늘어난 몸무게', `+${up.toFixed(1)}kg`) : '') };
   },
   profile() { const g = this.preg(); return g && g.by === 'me' && g.s.length ? this.wombBox(g, 'me') : Y3.profile.call(this); },
   loveBox() { const g = this.preg(), L = G.P.lover; return g && g.by !== 'me' && g.s.length && L && L.id === g.id ? this.wombBox(g, 'sp') : Y3.loveBox.call(this); },
