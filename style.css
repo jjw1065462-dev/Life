@@ -444,6 +444,16 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 #box .acts button small{display:block;margin-top:2px;font:12px/1.2 G11,sans-serif;color:inherit}
 #box .acts button.off{background:#cbb994;color:#5f5040}
 #box .acts button.go{background:#ffcf4a;color:#2b2147}
+/* 연인과 부부의 대화창 */
+#box.talk .ch .lk{grid-template-columns:1fr auto;background:var(--b);box-shadow:inset 5px 0 0 var(--c),inset 0 -3px 0 rgba(43,33,71,.14);padding-left:16px}
+#box.talk .ch .lk small{color:#4c3f63}
+#box.lvt2 .me{background:#efe6fb;color:#3b2f5c;padding:8px 13px;margin:0 0 6px 26px;text-align:right}
+#box.lvt2 .me[hidden]{display:none}
+#box.lvt2 .sp{white-space:pre-line}
+#box.lvt2 .nt:empty{display:none}
+#box.lvt2 .acts button{flex-basis:30%}
+.ti .md{display:flex;gap:6px;align-items:center}
+.ti .md i{flex:none;width:10px;height:10px}
 #box .fam .two:not(.four):has(button:nth-child(3)){grid-template-columns:1fr 1fr 1fr}
 #box .fam.pal{grid-template-columns:72px 1fr}
 #box .fam.pal canvas{width:72px;height:72px;grid-row:auto}
@@ -452,6 +462,8 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 #box .lvt canvas{margin:0 auto 10px}
 .land #box.lovebox{display:grid;grid-template-columns:auto 1fr;column-gap:14px}
 .land #box.lovebox .lvt canvas{width:132px!important;height:auto}
+.land #box.lvgrid{width:min(740px,100%)}
+.land #box.lvgrid .sum .wide{grid-column:auto}
 #box.lvgrid .ch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #box.lvgrid .ch button{margin:0;width:auto;height:auto}
 #box.lvgrid .ch .go,#box.lvgrid .ch button:nth-child(odd):nth-last-child(2){grid-column:1/-1}
@@ -461,6 +473,13 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 .land #box .sp,.land #box .nt{margin:0}
 .land #box.talk .ch,.land #box .acts{grid-column:1/-1;margin:0}
 .land #box.talk .ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.land #box.lvgrid .ch{grid-template-columns:repeat(3,1fr)}
+.land #box.lvgrid .ch button:is(.go,:nth-child(odd):nth-last-child(2)){grid-column:auto}
+.land #box.lvt2{width:min(740px,100%)}
+.land #box.lvt2 .me{margin:0}
+.land #box.lvt2 .ch{grid-template-columns:repeat(3,1fr)}
+.land #box.lvt2 .ch .lk{grid-template-columns:1fr;gap:4px;align-content:center}
+.land #box.lvt2 .acts button{flex:1 1 11%}
 @media(max-width:360px){#box .th{grid-template-columns:76px 1fr}#box .th canvas{width:76px;height:73px}#box.talk .ch button{gap:7px;padding-inline:9px}#box .acts button{flex-basis:45%}}
 @media(max-height:620px){#box .nt{min-height:0}#box .nt:empty{display:none}#box .sp{min-height:0}#box.talk .ch button{min-height:44px;padding-block:6px}}
 
