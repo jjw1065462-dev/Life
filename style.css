@@ -609,3 +609,10 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 .flat #box.agame .pbar{grid-column:1/-1}
 .flat #box.agame>canvas{grid-column:1;grid-row:2/6;align-self:start;float:none;width:100%;max-width:none;max-height:none;margin:0}
 .flat #box.agame :is(.gm,.gb,.ch){grid-column:2}
+#box.agame .gb.n5{grid-template-columns:1fr}
+#box.agame .gb.n5 button{min-height:44px;text-align:left;padding-left:14px}
+#box.agame .gb.n2{grid-template-columns:1fr 1fr}
+#box.agame .gb.n0{display:none}
+.flat #box.agame .gb.n5{gap:4px;margin-bottom:6px}
+.flat #box.agame .gb.n5 button{min-height:36px;padding-top:2px;padding-bottom:2px}
+.flat #box.agame .gb.n5~.ch button{min-height:38px}
