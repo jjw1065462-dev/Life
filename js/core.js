@@ -1,7 +1,7 @@
 // 엔진: 화면, 상태, 상태창, 대화창, 소리, 저장
 const hexNum = h => parseInt(h.slice(1), 16), clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const $ = id => document.getElementById(id);
-const cv = $('cv'), cx = cv.getContext('2d');
+const cv = $('cv'); let cx = cv.getContext('2d');           // 태아 단계 창은 잠깐 다른 그림판에 그린다
 const V = { w: 200, h: 200 };                       // 도트 단위 화면 크기
 const G = { scene: null, t: 0, speed: 1, modal: 0, keys: {}, P: null, floats: [], shake: 0 };
 const calmMotion = matchMedia('(prefers-reduced-motion:reduce)').matches;

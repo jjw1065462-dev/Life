@@ -133,7 +133,7 @@ const Womb = {
   frame() { const w = this.day / 7; let n = 0; for (let i = 1; i < MOM.length; i++) if (w >= (MOM[i - 1].w + MOM[i].w) / 2) n = i; return n; },
   spot() {                                               // 아기 크기와 자리
     const w = clamp(this.day / 7, 8, 40); let i = 0; while (i < MOM.length - 2 && w > MOM[i + 1].w) i++; const a = MOM[i], b = MOM[i + 1], u = (w - a.w) / (b.w - a.w), r = lerp(a.r, b.r, u), D = this.day, k = keyed([[35, .75], [56, 1.35], [84, 1.75], [140, 2.05], [210, 2.2], [280, 2.24]])(D), sway = keyed([[35, .15], [84, .32], [168, .16], [230, .05], [280, .02]])(D) * r;
-    return { S: r * k * (G.P.birth.comp === 'macro' ? lerp(1, 1.17, clamp((D - 140) / 90, 0, 1)) : 1), x: lerp(a.c[0], b.c[0], u) + Math.sin(this.t * .5 + this.bob) * sway, y: lerp(a.c[1], b.c[1], u) + Math.sin(this.t * .8) * sway * .8 };
+    return { S: r * k * ((this.comp || G.P.birth.comp) === 'macro' ? lerp(1, 1.17, clamp((D - 140) / 90, 0, 1)) : 1), x: lerp(a.c[0], b.c[0], u) + Math.sin(this.t * .5 + this.bob) * sway, y: lerp(a.c[1], b.c[1], u) + Math.sin(this.t * .8) * sway * .8 };
   },
   layout() {
     const narrow = slim(), hb = narrow ? hudEnd() : 8, base = V.h - 398, want = this.care ? hb : Math.min(hb, V.h - (G.land ? 345 : 302));
@@ -141,15 +141,15 @@ const Womb = {
   },
   resize() { this.rooms = {}; this.y0 = undefined; },
   draw() {
-    const D = this.day, L = this.layout(), { x0, y0 } = L, n = this.frame(), M = MOM[n], T = this.t, P = G.P, s = seasonAt(D), sx = G.shake ? Math.round(rand(-G.shake, G.shake)) : 0;
+    const D = this.day, L = this.layout(), { x0, y0 } = L, n = this.frame(), M = MOM[n], T = this.t, P = G.P, s = this.sea ?? seasonAt(D), sx = G.shake ? Math.round(rand(-G.shake, G.shake)) : 0;
     const key = s + '|' + V.w + '|' + V.h; if (!this.rooms[key]) this.rooms[key] = roomCanvas(V.w, V.h + 120, L.narrow ? x0 + 42 : x0 + 132, V.h + 30, s); this.room = this.rooms[key]; cx.drawImage(this.room, 0, 0);
     this.weather(L, s);
-    const up = IMG['mom-up'], body = IMG['mom' + n], pose = this.care ? CARE[this.care.k].pose : 0, X = x0 + sx;
-    if (pose === 1 || pose === 2) cx.drawImage(up, pose * UPW, MOM_ROWS * UPH, UPW, UPH - SEAM + 2, X + (pose === 2 ? M.d : 0), y0 + SEAM - 2, UPW, UPH - SEAM + 2);
-    if (pose !== 1) cx.drawImage(up, 0, MOM_ROWS * UPH, 172, 100, X, y0 + SEAM, 172, 100);
+    const up = IMG[this.upk || 'mom-up'], body = IMG['mom' + n], pose = this.care && !this.still ? CARE[this.care.k].pose : 0, X = x0 + sx, U = this.ux | 0, W = UPW + U;
+    if (pose === 1 || pose === 2) cx.drawImage(up, pose * W, MOM_ROWS * UPH, W, UPH - SEAM + 2, X - U + (pose === 2 ? M.d : 0), y0 + SEAM - 2, W, UPH - SEAM + 2);
+    if (pose !== 1) cx.drawImage(up, U, MOM_ROWS * UPH, 172, 100, X, y0 + SEAM, 172, 100);
     cx.drawImage(body, X, y0 + SEAM);
     this.inside(M, X, y0, T);
-    cx.drawImage(up, pose * UPW, M.u * UPH, UPW, UPH, X, y0, UPW, UPH);
+    cx.drawImage(up, pose * W, M.u * UPH, W, UPH, X - U, y0, W, UPH);
     this.mimic(pose, X, y0, T);
     if (D < 150) this.lens(L, M, T);
     this.drawBits(X, y0, M);
@@ -180,7 +180,7 @@ const Womb = {
   drawBits(X, y0, M) {
     for (const b of this.bits) {
       if (b.t < 0) continue; const u = b.t / b.l; if (b.k === 'heart') { const x = Math.round(X + b.x + b.vx * b.t), y = Math.round(y0 + b.y + b.vy * b.t), c = u > .75 ? '#d9587c' : '#ff7f9a'; R(x, y, 2, 1, c); R(x + 3, y, 2, 1, c); R(x, y + 1, 5, 1, c); R(x + 1, y + 2, 3, 1, c); R(x + 2, y + 3, 1, 1, c); continue; }
-      const e = this.at, q = 1 - u, mx = 138 + b.s, my = 150, x = q * q * b.x + 2 * q * u * mx + u * u * e.x, y = q * q * b.y + 2 * q * u * my + u * u * e.y + Math.sin(b.t * 7 + b.p) * 2; cx.drawImage(tiny[b.k], Math.round(X + x - 2), Math.round(y0 + y - 2));
+      const e = this.at, q = 1 - u, mx = (b.mx || 138) + b.s, my = b.my || 150, x = q * q * b.x + 2 * q * u * mx + u * u * e.x, y = q * q * b.y + 2 * q * u * my + u * u * e.y + Math.sin(b.t * 7 + b.p) * 2; cx.drawImage(tiny[b.k], Math.round(X + x - 2), Math.round(y0 + y - 2));
     }
   }
 };

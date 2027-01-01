@@ -18,7 +18,7 @@ const KPREG = {
   me: [['alone', 1, 1], ['par', 2, 1], ['echo', 3, 0], ['sexy', 4, 1], ['leave', 6, 1], ['goods', 7, 0], ['final', 8, 1], ['birth', 9, 1]],
   ex: [['news', 2, 1], ['par', 3, 1], ['suit', 5, 1], ['wait', 8, 1], ['birth', 9, 1]]
 };
-const KTALK = [['태담을 건넨다', 'lang', '"오늘은 비가 왔어. 나오면 같이 우산 쓰자." 배가 한 번 꿈틀했습니다'], ['음악을 함께 듣는다', 'create', '느린 피아노 곡이 끝날 때까지, 배 속이 조용했습니다'], ['공원을 천천히 걷는다', 'move', '벤치마다 앉아 쉬었습니다. 바람이 시원했습니다'], ['그림책을 소리 내어 읽는다', 'think', '마지막 장을 덮자 발길질이 시작됐습니다. 한 번 더 읽었습니다']];
+const KTALK = [['태담을 건넨다', 'lang', '"오늘은 비가 왔어. 나오면 같이 우산 쓰자." 배가 한 번 꿈틀했습니다'], ['음악을 함께 듣는다', 'create', '느린 피아노 곡이 끝날 때까지, 배 속이 조용했습니다'], ['공원을 천천히 걷는다', 'move', '벤치마다 앉아 쉬었습니다. 바람이 시원했습니다'], ['그림책을 읽어 준다', 'think', '마지막 장을 덮자 발길질이 시작됐습니다. 한 번 더 읽었습니다']];
 // 놀아 주기: 나이마다 다른 세 가지. [이름, 자라는 능력, 그 뒤의 말]
 const KPLAY = [
   [12, [['까꿍 놀이', { lang: 2 }, '열 번째 까꿍에도 처음처럼 웃었습니다'], ['딸랑이 흔들기', { create: 2 }, '소리가 나는 쪽으로 온몸이 따라갑니다'], ['엎드려 놀기', { move: 2 }, '고개를 번쩍 들고 세상을 둘러봤습니다']]],
@@ -37,10 +37,6 @@ function knight(lit) {                                   // 둘만의 밤: 바�
   const c = document.createElement('canvas'); c.width = 176; c.height = 112; const k = c.getContext('2d'), r = (x, y, w, h, q) => R(Math.round(x), Math.round(y), Math.round(w), Math.round(h), q, k); ['#1c2448', '#26305a', '#32406c', '#42527c'].forEach((q, i) => r(0, i * 20, 176, 21, q)); for (let i = 0; i < 34; i++) r(hash(i, 3) * 176, hash(3, i) * 64, 1, 1, i % 3 ? '#fff4dc' : '#ffe9a4'); r(140, 10, 14, 14, '#ffe9a4'); r(138, 12, 18, 10, '#ffe9a4'); r(135, 8, 12, 12, '#26305a');
   r(0, 84, 176, 28, '#2c4a40'); r(0, 84, 176, 2, '#223a34'); r(50, 40, 76, 46, '#1a1430'); r(51, 41, 74, 45, '#b98a76'); for (let i = 0; i < 20; i++) { r(44 + i * 1.6, 40 - i, 88 - i * 3.2, 1, '#1a1430'); r(46 + i * 1.6, 40 - i, 84 - i * 3.2, 1, '#6a4a6c'); } r(58, 52, 20, 18, '#1a1430'); r(59, 53, 18, 16, lit ? '#ffdf8a' : '#3c4a74'); r(67, 53, 2, 16, '#1a1430'); r(98, 52, 20, 18, '#1a1430'); r(99, 53, 18, 16, '#3c4a74'); r(107, 53, 2, 16, '#1a1430'); r(82, 60, 13, 26, '#1a1430'); r(83, 61, 11, 25, '#6b4a3a'); r(91, 73, 2, 2, '#ffcf4a');
   for (const [x, y] of [[62, 32], [78, 20], [72, 6]]) { for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) YHEART(r, x + a, y + b, '#1a1430'); YHEART(r, x, y, '#ef6f95'); } return c;
-}
-function kwomb(g, mo) {                                  // 배 속의 아기: 태아 단계의 그림을 작은 창으로 본다
-  const c = document.createElement('canvas'); c.width = 168; c.height = 128; const k = c.getContext('2d'), r = (x, y, w, h, q) => R(x, y, w, h, q, k); r(0, 0, 168, 128, '#8f3f3c'); for (let y = -60; y < 60; y++) { const w = Math.round(80 * Math.sqrt(1 - (y / 60) ** 2)); r(84 - w, 64 + y, w * 2, 1, '#c96a5c'); } for (let y = -54; y < 54; y++) { const w = Math.round(73 * Math.sqrt(1 - (y / 54) ** 2)); r(84 - w, 64 + y, w * 2, 1, y < -10 ? '#eda38c' : '#e5947e'); } for (let i = 0; i < 26; i++) r(30 + hash(i, 4) * 108, 20 + hash(4, i) * 88, 2, 1, '#f6bda6');
-  const n = g.n, day = clamp(mo * 30 + 8, 36, 276), S = (n > 1 ? 52 : 74) * clamp(.5 + mo * .065, .5, 1); g.sx.forEach((sex, i) => { const b = document.createElement('canvas'); b.width = b.height = 112; drawBaby(b, { S, day, ang: n > 1 ? (i ? 2.7 : .2) : mo > 7 && g.comp !== 'breech' ? 2.9 : .3, face: i ? -1 : 1, sex }); k.drawImage(b, 84 - 56 + (n > 1 ? i ? 30 : -30 : 0), 8); }); return c;
 }
 function kbig(k, m, pose, face, bg = '#f7dfb0', w = 250, h = 190) {   // 크게 보는 아기
   const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d'), b = kbig.b ||= Object.assign(document.createElement('canvas'), { width: IW, height: IH }); R(0, 0, w, h, bg, q); drawInfant(b, { sex: k.sx, i: isize(m / 12, k.big), pose, face, t: 0 }); q.drawImage(b, Math.round((w - IW) / 2), h - IH + 8); return c;

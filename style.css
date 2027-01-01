@@ -131,6 +131,7 @@ body.inside #modal{background:rgba(24,6,6,.62)}
 .two{display:grid;grid-template-columns:1.6fr 1fr;gap:8px}
 .two button:only-child{grid-column:1/-1}
 .care{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.care[data-n="4"]{grid-template-columns:repeat(4,1fr);gap:6px}.care[data-n="4"] button{padding:4px 2px 7px;font-size:14px;letter-spacing:-.5px}
 .care button{min-height:50px;padding:4px 4px 7px;line-height:1.25;background:#8a5a34}
 .care small{display:block;opacity:.85}
 #pad.one button.go,.two button.go{background:var(--gold);color:var(--ink)}
@@ -617,3 +618,14 @@ body.playroom #hud[data-s=teen] #mom{display:flex;align-items:center;gap:8px 12p
 .flat #box.agame .gb.n5{gap:4px;margin-bottom:6px}
 .flat #box.agame .gb.n5 button{min-height:36px;padding-top:2px;padding-bottom:2px}
 .flat #box.agame .gb.n5~.ch button{min-height:38px}
+#box.wview{background:#3a1a1c;color:#fff4dc;padding:14px 16px 16px}
+#box.wview h2{margin:0 0 4px}
+#box.wview .wcap{color:#ffd9c4;min-height:2.9em;margin:0 0 8px}
+#box.wview .sum{gap:5px 18px;color:#fff4dc}
+#box.wview .sum li{border-color:#6a3634}
+#box .wv{cursor:pointer;touch-action:manipulation;box-shadow:0 0 0 3px #17101f}
+#box .ch.two{grid-template-columns:1fr 1fr}
+#box .ch.two .wide{grid-column:1/-1}
+.flat #box.wview{width:min(720px,100%);display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-content:start}
+.flat #box.wview .wv{float:none;max-width:none;grid-row:1/5;margin:3px 0 3px 3px;position:sticky;top:3px;align-self:start}
+.flat #box.wview .ch{grid-template-columns:1fr 1fr}

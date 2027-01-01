@@ -23,7 +23,7 @@ const Young = Object.assign(Object.create(Teen), {
   // ---- 처음 값
   enter() {
     const P = G.P; P.stage = 'young'; this.first = !P.y0; if (!P.y0) { delete P.y0; P.y0 = JSON.stringify(P); this.zero(); } this.world(); this.rig(); const h = document.createElement('div'); h.id = 'y-tire'; h.innerHTML = '<span>지침</span><u><s></s></u>'; $('y-hp').after(h); this.settle();
-    if (P.yg.end) return P.mil && (P.mil.done || P.mil.defer || P.mil.no) ? this.finish() : this.gate(); if (this.first) return this.intro(); if (!(P.kd && (P.kd.res || P.kd.preg && (P.kd.preg.res || P.kd.preg.born)))) say(`${this.when()}부터 이어집니다`, 3); setTimeout(async () => { if (G.scene === this && this.idle()) { await this.turn(); if (G.scene === this && !P.yg.end) this.busy = 0; } }, 900);
+    if (P.yg.end) return P.mil && (P.mil.done || P.mil.defer || P.mil.no) ? this.finish() : this.gate(); if (this.first) return this.intro(); if (!(P.kd && (P.kd.res || P.kd.preg && (P.kd.preg.res || P.kd.preg.born || P.kd.preg.dead)))) say(`${this.when()}부터 이어집니다`, 3); setTimeout(async () => { if (G.scene === this && this.idle()) { await this.turn(); if (G.scene === this && !P.yg.end) this.busy = 0; } }, 900);
   },
   zero() {
     const P = G.P, a = P.uni; if (P.tm < YTO) P.tm = YTO; P.yg = { at: P.tm, yr: 1, ok: 0, u: a ? a.u : '', d: a ? a.d : '', plan: ['study', 'study', 'pals', 'sport', 'rest'], gpa: [], eff: 0, b: 0, nb: 0, re: 0, pro: 0, spec: 0, tire: 12, job: null, work: null, wm: 0, club: null, home: 'home', loan: 0, el: null, took: [], warn: 0, seen: {}, qz: [], auto: 0, hop: 1, reg: -1 }; if (!a && !P.path) P.path = 'rest';
