@@ -48,7 +48,7 @@ function ymoodDraw(k, r) {
 }
 function ymood(k) { const c = document.createElement('canvas'); c.width = c.height = 28; ymoodDraw(k, (x, y, w, h, q) => R(x, y, w, h, q, c.getContext('2d'))); return c; }
 // 대화창에 넣는 상반신: 놀이 그림 그대로 위쪽만
-function ybust(L, bg = '#f7dfb0', w = 64 * L.length - 8 * (L.length - 1), h = 54) { const c = document.createElement('canvas'); c.width = w; c.height = h; const k = c.getContext('2d'); R(0, 0, w, h, bg, k); for (let i = 0; i < w / 4; i++) R(hash(i, 3) * w, hash(i, 9) * h, 2, 2, 'rgba(255,255,255,.4)', k); L.forEach((n, i) => { const C = TEENCELL[TEENLOOK[n][0]]; drawDoll(n, Math.round(w * (i + .5) / L.length), 4 + C[5], 'd', null, k); }); return c; }
+function ybust(L, bg = '#f7dfb0', w = 64 * L.length - 8 * (L.length - 1), h = 54) { const c = document.createElement('canvas'); c.width = w; c.height = h; const k = c.getContext('2d'); R(0, 0, w, h, bg, k); for (let i = 0; i < w / 4; i++) R(hash(i, 3) * w, hash(i, 9) * h, 2, 2, 'rgba(255,255,255,.4)', k); L.forEach((n, i) => { n = yout(n); const C = TEENCELL[TEENLOOK[n][0]]; drawDoll(n, Math.round(w * (i + .5) / L.length), 4 + C[5], 'd', null, k); }); return c; }
 
 Object.assign(Teen, {
   // ---- 처음 값. 1단계에서 저장한 게임도 여기서 채운다

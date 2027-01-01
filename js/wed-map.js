@@ -19,7 +19,7 @@ function ptext1(k, t, x, y, c) { k.save(); k.setTransform(1, 0, 0, 1, 0, 0); pte
 YMAPS.town = ymapFix({ n: '번화가', w: 760, h: 600, at: [380, 556, 'u'], rooms: [], doors: [], ground: [['grass', 0, 30, 760, 570], ['path', 0, 132, 760, 84], ['path', 340, 30, 80, 570], ['path', 0, 424, 760, 70]], obj: [
   ['bcine', 16, 130, 'tcine'], ['bwear', 180, 130, 'tcloth'], ['bhair', 430, 130, 'thair'], ['bflow', 594, 130, 'tflower'], ['bbank', 16, 422, 'tbank'], ['bland', 180, 422, 'tland'], ['bwed', 430, 422, 'twed'], ['bpet', 594, 422, 'tpet'],
   ['lamp', 322, 236], ['lamp', 424, 236], ['lamp', 322, 516], ['lamp', 424, 516], ['tree', 20, 286], ['tree', 84, 296], ['tree', 210, 292], ['tree', 470, 292], ['tree', 590, 290], ['tree', 644, 302], ['pbench', 140, 246, 'rest'], ['pbench', 520, 246, 'rest'], ['tree', 40, 582], ['tree', 150, 586], ['tree', 250, 580], ['tree', 460, 584], ['tree', 560, 580], ['tree', 670, 586], ['vend', 700, 236, 'drink'], ['gate', 332, 594, 'out']
-].map(o => o[3] ? o : [...o, 0]), ppl: [['walker', 250, 190, 'walker', 1, 1], ['o1j', 540, 180, 'walker', 1, 0], ['o4w', 120, 470, 'walker', 1, 1], ['tutor2', 620, 470, 'walker', 1, 0]] }, 'town');
+].map(o => o[3] ? o : [...o, 0]), ppl: [['walker', 250, 190, 'walker', 1, 1], ['o1', 540, 180, 'walker', 1, 0], ['mk0', 120, 470, 'walker', 1, 1], ['tutor2', 620, 470, 'walker', 1, 0]] }, 'town');
 // ---- 사는 집. sp 가족이 서 있는 자리
 const WHOME = {
   villa: { n: '빌라', w: 392, h: 359, at: [330, 326, 'u'], rooms: [[10, 50, 150, 120, 'wood', 'blue', '침실'], [166, 50, 84, 120, 'tile', 'white', '화장실'], [256, 50, 126, 120, 'wood', 'green', '작은방'], [10, 215, 372, 130, 'wood', 'cream', '거실']], doors: [ydoor(136, 170), ydoor(182, 170), ydoor(312, 170)], win: [[40, 6, 54], [270, 6, 54]],
@@ -53,9 +53,10 @@ const WBG = {
 function WARCH(r, c, more) { for (let i = 0; i <= 40; i++) { const q = Math.PI * i / 40, x = 88 - Math.cos(q) * 34, y = 48 - Math.sin(q) * 38; r(x - 2, y - 2, 4, 4, c); if (i % 2 === 0) { r(x - 4 + hash(i, 1) * 3, y - 4 + hash(1, i) * 3, 6, 6, ['#f08fae', '#fffdf6', '#f7c9d4', '#8fbf7a'][i / 2 % 4]); if (more) r(x - 6 + hash(i, 7) * 8, y - 2, 4, 4, ['#8fbf7a', '#f7b3c4'][i % 4 / 2]); } } for (const x of [52, 120]) r(x, 48, 4, 40, c); }
 function ptext0(r, t, x, y, c) { ptext(t, x, y, c, { k: r.k, align: 'center', line: null }); }
 // dolls: [겉모습, x, 발 y, 방향, 다리 줄임]. hearts 는 [x, y]
+const yout = n => /^[mf]9[ia]$/.test(n) ? n.slice(0, 2) : n;   // 집 밖의 장면에서는 집옷을 갈아입는다
 function wscene(bg, dolls, hearts = []) {
   const c = document.createElement('canvas'); c.width = 176; c.height = 128; const k = c.getContext('2d'), r = (x, y, w, h, q) => R(Math.round(x), Math.round(y), Math.round(w), Math.round(h), q, k); r.k = k; k.imageSmoothingEnabled = false; (WBG[bg] || WBG.home).call(WBG, r);
-  for (const [n, x, y, f = 'd', cut = 0, up = 0] of [...dolls].sort((a, b) => a[2] - b[2])) { if (!TEENLOOK[n]) continue; const w = n.endsWith('h') && /^[fegu]|o3/.test(n) ? 46 : /^pt/.test(n) ? 20 : 26; if (!up) r(x - w / 2, y - 2, w, 3, 'rgba(23,16,31,.25)'); drawDoll(n, x, y - up, f, null, k, cut); }
+  for (let [n, x, y, f = 'd', cut = 0, up = 0] of [...dolls].sort((a, b) => a[2] - b[2])) { n = bg === 'home' ? n : yout(n); if (!TEENLOOK[n]) continue; const w = n.endsWith('h') && /^[fegu]|o3/.test(n) ? 46 : 26; if (!up) r(x - w / 2, y - 2, w, 3, 'rgba(23,16,31,.25)'); drawDoll(n, x, y - up, f, null, k, cut); }
   for (const [x, y] of hearts) { for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) YHEART(r, x + a, y + b, YK); YHEART(r, x, y, '#ef6f95'); } return c;
 }
 Object.assign(YICON, {
