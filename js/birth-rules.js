@@ -2,11 +2,11 @@
 // 주인공이 태어나던 날의 분만(G.alt 없음)은 예전 그대로다
 const HSTEPS = ['진통', '이부자리', '밀어내기', '탄생'];
 const HAID = [{ k: 'water', n: '따뜻한 물', s: '체력 회복' }, { k: 'rub', n: '허리 마사지', s: '고통 줄어듦' }, { k: 'call', n: '119 안내', s: '정신력 회복' }];
-const MBP = {"c3":[0,0,177,163,24,-33],"c4":[178,0,180,161,21,-31],"c2":[359,0,186,157,15,-27],"r2b":[546,0,192,152,9,-22],"r6b":[0,164,192,152,9,-22],"r1b":[193,164,192,151,9,-21],"r5b":[386,164,193,151,8,-21],"r2":[0,317,193,149,8,-19],"r6":[194,317,193,149,8,-19],"r1":[388,317,193,148,8,-18],"r5":[0,467,193,148,8,-18]};   // 여자 주인공이 누운 모습(me-lie.png). art/tools/birth_me.py
-const meBorn = () => !!(G.alt && G.alt.me && IMG['me-lie']), momArt = () => meBorn() ? ['me-up', 'me-face'] : ['mom-up', 'mom-face'];   // 낳는 사람이 여자 주인공이면 그 얼굴을 쓴다
-const meLoad = () => { const L = G.alt && G.alt.me ? ['me-up', 'me-face', 'me-lie'].filter(n => !IMG[n]) : []; return L.length ? loadImages(L) : 0; };
-function momTop(f, u, x, y, x0, w, h) {                   // 선 상체: 얼굴 칸만 표정 그림으로
-  const [a, b] = momArt(), s = (sx, sy, sw, sh) => cx.drawImage(IMG[a], sx, u + sy, sw, sh, x + sx, y + sy, sw, sh); s(x0, 0, 58 - x0, h); s(58, 104, 62, h - 104); s(120, 0, x0 + w - 120, h); cx.drawImage(IMG[b], f * 62, 0, 62, 104, x + 58, y, 62, 104);
+const bwKey = () => G.alt && G.alt.who ? wkey(G.alt.who) : '', bwUp = k => k === 'me' ? 'me-up' : 'wu-' + k, bwOn = () => { const k = bwKey(); return k && IMG['bw-' + k] && IMG[bwUp(k)] ? k : ''; };   // 청년기에 낳는 사람: 여자 주인공이나 아내의 그림
+const meLoad = () => { const k = bwKey(), L = k ? ['bw-' + k, bwUp(k)].filter(n => !IMG[n]) : []; return L.length ? loadImages(L) : 0; };
+const faceAt = f => { const k = bwOn(); return k ? [IMG['bw-' + k], BWP[k].f[0] + f * 62, BWP[k].f[1]] : [IMG['mom-face'], f * 62, 0]; };
+function momTop(f, u, x, y, x0, w, h) {                   // 선 상체: 얼굴 칸만 표정 그림으로. o 왼쪽으로 나간 머리
+  const k = bwOn(), im = IMG[k ? bwUp(k) : 'mom-up'], o = k ? WUP[k].x : 0, [b, bx, by] = faceAt(f), s = (sx, sy, sw, sh) => cx.drawImage(im, sx + o, u + sy, sw, sh, x + sx, y + sy, sw, sh); s(x0 - o, 0, 58 - x0 + o, h); s(58, 104, 62, h - 104); s(120, 0, x0 + w - 120, h); cx.drawImage(b, bx, by, 62, 104, x + 58, y, 62, 104);
 }
 const HBP = {"body":[0,0,128,145,198,0],"bodyc":[129,0,128,149,198,-4],"arm":[258,0,104,59,100,93],"back":[0,150,319,125,-18,35]};   // 병원 물건이 없는 누운 모습(birth-home.png)
 const SAY119 = ['숨을 코로 들이쉬고 입으로 길게. 잘하고 계세요.', '수건을 여러 장 곁에 두세요. 저 여기 있어요.', '전화 끊지 마세요. 끝까지 같이 있을게요.', '지금 몸은 해야 할 일을 하고 있는 거예요.'];
@@ -41,10 +41,10 @@ Object.assign(Birth, {
     if (this.storm) { say('119와 통화하며 구급차를 기다립니다. 점이 가운데 줄에 닿을 때 호흡하세요', 5); return 1; } if (B.induce) { say('진통을 부르는 약이 들어갑니다. 아기가 작아 빨리 열립니다', 4.6); return 1; } return 0;
   },
   hold2() { return this.help || this.storm && !!this.mate; },
-  aids() { return this.storm && !this.med ? HAID : G.alt && !this.help ? [...AID, { k: 'ask', n: '수술 요청', s: this.mate ? '남편도 들음' : '지금 바꿈' }] : AID; },
+  aids() { return this.storm && !this.med ? HAID : G.alt && !this.help ? [...AID, { k: 'ask', n: '수술 요청', s: this.mate ? `${this.mate}도 들음` : '지금 바꿈' }] : AID; },
   worse() {                                              // 우량아, 역아, 쌍둥이인데 강요받으면 말도 저항도 더 심하다
-    if (!this.made) return null; const B = G.P.birth, W = WORSE[B.comp]; if (!this.two) return W || null; if (this.wx) return this.wx; const n = this.two.cp.filter(c => c !== 'none').length, T = TWINSAY['n' + n], L = B.second ? TWINSAY.last : T, mix = k => [...L[k], ...(W ? W[k] : [])];
-    return this.wx = { ask: W && n < 2 ? T.ask.map((a, i) => i === 1 ? W.ask[1] : a) : T.ask, back: mix('back'), near: mix('near'), long: mix('long'), say: mix('say'), out: L.out || (W ? W.out : '……하나 나왔어요? 아직 하나 더 있잖아요…'), again: W ? W.again : { back: TALK.hate.back, near: TALK.hate.near, long: TALK.hate.long, out: TALK.hate.out } };
+    if (!this.made) return null; const B = G.P.birth, Z = bvoice(), W = (Z ? Z.worse : WORSE)[B.comp]; if (!this.two) return W || null; if (this.wx) return this.wx; const n = this.two.cp.filter(c => c !== 'none').length, S = Z ? Z.twin : TWINSAY, H = (Z ? Z.talk : TALK).hate, T = S['n' + n], L = B.second ? S.last : T, mix = k => [...L[k], ...(W ? W[k] : [])];
+    return this.wx = { ask: W && n < 2 ? T.ask.map((a, i) => i === 1 ? W.ask[1] : a) : T.ask, back: mix('back'), near: mix('near'), long: mix('long'), say: mix('say'), out: L.out || (W ? W.out : this.help ? '……하나 나왔어? 아직 하나 더 있잖아…' : '……하나 나왔어요? 아직 하나 더 있잖아요…'), again: W ? W.again : { back: H.back, near: H.near, long: H.long, out: H.out } };
   },
   // ---- 수술을 요청하면: 남편이 계속하자고 부탁할 수 있다. 마지막에 정하는 것은 언제나 나다
   async request() {

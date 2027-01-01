@@ -1,6 +1,6 @@
 // 장면 전환과 화면 갱신
 const isY = () => G.scene === Teen || G.scene === Young || G.scene === Army;   // 청소년과 청년은 조작이 같다
-function go(s, arg) { G.scene && G.scene.exit && G.scene.exit(); $('stname').textContent = $('age').textContent = ''; $('mom').innerHTML = ''; if (G.alt && ![Sperm, Birth, Csec].includes(s)) { G.P = G.alt.P; G.alt = null; } G.scene = s;   // 앞 단계의 기록을 지운다
+function go(s, arg) { G.scene && G.scene.exit && G.scene.exit(); $('stname').textContent = $('age').textContent = ''; $('mom').innerHTML = ''; if (G.alt && ![Sperm, Birth, Csec].includes(s)) { G.P = G.alt.P; G.alt = null; } if (!G.alt) nmApply(G.P); G.scene = s;   // 앞 단계의 기록을 지운다
   G.floats = []; G.shake = 0; s.enter(arg); resize(); }
 function paintSound() { $('b-sound').textContent = A.on ? '소리 끄기' : '소리 켜기'; }
 $('b-sound').onclick = () => { A.on = !A.on; if (A.on) audioOn(); paintSound(); };

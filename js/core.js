@@ -62,7 +62,7 @@ function newLife(sex, name) {
   mom[fav] = 2.3;
   const pref = pick(['natural', 'csec']), csec = Math.random() < (pref === 'csec' ? .75 : .25), r = Math.random();   // 전체로는 반반이지만, 대개 엄마가 바라는 쪽으로 잡힌다
   return {
-    v: 1, sex, name: name || pick(NAMES), stage: 'sperm', clock: 0, tries: 0,
+    v: 1, sex, nm: name ? undefined : newNames(), name: name || pick(NAMES), stage: 'sperm', clock: 0, tries: 0,
     hp: 80, maxHp: 100, stress: 10, immune: 12, immuneB: 0, create: 0, think: 0, lang: 0, move: 0, power: 0, rebel: 0, fat: rand(-6, 6), grow: .5,
     mom, fav, bornFav: fav, birth: { type: csec ? 'csec' : 'natural', comp: csec ? 'none' : r < .2 ? 'macro' : r < .4 ? 'breech' : 'none', known: false, pref, hpLoss: 0, stressGain: 0 },
     gene: { h: rand(.972, 1.03), looks: rand(48, 74), late: Math.random() < .82, men: 10.2 + Math.random() * 1.7 },

@@ -54,7 +54,7 @@ function styApply(P = G.P, force) {
   } stImgs(Object.keys(SIMG0).concat(['teen-prof-m9', 'teen-prof-f9']), 1);
 }
 function stImgs(names, redo) {                           // 프로필, 분만, 육아 그림. 나중에 불러온 그림도 여기서 바꾼다
-  const P = G.P, S = styOf(P), on = P && SNOW; for (const n of new Set(names)) {
+  const P = G.alt && G.alt.P && G.P && G.P.stage !== 'young' ? G.alt.P : G.P, S = styOf(P), on = P && SNOW; for (const n of new Set(names)) {   // 낳는 동안 G.P 는 아기다
     const pr = /^teen-prof-([mf]9(p\d)?)$/.exec(n), tn = STYART.img[n]; if (!pr && !tn || !IMG[n]) continue; if (!redo || !SIMG0[n]) SIMG0[n] = IMG[n]; const im = SIMG0[n]; if (!on || !im.width) { IMG[n] = im; continue; } if (pr) { IMG[n] = pr[1][0] === P.sex ? sprof(pr[1], S) : im; continue; }
     if (S.c < 0 || S.c === SHDEF.f || P.sex !== 'f') { IMG[n] = im; continue; } const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const k = c.getContext('2d'); k.drawImage(im, 0, 0); k.drawImage(slayer(tn[2], tn[3], spal('f', S)), tn[0], tn[1]); c.src = n + S.c; IMG[n] = c;
   }
